@@ -1,0 +1,712 @@
+// =============================================================================
+// Stutel Indore - Configuration
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// Site Config
+// -----------------------------------------------------------------------------
+export interface SiteConfig {
+  title: string;
+  description: string;
+  language: string;
+  keywords: string;
+  ogImage: string;
+  canonical: string;
+}
+
+export const siteConfig: SiteConfig = {
+  title: "Stutel Indore - Find Your Perfect Student Accommodation",
+  description: "Discover affordable rooms, hostels, and student housing near top Indore universities. Easy booking, verified listings, and secure payments across Vijay Nagar, Bhawarkua, Palasia, and MR 10 and more.",
+  language: "en",
+  keywords: "Student Accommodation Indore, student rooms delhi, hostel booking mumbai, university housing bangalore, student flats pune, iit hostel, du accommodation",
+  ogImage: "/images/og-image.jpg",
+  canonical: "https://Stutel.in",
+};
+
+// -----------------------------------------------------------------------------
+// Navigation Config
+// -----------------------------------------------------------------------------
+export interface NavDropdownItem {
+  name: string;
+  href: string;
+}
+
+export interface NavLink {
+  name: string;
+  href: string;
+  icon: string;
+  dropdown?: NavDropdownItem[];
+}
+
+export interface NavigationConfig {
+  brandName: string;
+  brandSubname: string;
+  tagline: string;
+  navLinks: NavLink[];
+  ctaButtonText: string;
+}
+
+export const navigationConfig: NavigationConfig = {
+  brandName: "Stutel",
+  brandSubname: "Indore",
+  tagline: "Find Your Home Away From Home",
+  navLinks: [
+    { name: "Home", href: "#home", icon: "Home" },
+    { 
+      name: "Properties", 
+      href: "#properties", 
+      icon: "Building2",
+      dropdown: [
+        { name: "Single Rooms", href: "#properties" },
+        { name: "Shared Rooms", href: "#properties" },
+        { name: "Hostels", href: "#properties" },
+        { name: "Apartments", href: "#properties" },
+      ]
+    },
+    { name: "Cities", href: "#cities", icon: "MapPin" },
+    { name: "How It Works", href: "#how-it-works", icon: "BookOpen" },
+    { name: "Reviews", href: "#reviews", icon: "Users" },
+    { name: "Contact", href: "#contact", icon: "Mail" },
+  ],
+  ctaButtonText: "Find a Room",
+};
+
+// -----------------------------------------------------------------------------
+// Preloader Config
+// -----------------------------------------------------------------------------
+export interface PreloaderConfig {
+  brandName: string;
+  brandSubname: string;
+  yearText: string;
+}
+
+export const preloaderConfig: PreloaderConfig = {
+  brandName: "Stutel",
+  brandSubname: "Indore",
+  yearText: "Est. 2024",
+};
+
+// -----------------------------------------------------------------------------
+// Hero Config
+// -----------------------------------------------------------------------------
+export interface HeroStat {
+  value: number;
+  suffix: string;
+  label: string;
+}
+
+export interface HeroConfig {
+  scriptText: string;
+  mainTitle: string;
+  ctaButtonText: string;
+  ctaTarget: string;
+  stats: HeroStat[];
+  decorativeText: string;
+  backgroundImage: string;
+}
+
+export const heroConfig: HeroConfig = {
+  scriptText: "Your Journey Starts Here",
+  mainTitle: "Find Your Perfect\nStudent Home in Indore",
+  ctaButtonText: "Explore Properties",
+  ctaTarget: "#properties",
+  stats: [
+    { value: 5000, suffix: "+", label: "Rooms Available" },
+    { value: 50, suffix: "+", label: "University Areas" },
+    { value: 98, suffix: "%", label: "Student Satisfaction" },
+    { value: 24, suffix: "h", label: "Booking Support" },
+  ],
+  decorativeText: "Student Accommodation Indore",
+  backgroundImage: "/images/hero-new.jpg?v=1",
+};
+
+// -----------------------------------------------------------------------------
+// Wine Showcase Config - Used for Room Showcase
+// -----------------------------------------------------------------------------
+export interface Wine {
+  id: string;
+  name: string;
+  subtitle: string;
+  year: string;
+  image: string;
+  filter: string;
+  glowColor: string;
+  description: string;
+  tastingNotes: string;
+  alcohol: string;
+  temperature: string;
+  aging: string;
+}
+
+export interface WineFeature {
+  icon: string;
+  title: string;
+  description: string;
+}
+
+export interface WineQuote {
+  text: string;
+  attribution: string;
+  prefix: string;
+}
+
+export interface WineShowcaseConfig {
+  scriptText: string;
+  subtitle: string;
+  mainTitle: string;
+  wines: Wine[];
+  features: WineFeature[];
+  quote: WineQuote;
+}
+
+export const wineShowcaseConfig: WineShowcaseConfig = {
+  scriptText: "Browse Our Selection",
+  subtitle: "ROOM TYPES",
+  mainTitle: "Find Your Ideal Space",
+  wines: [
+    {
+      id: "single",
+      name: "Single Room",
+      subtitle: "Private & Peaceful",
+      year: "From ₹8,000",
+      image: "/images/room-single.jpg",
+      filter: "",
+      glowColor: "bg-blue-500/20",
+      description: "Enjoy complete privacy in our comfortable single rooms. Perfect for focused study time and personal space. Each room comes with a study desk, wardrobe, and high-speed WiFi.",
+      tastingNotes: "Ideal for introverts and serious students",
+      alcohol: "12-18 sqm",
+      temperature: "Private/Shared Bathroom",
+      aging: "Available Now",
+    },
+    {
+      id: "shared",
+      name: "Shared Room",
+      subtitle: "Social & Affordable",
+      year: "From ₹5,000",
+      image: "/images/room-shared.jpg",
+      filter: "brightness(1.1)",
+      glowColor: "bg-green-500/20",
+      description: "Share your space with like-minded students. Our shared rooms offer the perfect balance of social interaction and personal space at an affordable price.",
+      tastingNotes: "Great for making friends and saving money",
+      alcohol: "15-25 sqm",
+      temperature: "Shared Bathroom",
+      aging: "2-4 Roommates",
+    },
+    {
+      id: "hostel",
+      name: "Student Hostel",
+      subtitle: "Community Living",
+      year: "From ₹4,000",
+      image: "/images/room-hostel.jpg",
+      filter: "brightness(1.15) sepia(0.2)",
+      glowColor: "bg-orange-500/20",
+      description: "Experience vibrant student community life in our hostels. With shared kitchens, common areas, and organized events, you'll never feel alone.",
+      tastingNotes: "Perfect for social butterflies",
+      alcohol: "Dormitory Style",
+      temperature: "Common Facilities",
+      aging: "Meals Available",
+    },
+    {
+      id: "apartment",
+      name: "Studio Apartment",
+      subtitle: "Independent Living",
+      year: "From ₹18,000",
+      image: "/images/room-apartment.jpg",
+      filter: "brightness(1.2) contrast(1.1)",
+      glowColor: "bg-purple-500/20",
+      description: "Your own self-contained apartment with kitchenette, private bathroom, and living space. Experience true independence while staying close to campus.",
+      tastingNotes: "Best for graduate students and couples",
+      alcohol: "20-35 sqm",
+      temperature: "Full Kitchen",
+      aging: "Premium Option",
+    },
+  ],
+  features: [
+    { icon: "Sparkles", title: "High-Speed WiFi", description: "Fiber internet in every room" },
+    { icon: "Thermometer", title: "24/7 Security", description: "CCTV and secure access control" },
+    { icon: "Clock", title: "All Bills Included", description: "Electricity, water, and WiFi" },
+    { icon: "Wine", title: "Housekeeping", description: "Weekly cleaning of common areas" },
+  ],
+  quote: {
+    text: "Finding accommodation was the most stressful part of starting university. Stutel made it so easy - I found my perfect room in just two days!",
+    attribution: "Sneha Gupta, DU Student",
+    prefix: "Student Story",
+  },
+};
+
+// -----------------------------------------------------------------------------
+// Winery Carousel Config - Used for Location Carousel
+// -----------------------------------------------------------------------------
+export interface CarouselSlide {
+  image: string;
+  title: string;
+  subtitle: string;
+  area: string;
+  unit: string;
+  description: string;
+}
+
+export interface WineryCarouselConfig {
+  scriptText: string;
+  subtitle: string;
+  mainTitle: string;
+  locationTag: string;
+  slides: CarouselSlide[];
+}
+
+export const wineryCarouselConfig: WineryCarouselConfig = {
+  scriptText: "Popular Localities",
+  subtitle: "TOP STUDENT NEIGHBORHOODS",
+  mainTitle: "Accommodation Near Top Indore Universities",
+  locationTag: "Prime Indore Locations",
+  slides: [
+    {
+      image: "/images/location-campus.jpg",
+      title: "Vijay Nagar",
+      subtitle: "Near Prestige, SGSITS, Bombay Hospital",
+      area: "300+",
+      unit: "Rooms",
+      description: "Live in Indore's premium commercial hub with easy access to premier institutions, malls, and the BRTS corridor. Perfect for students wanting an active lifestyle.",
+    },
+    {
+      image: "/images/location-city.jpg",
+      title: "Bhanwar Kua",
+      subtitle: "Near DAVV, Coaching Hubs",
+      area: "500+",
+      unit: "Rooms",
+      description: "Experience the heart of Indore's student life. Surrounded by major coaching institutes and DAVV's Takshashila campus.",
+    },
+    {
+      image: "/images/location-suburban.jpg",
+      title: "Palasia & Geeta Bhawan",
+      subtitle: "Central Indore Access",
+      area: "250+",
+      unit: "Rooms",
+      description: "The classic Indore student neighborhoods offering vibrant life near Chappan Dukan, with great connectivity to all major colleges.",
+    },
+    {
+      image: "/images/location-riverside.jpg",
+      title: "MR 10 & Super Corridor",
+      subtitle: "Near NMIMS, Symbiosis",
+      area: "400+",
+      unit: "Rooms",
+      description: "The rapidly growing IT and educational hub of emerging Indore. Find peaceful, modern accommodations with premium amenities.",
+    },
+  ],
+};
+
+// -----------------------------------------------------------------------------
+// Museum Config - Used for How It Works
+// -----------------------------------------------------------------------------
+export interface TimelineEvent {
+  year: string;
+  event: string;
+}
+
+export interface MuseumTabContent {
+  title: string;
+  description: string;
+  highlight: string;
+}
+
+export interface MuseumTab {
+  id: string;
+  name: string;
+  icon: string;
+  image: string;
+  content: MuseumTabContent;
+}
+
+export interface MuseumQuote {
+  prefix: string;
+  text: string;
+  attribution: string;
+}
+
+export interface MuseumConfig {
+  scriptText: string;
+  subtitle: string;
+  mainTitle: string;
+  introText: string;
+  timeline: TimelineEvent[];
+  tabs: MuseumTab[];
+  openingHours: string;
+  openingHoursLabel: string;
+  ctaButtonText: string;
+  yearBadge: string;
+  yearBadgeLabel: string;
+  quote: MuseumQuote;
+  founderPhotoAlt: string;
+  founderPhoto: string;
+}
+
+export const museumConfig: MuseumConfig = {
+  scriptText: "Simple Process",
+  subtitle: "HOW IT WORKS",
+  mainTitle: "Book Your Room in 3 Easy Steps",
+  introText: "We've simplified the student accommodation search process. From browsing to moving in, we're with you every step of the way.",
+  timeline: [
+    { year: "Step 1", event: "Search & Filter" },
+    { year: "Step 2", event: "Book a Viewing" },
+    { year: "Step 3", event: "Move In" },
+  ],
+  tabs: [
+    {
+      id: "search",
+      name: "Search",
+      icon: "BookOpen",
+      image: "/images/step-search.jpg",
+      content: {
+        title: "Find Your Perfect Match",
+        description: "Use our advanced filters to search by city, university, price, room type, and amenities. Save your favorites and compare options side by side.",
+        highlight: "5000+ verified listings",
+      },
+    },
+    {
+      id: "view",
+      name: "View",
+      icon: "History",
+      image: "/images/step-viewing.jpg",
+      content: {
+        title: "Virtual & In-Person Viewings",
+        description: "Schedule a viewing at your convenience. Can't visit in person? Take a virtual 360° tour of your potential new home from anywhere in Indore.",
+        highlight: "Free viewings, no obligation",
+      },
+    },
+    {
+      id: "book",
+      name: "Book",
+      icon: "Award",
+      image: "/images/step-book.jpg",
+      content: {
+        title: "Secure Your Room",
+        description: "Complete your booking online with our secure payment system. Sign your agreement digitally and get instant confirmation.",
+        highlight: "Secure UPI/Card payments",
+      },
+    },
+  ],
+  openingHours: "Mon-Sun: 8AM - 10PM",
+  openingHoursLabel: "Support Hours",
+  ctaButtonText: "Start Searching",
+  yearBadge: "3",
+  yearBadgeLabel: "Easy Steps",
+  quote: {
+    prefix: "Our Promise",
+    text: "We believe every student deserves a safe, comfortable, and affordable place to call home during their studies in Indore.",
+    attribution: "The Stutel Indore Team",
+  },
+  founderPhotoAlt: "Happy students in their new accommodation",
+  founderPhoto: "/images/students-happy.jpg",
+};
+
+// -----------------------------------------------------------------------------
+// News Config - Used for Reviews & Stories
+// -----------------------------------------------------------------------------
+export interface NewsArticle {
+  id: number;
+  image: string;
+  title: string;
+  excerpt: string;
+  date: string;
+  category: string;
+}
+
+export interface Testimonial {
+  name: string;
+  role: string;
+  text: string;
+  rating: number;
+}
+
+export interface StoryQuote {
+  prefix: string;
+  text: string;
+  attribution: string;
+}
+
+export interface StoryTimelineItem {
+  value: string;
+  label: string;
+}
+
+export interface NewsConfig {
+  scriptText: string;
+  subtitle: string;
+  mainTitle: string;
+  viewAllText: string;
+  readMoreText: string;
+  articles: NewsArticle[];
+  testimonialsScriptText: string;
+  testimonialsSubtitle: string;
+  testimonialsMainTitle: string;
+  testimonials: Testimonial[];
+  storyScriptText: string;
+  storySubtitle: string;
+  storyTitle: string;
+  storyParagraphs: string[];
+  storyTimeline: StoryTimelineItem[];
+  storyQuote: StoryQuote;
+  storyImage: string;
+  storyImageCaption: string;
+}
+
+export const newsConfig: NewsConfig = {
+  scriptText: "Latest Updates",
+  subtitle: "STUDENT BLOG",
+  mainTitle: "Tips & Resources for Indore Students",
+  viewAllText: "View All Articles",
+  readMoreText: "Read More",
+  articles: [
+    {
+      id: 1,
+      image: "/images/blog-budget.jpg",
+      title: "10 Budgeting Tips for Students in Indore",
+      excerpt: "Learn how to manage your finances effectively while studying. From mess food to student discounts, save money smartly.",
+      date: "March 5, 2024",
+      category: "Finance",
+    },
+    {
+      id: 2,
+      image: "/images/blog-roommate.jpg",
+      title: "How to Be a Great Roommate",
+      excerpt: "Essential tips for living harmoniously with others in Indore hostels and PGs. Communication, respect, and shared responsibilities.",
+      date: "February 28, 2024",
+      category: "Lifestyle",
+    },
+    {
+      id: 3,
+      image: "/images/blog-study.jpg",
+      title: "Creating the Perfect Study Space",
+      excerpt: "Transform your room into a productivity haven. Lighting, organization, and minimizing distractions for Indore students.",
+      date: "February 20, 2024",
+      category: "Study Tips",
+    },
+    {
+      id: 4,
+      image: "/images/blog-moving.jpg",
+      title: "First-Time Renter's Guide for Indore",
+      excerpt: "Everything you need to know before signing your first rental agreement. Rights, responsibilities, and red flags in Indore.",
+      date: "February 15, 2024",
+      category: "Guide",
+    },
+  ],
+  testimonialsScriptText: "Student Voices",
+  testimonialsSubtitle: "TESTIMONIALS",
+  testimonialsMainTitle: "What Our Students Say",
+  testimonials: [
+    {
+      name: "Arjun Mehta",
+      role: "IIT Delhi Student",
+      text: "Stutel made my move to Delhi so much less stressful. The virtual tour feature helped me choose the perfect room before I even arrived from Jaipur!",
+      rating: 5,
+    },
+    {
+      name: "Sneha Gupta",
+      role: "DU Student",
+      text: "I found an amazing shared apartment with great roommates through Stutel. The booking process was smooth and the support team was incredibly helpful.",
+      rating: 5,
+    },
+    {
+      name: "Rahul Verma",
+      role: "IIT Bombay Student",
+      text: "As a student from a small town, finding accommodation in Mumbai was daunting. Stutel's verified listings gave me peace of mind. Highly recommend!",
+      rating: 5,
+    },
+  ],
+  storyScriptText: "Our Journey",
+  storySubtitle: "ABOUT US",
+  storyTitle: "Helping Indore Students Find Home Since 2024",
+  storyParagraphs: [
+    "Stutel Indore was founded with a simple mission: to make student accommodation accessible, affordable, and stress-free for students across Indore. We understand the challenges students face when moving to a new city for their studies.",
+    "What started as a small platform connecting students with local landlords has grown into a nationwide network of verified properties, trusted by thousands of students and universities across Vijay Nagar, Bhawarkua, Palasia, and MR 10, and more.",
+  ],
+  storyTimeline: [
+    { value: "5000+", label: "Rooms Listed" },
+    { value: "15+", label: "Cities Covered" },
+    { value: "98%", label: "Happy Students" },
+    { value: "24/7", label: "Support" },
+  ],
+  storyQuote: {
+    prefix: "Our Mission",
+    text: "Every Indore student deserves a place they can call home. We're here to make that happen.",
+    attribution: "Stutel Indore Founders",
+  },
+  storyImage: "/images/team-photo.jpg",
+  storyImageCaption: "The Stutel Indore team at our headquarters",
+};
+
+// -----------------------------------------------------------------------------
+// Contact Form Config
+// -----------------------------------------------------------------------------
+export interface ContactInfoItem {
+  icon: string;
+  label: string;
+  value: string;
+  subtext: string;
+}
+
+export interface ContactFormFields {
+  nameLabel: string;
+  namePlaceholder: string;
+  emailLabel: string;
+  emailPlaceholder: string;
+  phoneLabel: string;
+  phonePlaceholder: string;
+  visitDateLabel: string;
+  visitorsLabel: string;
+  visitorsOptions: string[];
+  messageLabel: string;
+  messagePlaceholder: string;
+  submitText: string;
+  submittingText: string;
+  successMessage: string;
+  errorMessage: string;
+}
+
+export interface ContactFormConfig {
+  scriptText: string;
+  subtitle: string;
+  mainTitle: string;
+  introText: string;
+  contactInfoTitle: string;
+  contactInfo: ContactInfoItem[];
+  form: ContactFormFields;
+  privacyNotice: string;
+  formEndpoint: string;
+}
+
+export const contactFormConfig: ContactFormConfig = {
+  scriptText: "Get In Touch",
+  subtitle: "CONTACT US",
+  mainTitle: "Book a Viewing Today",
+  introText: "Ready to find your perfect student home? Fill out the form below and our team will arrange a viewing at your convenience.",
+  contactInfoTitle: "Contact Information",
+  contactInfo: [
+    { icon: "MapPin", label: "Visit Us", value: "Sector 62, Noida, Uttar Pradesh", subtext: "Open Mon-Sat, 9AM-6PM" },
+    { icon: "Phone", label: "Call Us", value: "+91 1800-123-4567", subtext: "Toll-free Student Support" },
+    { icon: "Mail", label: "Email Us", value: "hello@Stutel.in", subtext: "We reply within 24 hours" },
+    { icon: "Clock", label: "Office Hours", value: "Mon-Sun: 8AM - 10PM", subtext: "Support always available" },
+  ],
+  form: {
+    nameLabel: "Full Name",
+    namePlaceholder: "Enter your full name",
+    emailLabel: "Email Address",
+    emailPlaceholder: "your@email.com",
+    phoneLabel: "Phone Number",
+    phonePlaceholder: "+91 98765 43210",
+    visitDateLabel: "Preferred Viewing Date",
+    visitorsLabel: "Room Type Interest",
+    visitorsOptions: ["Single Room", "Shared Room", "Hostel", "Studio Apartment", "Not Sure Yet"],
+    messageLabel: "Additional Requirements",
+    messagePlaceholder: "Tell us about any specific needs or questions...",
+    submitText: "Book Viewing",
+    submittingText: "Sending...",
+    successMessage: "Thank you! We'll contact you within 24 hours to confirm your viewing.",
+    errorMessage: "Something went wrong. Please try again or call us directly.",
+  },
+  privacyNotice: "By submitting this form, you agree to our privacy policy. We never share your information with third parties.",
+  formEndpoint: "https://formspree.io/f/YOUR_FORM_ID",
+};
+
+// -----------------------------------------------------------------------------
+// Footer Config
+// -----------------------------------------------------------------------------
+export interface SocialLink {
+  icon: string;
+  label: string;
+  href: string;
+}
+
+export interface FooterLink {
+  name: string;
+  href: string;
+}
+
+export interface FooterLinkGroup {
+  title: string;
+  links: FooterLink[];
+}
+
+export interface FooterContactItem {
+  icon: string;
+  text: string;
+}
+
+export interface FooterConfig {
+  brandName: string;
+  tagline: string;
+  description: string;
+  socialLinks: SocialLink[];
+  linkGroups: FooterLinkGroup[];
+  contactItems: FooterContactItem[];
+  newsletterLabel: string;
+  newsletterPlaceholder: string;
+  newsletterButtonText: string;
+  newsletterSuccessText: string;
+  newsletterErrorText: string;
+  newsletterEndpoint: string;
+  copyrightText: string;
+  legalLinks: string[];
+  icpText: string;
+  backToTopText: string;
+  ageVerificationText: string;
+}
+
+export const footerConfig: FooterConfig = {
+  brandName: "Stutel",
+  tagline: "Indore",
+  description: "Helping Indore students find their perfect home away from home. Verified listings, easy booking, and 24/7 support across major university cities.",
+  socialLinks: [
+    { icon: "Instagram", label: "Instagram", href: "https://instagram.com/Stutel.in" },
+    { icon: "Facebook", label: "Facebook", href: "https://facebook.com/Stutel.in" },
+    { icon: "Twitter", label: "Twitter", href: "https://twitter.com/Stutel_in" },
+    { icon: "Youtube", label: "YouTube", href: "https://youtube.com/Stutelindia" },
+  ],
+  linkGroups: [
+    {
+      title: "Quick Links",
+      links: [
+        { name: "Home", href: "#home" },
+        { name: "Browse Properties", href: "#properties" },
+        { name: "Cities", href: "#cities" },
+        { name: "How It Works", href: "#museum" },
+      ],
+    },
+    {
+      title: "Support",
+      links: [
+        { name: "FAQs", href: "#faq" },
+        { name: "Student Guide", href: "#guide" },
+        { name: "For Landlords", href: "#landlords" },
+        { name: "Contact Us", href: "#contact" },
+      ],
+    },
+  ],
+  contactItems: [
+    { icon: "MapPin", text: "Sector 62, Noida, UP 201309" },
+    { icon: "Phone", text: "+91 1800-123-4567" },
+    { icon: "Mail", text: "hello@Stutel.in" },
+  ],
+  newsletterLabel: "Subscribe to our newsletter for student tips and exclusive deals",
+  newsletterPlaceholder: "Enter your email",
+  newsletterButtonText: "Subscribe",
+  newsletterSuccessText: "Thanks for subscribing! Check your inbox for a welcome email.",
+  newsletterErrorText: "Oops! Something went wrong. Please try again.",
+  newsletterEndpoint: "https://formspree.io/f/YOUR_NEWSLETTER_ID",
+  copyrightText: "© 2024 Stutel Indore. All rights reserved.",
+  legalLinks: ["Privacy Policy", "Terms of Service", "Cookie Policy"],
+  icpText: "",
+  backToTopText: "Back to Top",
+  ageVerificationText: "",
+};
+
+// -----------------------------------------------------------------------------
+// Scroll To Top Config
+// -----------------------------------------------------------------------------
+export interface ScrollToTopConfig {
+  ariaLabel: string;
+}
+
+export const scrollToTopConfig: ScrollToTopConfig = {
+  ariaLabel: "Back to top",
+};

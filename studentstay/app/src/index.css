@@ -1,0 +1,350 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Brand color palette - Sage Green (FRESH theme) */
+    --brand-900: #1c2216;
+    --brand-800: #35412a;
+    --brand-700: #4d5f3d;
+    --brand-600: #5c704a;
+    --brand-500: #6E8658; /* PRIMARY ACCENT: Sage Green */
+    --brand-400: #8ba077;
+    --brand-300: #a8b997;
+    --brand-200: #c5d2b7;
+    --brand-100: #D0D5CE; /* Sage Grey */
+
+    /* Cream/Brown palette */
+    --cream-900: #290907; /* Dark Burgundy/Brown */
+    --cream-800: #3e0e0b;
+    --cream-700: #57473A; /* Dark Taupe */
+    --cream-600: #806855;
+    --cream-500: #a98a71;
+    --cream-400: #73A1B2; /* Steel Blue */
+    --cream-300: #e6c8b7; /* Champagne */
+    --cream-200: #f9edf0; /* Blush */
+    --cream-100: #EFE9E1; /* CREAM BACKGROUND */
+
+    /* Page background */
+    --page-bg: #EFE9E1;
+
+    /* shadcn/ui variable mapping */
+    --background: 15 100% 95%;
+    --foreground: 15 40% 15%;
+    --card: 15 60% 97%;
+    --card-foreground: 15 40% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 15 40% 15%;
+    --primary: 14 89% 46%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 15 30% 90%;
+    --secondary-foreground: 15 40% 15%;
+    --muted: 15 20% 88%;
+    --muted-foreground: 15 10% 45%;
+    --accent: 14 89% 46%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 79% 44%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 15 15% 80%;
+    --input: 15 15% 80%;
+    --ring: 14 89% 46%;
+    --radius: 0.375rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--page-bg);
+    color: #290907;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Archivo Black', sans-serif;
+    font-weight: 400;
+  }
+
+  .font-serif {
+    font-family: 'Archivo Black', sans-serif;
+  }
+
+  .font-sans {
+    font-family: 'Inter', sans-serif;
+  }
+
+  .font-script {
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-weight: 300;
+  }
+}
+
+@layer components {
+
+  /* Button styles */
+  .btn-primary {
+    @apply px-8 py-3 text-sm font-medium tracking-wide transition-all duration-300;
+    background-color: var(--brand-500);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--brand-600);
+    transform: translateY(-2px);
+  }
+
+  .btn-dark {
+    @apply px-8 py-3 text-sm font-medium tracking-wide transition-all duration-300;
+    background-color: transparent;
+    color: var(--brand-500);
+    border: 1px solid var(--brand-500);
+  }
+
+  .btn-dark:hover {
+    background-color: var(--brand-500);
+    color: white;
+  }
+
+  /* Title with decorative bar */
+  .has-bar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .has-bar::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 2px;
+    background-color: var(--brand-500);
+  }
+
+  /* Fade-up animation */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 600ms ease-out, transform 600ms ease-out;
+  }
+
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Slide-in-left animation */
+  .slide-in-left {
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: opacity 700ms ease-out, transform 700ms ease-out;
+  }
+
+  .slide-in-left.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* Slide-in-right animation */
+  .slide-in-right {
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 700ms ease-out, transform 700ms ease-out;
+  }
+
+  .slide-in-right.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* Scale-in animation */
+  .scale-in {
+    opacity: 0;
+    transform: scale(0.92);
+    transition: opacity 600ms ease-out, transform 600ms ease-out;
+  }
+
+  .scale-in.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Parallax container */
+  .parallax-bg {
+    will-change: transform;
+    transition: transform 0.1s linear;
+  }
+
+  /* Ken Burns effect */
+  @keyframes kenburns {
+    0% {
+      transform: scale(1) translate(0, 0);
+    }
+
+    50% {
+      transform: scale(1.08) translate(-1%, -1%);
+    }
+
+    100% {
+      transform: scale(1) translate(0, 0);
+    }
+  }
+
+  .kenburns {
+    animation: kenburns 12s ease-in-out infinite;
+  }
+
+  /* Hero background - subtle slow zoom breathe */
+  @keyframes hero-breathe {
+    0% {
+      transform: scale(1);
+    }
+
+    50% {
+      transform: scale(1.04);
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .hero-kenburns {
+    animation: hero-breathe 20s ease-in-out infinite;
+  }
+
+  /* Marquee animation */
+  @keyframes marquee {
+    0% {
+      transform: translateX(0);
+    }
+
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  .marquee {
+    animation: marquee 40s linear infinite;
+  }
+
+  /* Carousel animation */
+  .slide-active {
+    opacity: 1;
+    transform: scale(1);
+    transition: all 400ms ease-out;
+  }
+
+  .slide-inactive {
+    opacity: 0.4;
+    transform: scale(0.9);
+    transition: all 400ms ease-out;
+  }
+
+  /* Preloader animation */
+  @keyframes preloader-fade {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    30% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    70% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes preloader-line {
+    0% {
+      width: 0;
+    }
+
+    100% {
+      width: 100%;
+    }
+  }
+
+  .preloader-text {
+    animation: preloader-fade 2s ease-in-out forwards;
+  }
+
+  .preloader-line {
+    animation: preloader-line 2s ease-in-out forwards;
+  }
+}
+
+@layer utilities {
+
+  /* Text gradient */
+  .text-gradient-gold {
+    background: linear-gradient(135deg, var(--brand-400), var(--brand-600));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Background overlays */
+  .bg-overlay-dark {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.8));
+  }
+
+  .bg-overlay-light {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5));
+  }
+
+  /* Section padding */
+  .section-padding {
+    padding-top: 7.5rem;
+    padding-bottom: 7.5rem;
+  }
+
+  @media (max-width: 768px) {
+    .section-padding {
+      padding-top: 4rem;
+      padding-bottom: 4rem;
+    }
+  }
+
+  /* Container */
+  .container-custom {
+    max-width: 1216px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .container-custom {
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+  }
+}

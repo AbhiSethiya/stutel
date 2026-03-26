@@ -1,0 +1,363 @@
+import { useState, useEffect } from 'react';
+import { Menu, X, ChevronDown, Wine, Home, BookOpen, Newspaper, Users, Mail, Search, Building2 } from 'lucide-react';
+import { navigationConfig } from '../config';
+import { Input } from '../components/ui/input';
+import type { Page } from '../App';
+
+// Icon lookup map for dynamic icon resolution from config strings
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  Home, BookOpen, Newspaper, Users, Mail, Menu, X, ChevronDown, Wine, Building2, Search,
+};
+
+interface NavigationProps {
+  currentPage: Page;
+  onNavigate: (page: Page) => void;
+  onSearch?: (query: string) => void;
+}
+
+export function Navigation({ currentPage, onNavigate, onSearch }: NavigationProps) {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 100);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [isMobileMenuOpen]);
+
+  const handleSearch = () => {
+    if (onSearch && searchQuery.trim()) {
+      onSearch(searchQuery);
+      setShowSearch(false);
+      setSearchQuery('');
+    }
+  };
+
+  const scrollToSection = (href: string) => {
+    const element = document.querySelector(href);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+    setIsMobileMenuOpen(false);
+    setActiveDropdown(null);
+  };
+
+  const handleNavClick = (link: typeof navigationConfig.navLinks[0]) => {
+    if (link.name === 'Home') {
+      onNavigate('home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (link.name === 'Properties' || link.name === 'Rooms') {
+      onNavigate('properties');
+    } else if (link.name === 'About') {
+      onNavigate('about');
+    } else if (link.name === 'FAQ') {
+      onNavigate('faq');
+    } else {
+      // For all other links (Cities, How It Works, Reviews, Contact)
+      if (!isHomePage) {
+        onNavigate('home');
+        // Give React time to render the home page before scrolling
+        setTimeout(() => scrollToSection(link.href), 100);
+      } else {
+        scrollToSection(link.href);
+      }
+    }
+    setIsMobileMenuOpen(false);
+    setActiveDropdown(null);
+  };
+
+  const navLinks = navigationConfig.navLinks;
+
+  const isHomePage = currentPage === 'home';
+
+  return (
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        isScrolled || !isHomePage
+          ? 'bg-wine-100/95 backdrop-blur-md py-3 border-b border-gold-500/10 shadow-sm'
+          : 'bg-transparent py-5'
+      }`}
+      role="navigation"
+      aria-label="Main navigation"
+    >
+      <div className="container-custom flex items-center justify-between">
+        {/* Logo */}
+        <button
+          onClick={() => onNavigate('home')}
+          className="flex items-center gap-3 group"
+          aria-label={navigationConfig.brandName}
+        >
+          <Building2 className={`w-8 h-8 transition-transform duration-300 group-hover:scale-110 ${!isScrolled && isHomePage ? 'text-wine-100' : 'text-gold-500'}`} aria-hidden="true" />
+          <div className="flex flex-col">
+            <span className={`font-serif text-xl tracking-wide ${!isScrolled && isHomePage ? 'text-wine-100' : 'text-gold-500'}`}>{navigationConfig.brandName}</span>
+            <span className={`text-[10px] tracking-widest uppercase ${!isScrolled && isHomePage ? 'text-wine-100/70' : 'text-gold-400'}`}>{navigationConfig.tagline}</span>
+          </div>
+        </button>
+
+        {/* Desktop Navigation */}
+        <div className="hidden lg:flex items-center gap-8" role="menubar">
+          {navLinks.map((link) => (
+            <div
+              key={link.name}
+              className="relative"
+              onMouseEnter={() => link.dropdown && setActiveDropdown(link.name)}
+              onMouseLeave={() => setActiveDropdown(null)}
+              role="none"
+            >
+              <button
+                onClick={() => handleNavClick(link)}
+                className={`flex items-center gap-1 text-sm transition-colors duration-300 py-2 ${
+                  (link.name === 'Rooms' && currentPage === 'properties') ||
+                  (link.name === 'Home' && currentPage === 'home')
+                    ? (!isScrolled && isHomePage ? 'text-wine-100 font-semibold' : 'text-gold-600 font-semibold')
+                    : (!isScrolled && isHomePage) ? 'text-wine-100/90 hover:text-white' : 'text-wine-900/80 hover:text-gold-500'
+                }`}
+                role="menuitem"
+                aria-haspopup={link.dropdown ? 'true' : undefined}
+                aria-expanded={link.dropdown ? activeDropdown === link.name : undefined}
+              >
+                {link.name}
+                {link.dropdown && (
+                  <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${
+                    activeDropdown === link.name ? 'rotate-180' : ''
+                  }`} aria-hidden="true" />
+                )}
+              </button>
+
+              {/* Dropdown Menu */}
+              {link.dropdown && (
+                <div
+                  className={`absolute top-full left-0 pt-2 transition-all duration-300 ${
+                    activeDropdown === link.name
+                      ? 'opacity-100 visible translate-y-0'
+                      : 'opacity-0 invisible -translate-y-2'
+                  }`}
+                  role="menu"
+                >
+                  <div className="bg-white/95 backdrop-blur-md rounded-md overflow-hidden min-w-[180px] border border-gold-500/10 shadow-lg">
+                    {link.dropdown.map((item) => (
+                      <button
+                        key={item.name}
+                        onClick={() => {
+                          onNavigate('properties');
+                          setActiveDropdown(null);
+                        }}
+                        className="block w-full text-left px-4 py-3 text-sm text-wine-900/80 hover:bg-gold-500/10 hover:text-gold-500 transition-colors"
+                        role="menuitem"
+                      >
+                        {item.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Right Side Actions */}
+        <div className="hidden lg:flex items-center gap-3">
+          {/* Search Button */}
+          <div className="relative">
+            {showSearch ? (
+              <div className="flex items-center gap-2">
+                <Input
+                  type="text"
+                  placeholder="Search properties..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                  className="w-48 h-9 bg-white/80 border-gold-500/20 text-wine-900 text-sm"
+                  autoFocus
+                />
+                <button
+                  onClick={handleSearch}
+                  className="p-2 text-gold-500 hover:text-gold-600"
+                >
+                  <Search className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => setShowSearch(false)}
+                  className={`p-2 transition-colors ${!isScrolled && isHomePage ? 'text-white hover:text-gold-500' : 'text-wine-900/60 hover:text-wine-900'}`}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setShowSearch(true)}
+                className={`p-2 transition-colors ${!isScrolled && isHomePage ? 'text-white hover:text-gold-500' : 'text-wine-900/60 hover:text-gold-500'}`}
+              >
+                <Search className="w-5 h-5" />
+              </button>
+            )}
+          </div>
+
+          {/* List Property Button */}
+          <button
+            onClick={() => onNavigate('landlords')}
+            className="px-6 py-2.5 text-sm font-medium tracking-wide border border-gold-500 text-gold-500 rounded hover:bg-gold-500 hover:text-wine-100 transition-all duration-300"
+            aria-label="List Property"
+          >
+            List Property
+          </button>
+
+          {/* CTA Button */}
+          {navigationConfig.ctaButtonText && (
+            <button
+              onClick={() => onNavigate('properties')}
+              className={`rounded px-6 py-2.5 text-sm font-medium transition-colors ${
+                !isScrolled && isHomePage 
+                  ? 'bg-wine-100 text-wine-900 hover:bg-white' 
+                  : 'btn-primary'
+              }`}
+              aria-label={navigationConfig.ctaButtonText}
+            >
+              {navigationConfig.ctaButtonText}
+            </button>
+          )}
+        </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          className={`lg:hidden p-2 transition-colors ${!isScrolled && isHomePage ? 'text-white' : 'text-wine-900'}`}
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={isMobileMenuOpen}
+        >
+          {isMobileMenuOpen ? (
+            <X className="w-6 h-6" />
+          ) : (
+            <Menu className="w-6 h-6" />
+          )}
+        </button>
+      </div>
+
+      {/* Mobile Menu */}
+      <div
+        className={`lg:hidden fixed inset-0 top-[72px] bg-wine-100/95 backdrop-blur-lg transition-all duration-500 ${
+          isMobileMenuOpen
+            ? 'opacity-100 visible'
+            : 'opacity-0 invisible pointer-events-none'
+        }`}
+        role="menu"
+        aria-hidden={!isMobileMenuOpen}
+      >
+        <div className="container-custom py-8 flex flex-col gap-2">
+          {/* Mobile Search */}
+          <div className="flex items-center gap-2 mb-4">
+            <Input
+              type="text"
+              placeholder="Search properties..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="flex-1 h-12 bg-white/60 border-gold-500/20 text-wine-900"
+            />
+            <button
+              onClick={handleSearch}
+              className="p-3 bg-gold-500 text-wine-100 rounded-lg"
+            >
+              <Search className="w-5 h-5" />
+            </button>
+          </div>
+
+          {navLinks.map((link, index) => {
+            const IconComponent = iconMap[link.icon];
+            return (
+              <div
+                key={link.name}
+                className="animate-fade-up"
+                style={{ animationDelay: `${index * 0.1}s` }}
+              >
+                {link.dropdown ? (
+                  <div>
+                    <button
+                      onClick={() => setActiveDropdown(activeDropdown === link.name ? null : link.name)}
+                      className="flex items-center justify-between w-full py-4 text-lg text-wine-900 border-b border-gold-500/10"
+                      aria-expanded={activeDropdown === link.name}
+                      role="menuitem"
+                    >
+                      <span className="flex items-center gap-3">
+                        {IconComponent && <IconComponent className="w-5 h-5 text-gold-500" />}
+                        {link.name}
+                      </span>
+                      <ChevronDown className={`w-5 h-5 transition-transform duration-300 ${
+                        activeDropdown === link.name ? 'rotate-180' : ''
+                      }`} aria-hidden="true" />
+                    </button>
+                    <div
+                      className={`overflow-hidden transition-all duration-500 ${
+                        activeDropdown === link.name ? 'max-h-40' : 'max-h-0'
+                      }`}
+                      role="menu"
+                    >
+                      {link.dropdown.map((item) => (
+                        <button
+                          key={item.name}
+                          onClick={() => {
+                            onNavigate('properties');
+                            setIsMobileMenuOpen(false);
+                          }}
+                          className="block w-full text-left pl-12 py-3 text-wine-900/70 hover:text-gold-500"
+                          role="menuitem"
+                        >
+                          {item.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => handleNavClick(link)}
+                    className="flex items-center gap-3 w-full py-4 text-lg text-wine-900 border-b border-gold-500/10 hover:text-gold-500 transition-colors"
+                    role="menuitem"
+                  >
+                    {IconComponent && <IconComponent className="w-5 h-5 text-gold-500" />}
+                    {link.name}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+
+          {/* List Property Button - Mobile */}
+          <button
+            onClick={() => {
+              onNavigate('landlords');
+              setIsMobileMenuOpen(false);
+            }}
+            className="px-6 py-3 text-sm font-medium tracking-wide border border-gold-500 text-gold-500 rounded mt-4 text-center hover:bg-gold-500 hover:text-wine-100 transition-all duration-300"
+            role="menuitem"
+          >
+            List Property
+          </button>
+
+          {navigationConfig.ctaButtonText && (
+            <button
+              onClick={() => onNavigate('properties')}
+              className="btn-primary rounded mt-2 text-center"
+              role="menuitem"
+            >
+              {navigationConfig.ctaButtonText}
+            </button>
+          )}
+        </div>
+      </div>
+    </nav>
+  );
+}
