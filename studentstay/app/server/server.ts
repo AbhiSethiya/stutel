@@ -43,7 +43,9 @@ app.use(cors({
     'http://localhost:5174', 
     'http://localhost:3000',
     'https://abhisethiya.github.io',
-    'https://stutel.in'
+    'https://stutel.in',
+    /\.vercel\.app$/, // Allow all Vercel subdomains (including previews)
+    'https://studentstay.vercel.app' 
   ],
   credentials: true,
 }));

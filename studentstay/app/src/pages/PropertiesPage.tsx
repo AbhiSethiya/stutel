@@ -37,13 +37,20 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
   // Sync local search query with URL search param
   useEffect(() => {
     setLocalSearchQuery(searchQuery);
-  }, [searchQuery]);  const [properties, setProperties] = useState<Property[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  }, [searchQuery]);  const [properties, setProperties] = useState<Property[]>(staticProperties);
+  const [isLoading, setIsLoading] = useState(false);
   const [hoveredPropertyId, setHoveredPropertyId] = useState<string | null>(null);
   const API_URL = import.meta.env.VITE_API_URL || '';
 
   useEffect(() => {
+    // If no API URL is provided, stay with static properties and skip loading
+    if (!API_URL) {
+      console.log('Using static properties fallback (no VITE_API_URL)');
+      return;
+    }
+
     const fetchProperties = async () => {
+      setIsLoading(true);
       try {
         const res = await fetch(`${API_URL}/api/properties`);
         if (res.ok) {
@@ -52,6 +59,7 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
           const apiProperties = data.properties || [];
           setProperties(apiProperties);
         } else {
+          console.warn('Backend returned error, falling back to static data');
           setProperties(staticProperties);
         }
       } catch (err) {
