@@ -1,11 +1,8 @@
+import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { ArrowLeft, ChevronDown, ChevronUp, MessageCircle } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import type { Page } from '../App';
 
-interface FAQPageProps {
-  onNavigate: (page: Page) => void;
-}
 
 const faqs = [
   {
@@ -95,7 +92,8 @@ const faqs = [
   },
 ];
 
-export function FAQPage({ onNavigate }: FAQPageProps) {
+export function FAQPage({ }: FAQPageProps) {
+  const navigate = useNavigate();
   const [openCategory, setOpenCategory] = useState<string | null>('General');
   const [openQuestions, setOpenQuestions] = useState<Set<string>>(new Set());
 
@@ -115,7 +113,7 @@ export function FAQPage({ onNavigate }: FAQPageProps) {
         {/* Back Button */}
         <Button 
           variant="ghost" 
-          onClick={() => onNavigate('home')}
+          onClick={() => navigate('/')}
           className="text-wine-900/70 hover:text-wine-900 hover:bg-gold-500/5 mb-8"
         >
           <ArrowLeft className="w-5 h-5 mr-2" />
@@ -186,7 +184,7 @@ export function FAQPage({ onNavigate }: FAQPageProps) {
             Can't find the answer you're looking for? Our support team is here to help.
           </p>
           <Button 
-            onClick={() => onNavigate('contact')}
+            onClick={() => navigate('/contact')}
             className="bg-gold-500 hover:bg-gold-600 text-wine-100 font-medium"
           >
             Contact Support

@@ -1,14 +1,12 @@
+import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Users, TrendingUp, Shield, Check, Phone, Mail, Star } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { toast } from 'sonner';
-import type { Page } from '../App';
 
-interface LandlordsPageProps {
-  onNavigate: (page: Page) => void;
-}
 
-export function LandlordsPage({ onNavigate }: LandlordsPageProps) {
+export function LandlordsPage({ }: LandlordsPageProps) {
+  const navigate = useNavigate();
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     toast.success('Thank you! Our team will contact you within 24 hours.');
@@ -20,7 +18,7 @@ export function LandlordsPage({ onNavigate }: LandlordsPageProps) {
         {/* Back Button */}
         <Button 
           variant="ghost" 
-          onClick={() => onNavigate('home')}
+          onClick={() => navigate('/')}
           className="text-wine-900/70 hover:text-wine-900 hover:bg-gold-500/5 mb-8"
         >
           <ArrowLeft className="w-5 h-5 mr-2" />

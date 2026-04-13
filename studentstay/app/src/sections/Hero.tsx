@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Search, MapPin, Building2 } from 'lucide-react';
+import { ArrowRight, Search, MapPin, Sparkles } from 'lucide-react';
+import { getSearchSuggestions } from '../data/properties';
 import { heroConfig } from '../config';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
@@ -37,7 +38,19 @@ export function Hero({ isReady, onSearch }: HeroProps) {
 
   const [phase, setPhase] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchType, setSearchType] = useState<'all' | 'location' | 'type'>('all');
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  useEffect(() => {
+    if (searchQuery.trim().length >= 2) {
+      const results = getSearchSuggestions(searchQuery);
+      setSuggestions(results);
+      setShowSuggestions(results.length > 0);
+    } else {
+      setSuggestions([]);
+      setShowSuggestions(false);
+    }
+  }, [searchQuery]);
 
   // phase 0: hidden, 1: bg visible, 2: title, 3: cta, 4: stats counting
 
@@ -62,14 +75,18 @@ export function Hero({ isReady, onSearch }: HeroProps) {
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
   }, [isReady]);
 
-  const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
-    if (element) element.scrollIntoView({ behavior: 'smooth' });
-  };
-
   const handleSearch = () => {
     if (onSearch && searchQuery.trim()) {
+      setShowSuggestions(false);
       onSearch(searchQuery);
+    }
+  };
+
+  const handleSuggestionClick = (suggestion: string) => {
+    setSearchQuery(suggestion);
+    setShowSuggestions(false);
+    if (onSearch) {
+      onSearch(suggestion);
     }
   };
 
@@ -80,13 +97,11 @@ export function Hero({ isReady, onSearch }: HeroProps) {
     >
       {/* Background with subtle Ken Burns */}
       <div className={`absolute inset-0 transition-opacity duration-[1.5s] ease-out ${phase >= 1 ? 'opacity-100' : 'opacity-0'}`}>
-        <div className="absolute inset-0 hero-kenburns">
-          <img
-            src={heroConfig.backgroundImage}
-            alt={heroConfig.mainTitle}
-            className="w-full h-full object-cover scale-105"
-          />
-        </div>
+        <img
+          src={heroConfig.backgroundImage}
+          alt="Student accommodation in Indore"
+          className="absolute inset-0 w-full h-full object-cover hero-kenburns"
+        />
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/80" />
       </div>
 
@@ -109,84 +124,70 @@ export function Hero({ isReady, onSearch }: HeroProps) {
 
         {/* Search Bar */}
         <div className={`mt-10 max-w-2xl mx-auto transition-all duration-700 ease-out ${phase >= 3 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-2 border border-gold-500/20">
-            <div className="flex flex-col sm:flex-row gap-2">
-              {/* Search Type Selector */}
-              <div className="flex bg-black/30 rounded-xl p-1">
-                <button
-                  onClick={() => setSearchType('all')}
-                  className={`flex items-center gap-2 px-4 py-3 rounded-lg transition-all ${
-                    searchType === 'all' ? 'bg-gold-500 text-wine-100' : 'text-wine-100/70 hover:text-wine-100'
-                  }`}
-                >
-                  <Search className="w-4 h-4" />
-                  <span className="text-sm font-medium">All</span>
-                </button>
-                <button
-                  onClick={() => setSearchType('location')}
-                  className={`flex items-center gap-2 px-4 py-3 rounded-lg transition-all ${
-                    searchType === 'location' ? 'bg-gold-500 text-wine-100' : 'text-wine-100/70 hover:text-wine-100'
-                  }`}
-                >
-                  <MapPin className="w-4 h-4" />
-                  <span className="text-sm font-medium">Location</span>
-                </button>
-                <button
-                  onClick={() => setSearchType('type')}
-                  className={`flex items-center gap-2 px-4 py-3 rounded-lg transition-all ${
-                    searchType === 'type' ? 'bg-gold-500 text-wine-100' : 'text-wine-100/70 hover:text-wine-100'
-                  }`}
-                >
-                  <Building2 className="w-4 h-4" />
-                  <span className="text-sm font-medium">Type</span>
-                </button>
-              </div>
-
-              {/* Search Input */}
-              <div className="flex-1 relative">
-                <Input
-                  type="text"
-                  placeholder={`Search by ${searchType === 'all' ? 'location, university, or type' : searchType}...`}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                  className="h-12 bg-white/10 border-gold-500/20 text-white placeholder:text-white/50 focus:border-gold-500"
-                />
-              </div>
-
-              {/* Search Button */}
-              <Button
-                onClick={handleSearch}
-                className="h-12 px-8 bg-gold-500 hover:bg-gold-600 text-wine-100 font-medium"
-              >
-                <Search className="w-5 h-5 mr-2" />
-                Search
-              </Button>
+          <div className="bg-white/15 backdrop-blur-xl rounded-full p-2 border border-white/20 shadow-2xl flex items-center">
+            <div className="flex-1 relative flex items-center px-2 sm:px-4">
+              <Search className="w-5 h-5 text-white/60 mr-3 hidden sm:block" />
+              <Input
+                type="text"
+                placeholder="Search by area, university, or property..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                className="h-12 bg-transparent border-none text-white placeholder:text-white/70 focus-visible:ring-0 text-base w-full shadow-none"
+              />
+              
+              {/* Autocomplete Dropdown */}
+              {showSuggestions && (
+                <div className="absolute top-[calc(100%+12px)] left-0 right-0 bg-[#1c2216]/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div className="p-2 border-b border-white/5 bg-white/5 flex items-center gap-2">
+                    <Sparkles className="w-3.5 h-3.5 text-gold-400" />
+                    <span className="text-[10px] uppercase tracking-widest text-[#D0D5CE]/50 font-semibold">Suggestions</span>
+                  </div>
+                  {suggestions.map((suggestion, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleSuggestionClick(suggestion)}
+                      className="w-full px-5 py-3 text-left text-white/80 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-3 group border-b border-white/5 last:border-none"
+                    >
+                      <MapPin className="w-4 h-4 text-gold-500/50 group-hover:text-gold-500 transition-colors" />
+                      <span className="text-sm font-medium">{suggestion}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
+            <Button
+              onClick={handleSearch}
+              className="h-12 px-6 sm:px-10 rounded-full bg-gold-500 hover:bg-gold-400 text-wine-900 font-bold transition-all flex-shrink-0"
+            >
+              Search
+            </Button>
           </div>
+        </div>
 
-          {/* Quick Filters */}
-          <div className="flex flex-wrap justify-center gap-2 mt-4">
-            {['Near Campus', 'Single Room', 'Shared', 'Instant Book'].map((filter) => (
-              <button
-                key={filter}
-                onClick={() => {
-                  setSearchQuery(filter);
-                  handleSearch();
-                }}
-                className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-gold-500/10 rounded-full text-white/70 hover:text-white text-sm transition-all"
-              >
-                {filter}
-              </button>
-            ))}
-          </div>
+        {/* Quick Filters */}
+        <div className="flex flex-wrap justify-center gap-2 mt-4">
+          {['Near Campus', 'Single Room', 'Shared', 'Instant Book'].map((filter) => (
+            <button
+              key={filter}
+              onClick={() => {
+                setSearchQuery(filter);
+                handleSearch();
+              }}
+              className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-gold-500/10 rounded-full text-white/70 hover:text-white text-sm transition-all"
+            >
+              {filter}
+            </button>
+          ))}
         </div>
 
         {/* CTA */}
         {heroConfig.ctaButtonText && (
           <div className={`mt-8 transition-all duration-700 ease-out ${phase >= 3 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
             <button
-              onClick={() => scrollToSection(heroConfig.ctaTarget || '#wines')}
+              onClick={() => {
+                if (onSearch) onSearch('');
+              }}
               className="btn-primary rounded-sm inline-flex items-center gap-2 group"
               aria-label={heroConfig.ctaButtonText}
             >
@@ -199,15 +200,15 @@ export function Hero({ isReady, onSearch }: HeroProps) {
 
       {/* Stats with count-up */}
       {heroConfig.stats.length > 0 && (
-        <div className={`absolute bottom-20 left-0 right-0 z-10 transition-all duration-1000 ease-out ${phase >= 4 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+        <div className={`absolute bottom-8 sm:bottom-20 left-0 right-0 z-10 transition-all duration-1000 ease-out ${phase >= 4 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
           <div className="container-custom">
-            <div className="grid gap-8 max-w-4xl mx-auto" style={{ gridTemplateColumns: `repeat(${heroConfig.stats.length}, minmax(0, 1fr))` }}>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 max-w-4xl mx-auto">
               {heroConfig.stats.map((stat, index) => (
-                <div key={index} className={`text-center ${index > 0 && index < heroConfig.stats.length ? 'border-l border-gold-500/20' : ''}`}>
-                  <div className="font-serif text-3xl md:text-4xl text-gold-500 mb-2 tabular-nums">
+                <div key={index} className={`text-center ${index > 0 ? 'md:border-l border-gold-500/20' : ''}`}>
+                  <div className="font-serif text-2xl sm:text-3xl md:text-4xl text-gold-500 mb-1 sm:mb-2 tabular-nums">
                     {counts[index]}{stat.suffix}
                   </div>
-                  <div className="text-xs md:text-sm text-white/70 uppercase tracking-wider">{stat.label}</div>
+                  <div className="text-[10px] sm:text-xs md:text-sm text-white/70 uppercase tracking-wider">{stat.label}</div>
                 </div>
               ))}
             </div>

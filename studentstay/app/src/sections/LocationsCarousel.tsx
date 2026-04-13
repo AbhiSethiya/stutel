@@ -1,16 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
-import { wineryCarouselConfig } from '../config';
+import { locationsCarouselConfig } from '../config';
 
-interface WineryCarouselProps {
-  onViewProperties?: () => void;
-}
 
-export function WineryCarousel({ onViewProperties }: WineryCarouselProps) {
+
+export function LocationsCarousel() {
   // Null check: if config is empty, render nothing
-  if (!wineryCarouselConfig.mainTitle || wineryCarouselConfig.slides.length === 0) return null;
+  if (!locationsCarouselConfig.mainTitle || locationsCarouselConfig.slides.length === 0) return null;
 
-  const slides = wineryCarouselConfig.slides;
+  const navigate = useNavigate();
+  const slides = locationsCarouselConfig.slides;
 
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -75,12 +75,12 @@ export function WineryCarousel({ onViewProperties }: WineryCarouselProps) {
       <div className="container-custom relative">
         {/* Section Header */}
         <div className="fade-up text-center mb-12">
-          <span className="font-script text-3xl text-gold-400 block mb-2">{wineryCarouselConfig.scriptText}</span>
+          <span className="font-script text-3xl text-gold-400 block mb-2">{locationsCarouselConfig.scriptText}</span>
           <span className="text-gold-500 text-xs uppercase tracking-[0.2em] mb-4 block">
-            {wineryCarouselConfig.subtitle}
+            {locationsCarouselConfig.subtitle}
           </span>
           <h2 className="font-serif text-h1 text-wine-900">
-            {wineryCarouselConfig.mainTitle}
+            {locationsCarouselConfig.mainTitle}
           </h2>
         </div>
 
@@ -160,10 +160,10 @@ export function WineryCarousel({ onViewProperties }: WineryCarouselProps) {
                   style={{ display: index === currentSlide ? 'block' : 'none' }}
                 >
                   {/* Location Tag */}
-                  {wineryCarouselConfig.locationTag && (
+                  {locationsCarouselConfig.locationTag && (
                     <div className="flex items-center gap-2 text-gold-500 text-sm mb-4">
                       <MapPin className="w-4 h-4" />
-                      <span>{wineryCarouselConfig.locationTag}</span>
+                      <span>{locationsCarouselConfig.locationTag}</span>
                     </div>
                   )}
 
@@ -190,7 +190,7 @@ export function WineryCarousel({ onViewProperties }: WineryCarouselProps) {
 
                   {/* CTA */}
                   <button
-                    onClick={onViewProperties}
+                    onClick={() => navigate('/properties')}
                     className="btn-dark rounded-sm"
                     aria-label="View Properties"
                   >

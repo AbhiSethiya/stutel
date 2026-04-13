@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Building2, MapPin, Phone, Mail, Instagram, Facebook, Twitter, Youtube, ArrowUp, CheckCircle } from 'lucide-react';
 import { footerConfig } from '../config';
 
@@ -7,16 +8,11 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Building2, MapPin, Phone, Mail, Instagram, Facebook, Twitter, Youtube, ArrowUp,
 };
 
-import type { Page } from '../App';
-
-interface FooterProps {
-  onNavigate?: (page: Page) => void;
-}
-
-export function Footer({ onNavigate }: FooterProps) {
+export function Footer() {
   // Null check: if config is empty, render nothing
   if (!footerConfig.brandName) return null;
 
+  const navigate = useNavigate();
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
@@ -26,23 +22,23 @@ export function Footer({ onNavigate }: FooterProps) {
 
   const handleLinkClick = (href: string) => {
     if (href === '#home' || href === '/') {
-      onNavigate?.('home');
+      navigate('/');
     } else if (href === '#rooms' || href === '#properties') {
-      onNavigate?.('properties');
+      navigate('/properties');
     } else if (href === '#cities') {
-      onNavigate?.('cities');
+      navigate('/cities');
     } else if (href === '#museum') {
-      onNavigate?.('how-it-works');
+      navigate('/how-it-works');
     } else if (href === '#news') {
-      onNavigate?.('reviews');
+      navigate('/reviews');
     } else if (href === '#contact') {
-      onNavigate?.('contact');
+      navigate('/contact');
     } else if (href === '#faq') {
-      onNavigate?.('faq');
+      navigate('/faq');
     } else if (href === '#guide') {
-      onNavigate?.('about');
+      navigate('/about');
     } else if (href === '#landlords') {
-      onNavigate?.('landlords');
+      navigate('/landlords');
     } else {
       const element = document.querySelector(href);
       if (element) {
@@ -53,12 +49,12 @@ export function Footer({ onNavigate }: FooterProps) {
 
   const handleLegalClick = (link: string) => {
     if (link === 'Privacy Policy') {
-      onNavigate?.('privacy-policy');
+      navigate('/privacy-policy');
     } else if (link === 'Terms of Service') {
-      onNavigate?.('terms');
+      navigate('/terms');
     } else if (link === 'Cookie Policy') {
       // Could add a cookie policy page later
-      onNavigate?.('privacy-policy');
+      navigate('/privacy-policy');
     }
   };
 

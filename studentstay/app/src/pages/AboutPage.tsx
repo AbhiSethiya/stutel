@@ -1,19 +1,17 @@
+import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Building2, Users, MapPin, Award, Heart, Shield, Star } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import type { Page } from '../App';
 
-interface AboutPageProps {
-  onNavigate: (page: Page) => void;
-}
 
-export function AboutPage({ onNavigate }: AboutPageProps) {
+export function AboutPage({ }: AboutPageProps) {
+  const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-24 pb-12">
       <div className="container-custom">
         {/* Back Button */}
         <Button 
           variant="ghost" 
-          onClick={() => onNavigate('home')}
+          onClick={() => navigate('/')}
           className="text-wine-900/70 hover:text-wine-900 hover:bg-gold-500/5 mb-8"
         >
           <ArrowLeft className="w-5 h-5 mr-2" />
@@ -158,13 +156,13 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button 
-              onClick={() => onNavigate('properties')}
+              onClick={() => navigate('/properties')}
               className="bg-gold-500 hover:bg-gold-600 text-wine-100 font-medium px-8 h-12"
             >
               Browse Properties
             </Button>
             <Button 
-              onClick={() => onNavigate('contact')}
+              onClick={() => navigate('/contact')}
               variant="outline"
               className="border-gold-500/20 text-wine-900 hover:bg-gold-500/10 px-8 h-12"
             >

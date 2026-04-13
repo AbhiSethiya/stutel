@@ -53,8 +53,8 @@ export function ContactForm() {
           name: formData.name,
           email: formData.email,
           phone: formData.phone,
-          visitDate: formData.visitDate,
-          visitors: formData.visitors,
+          preferredDate: formData.visitDate,
+          roomTypeInterest: formData.visitors + ' visitors',
           message: formData.message,
         }),
       });

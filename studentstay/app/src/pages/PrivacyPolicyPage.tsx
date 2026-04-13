@@ -1,19 +1,17 @@
+import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import type { Page } from '../App';
 
-interface PrivacyPolicyPageProps {
-  onNavigate: (page: Page) => void;
-}
 
-export function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps) {
+export function PrivacyPolicyPage({ }: PrivacyPolicyPageProps) {
+  const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-24 pb-12">
       <div className="container-custom max-w-4xl">
         {/* Back Button */}
         <Button 
           variant="ghost" 
-          onClick={() => onNavigate('home')}
+          onClick={() => navigate('/')}
           className="text-wine-900/70 hover:text-wine-900 hover:bg-gold-500/5 mb-8"
         >
           <ArrowLeft className="w-5 h-5 mr-2" />

@@ -1,10 +1,12 @@
+import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { type Property } from '../data/properties';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
-import { X, Check, CreditCard, Shield } from 'lucide-react';
+import { X, Check, CreditCard, Shield, UserCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useAuth } from '../context/AuthContext';
 
 interface BookingModalProps {
   property: Property;
@@ -13,11 +15,15 @@ interface BookingModalProps {
 }
 
 export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
-  const [step, setStep] = useState<'details' | 'payment' | 'confirmation'>('details');
+  const navigate = useNavigate();
+  const { user, token, isAuthenticated } = useAuth();
+  const [step, setStep] = useState<'auth_required' | 'details' | 'payment' | 'confirmation'>(
+    isAuthenticated ? 'details' : 'auth_required'
+  );
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
+    name: user?.name || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
     moveInDate: '',
     duration: '6',
     roomId: property.rooms[0]?.id || '',
@@ -34,11 +40,37 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
       setStep('payment');
     } else if (step === 'payment') {
       setIsProcessing(true);
-      // Simulate payment processing
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      setIsProcessing(false);
-      setStep('confirmation');
-      toast.success('Booking confirmed!');
+      
+      try {
+        const API_URL = import.meta.env.VITE_API_URL || '';
+        const res = await fetch(`${API_URL}/api/bookings`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            propertyId: property.id,
+            roomId: formData.roomId,
+            moveInDate: formData.moveInDate,
+            duration: parseInt(formData.duration),
+            specialRequests: formData.specialRequests
+          })
+        });
+
+        if (res.ok) {
+          setStep('confirmation');
+          toast.success('Booking confirmed!');
+        } else {
+          const error = await res.json();
+          toast.error(error.error || 'Failed to process booking');
+        }
+      } catch (err) {
+        toast.error('Network error. Please try again.');
+        console.error(err);
+      } finally {
+        setIsProcessing(false);
+      }
     }
   };
 
@@ -48,11 +80,12 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
   const totalFirstMonth = monthlyRent + deposit;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-      <div className="bg-white/80 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-sm">
+      <div className="bg-white/95 rounded-t-2xl sm:rounded-2xl w-full max-w-2xl max-h-[95vh] sm:max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gold-500/10">
           <h2 className="text-xl font-serif text-wine-900">
+            {step === 'auth_required' && 'Sign In Required'}
             {step === 'details' && 'Book Your Stay'}
             {step === 'payment' && 'Payment Details'}
             {step === 'confirmation' && 'Booking Confirmed!'}
@@ -64,6 +97,40 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6">
+          {step === 'auth_required' && (
+            <div className="text-center py-8">
+              <div className="w-20 h-20 bg-gold-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                <UserCircle2 className="w-10 h-10 text-gold-500" />
+              </div>
+              <h3 className="text-2xl font-serif text-wine-900 mb-2">Create an account to book</h3>
+              <p className="text-wine-900/60 mb-8 max-w-md mx-auto">
+                You need to be logged in to book a property. Sign in to your existing account or create a new one in seconds.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Button 
+                  onClick={() => {
+                    onClose();
+                    navigate('/login');
+                  }}
+                  variant="outline"
+                  className="border-gold-500/20 text-wine-900 hover:bg-gold-500/10 h-12 px-8"
+                >
+                  Log In
+                </Button>
+                <Button 
+                  onClick={() => {
+                    onClose();
+                    navigate('/signup');
+                  }}
+                  className="bg-gold-500 hover:bg-gold-600 text-wine-100 font-medium h-12 px-8 shadow-lg shadow-gold-500/20 hover:shadow-gold-500/30 hover:-translate-y-0.5 transition-all"
+                >
+                  Sign Up
+                </Button>
+              </div>
+            </div>
+          )}
+
           {step === 'details' && (
             <div className="space-y-6">
               {/* Property Summary */}
@@ -273,47 +340,49 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-gold-500/10">
-          {step === 'confirmation' ? (
-            <Button 
-              onClick={() => {
-                onClose();
-                onBook();
-              }}
-              className="w-full bg-gold-500 hover:bg-gold-600 text-wine-100 font-medium h-12"
-            >
-              Done
-            </Button>
-          ) : (
-            <div className="flex gap-4">
-              {step === 'payment' && (
-                <Button 
-                  variant="outline"
-                  onClick={() => setStep('details')}
-                  className="flex-1 border-gold-500/20 text-wine-900 hover:bg-gold-500/10 h-12"
-                >
-                  Back
-                </Button>
-              )}
+        {step !== 'auth_required' && (
+          <div className="p-6 border-t border-gold-500/10">
+            {step === 'confirmation' ? (
               <Button 
-                onClick={handleSubmit}
-                disabled={isProcessing}
-                className="flex-1 bg-gold-500 hover:bg-gold-600 text-wine-100 font-medium h-12"
+                onClick={() => {
+                  onClose();
+                  onBook();
+                }}
+                className="w-full bg-gold-500 hover:bg-gold-600 text-wine-100 font-medium h-12 shadow-lg shadow-gold-500/20 hover:shadow-gold-500/30 hover:-translate-y-0.5 transition-all"
               >
-                {isProcessing ? (
-                  <span className="flex items-center gap-2">
-                    <span className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full animate-spin" />
-                    Processing...
-                  </span>
-                ) : step === 'details' ? (
-                  'Continue to Payment'
-                ) : (
-                  'Complete Booking'
-                )}
+                Done
               </Button>
-            </div>
-          )}
-        </div>
+            ) : (
+              <div className="flex gap-4">
+                {step === 'payment' && (
+                  <Button 
+                    variant="outline"
+                    onClick={() => setStep('details')}
+                    className="flex-1 border-gold-500/20 text-wine-900 hover:bg-gold-500/10 h-12"
+                  >
+                    Back
+                  </Button>
+                )}
+                <Button 
+                  onClick={handleSubmit}
+                  disabled={isProcessing}
+                  className="flex-1 bg-gold-500 hover:bg-gold-600 text-wine-100 font-medium h-12 shadow-lg shadow-gold-500/20 hover:shadow-gold-500/30 hover:-translate-y-0.5 transition-all"
+                >
+                  {isProcessing ? (
+                    <span className="flex items-center gap-2">
+                      <span className="w-5 h-5 border-2 border-wine-100/30 border-t-wine-100 rounded-full animate-spin" />
+                      Processing...
+                    </span>
+                  ) : step === 'details' ? (
+                    'Continue to Payment'
+                  ) : (
+                    'Complete Booking'
+                  )}
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

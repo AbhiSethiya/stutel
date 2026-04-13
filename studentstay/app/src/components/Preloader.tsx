@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Wine } from 'lucide-react';
 import { preloaderConfig } from '../config';
 
 export function Preloader({ onComplete }: { onComplete: () => void }) {
@@ -26,10 +25,6 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
         phase === 'fading' ? 'opacity-0' : 'opacity-100'
       }`}
     >
-      {/* Logo Icon */}
-      <div className="preloader-text mb-6">
-        <Wine className="w-12 h-12 text-gold-500" />
-      </div>
 
       {/* Brand Name */}
       <div className="preloader-text text-center" style={{ animationDelay: '0.2s' }}>

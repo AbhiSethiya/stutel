@@ -48,13 +48,13 @@ export interface NavigationConfig {
 
 export const navigationConfig: NavigationConfig = {
   brandName: "Stutel",
-  brandSubname: "Indore",
-  tagline: "Find Your Home Away From Home",
+  brandSubname: "",
+  tagline: "",
   navLinks: [
     { name: "Home", href: "#home", icon: "Home" },
-    { 
-      name: "Properties", 
-      href: "#properties", 
+    {
+      name: "Properties",
+      href: "#properties",
       icon: "Building2",
       dropdown: [
         { name: "Single Rooms", href: "#properties" },
@@ -82,7 +82,7 @@ export interface PreloaderConfig {
 
 export const preloaderConfig: PreloaderConfig = {
   brandName: "Stutel",
-  brandSubname: "Indore",
+  brandSubname: "इन्दौर",
   yearText: "Est. 2024",
 };
 
@@ -117,13 +117,13 @@ export const heroConfig: HeroConfig = {
     { value: 24, suffix: "h", label: "Booking Support" },
   ],
   decorativeText: "Student Accommodation Indore",
-  backgroundImage: "/images/hero-new.jpg?v=1",
+  backgroundImage: "/images/christina-radevich-fgLen78-7ro-unsplash.jpg",
 };
 
 // -----------------------------------------------------------------------------
-// Wine Showcase Config - Used for Room Showcase
+// Room Types Config - Used for Room Showcase
 // -----------------------------------------------------------------------------
-export interface Wine {
+export interface RoomType {
   id: string;
   name: string;
   subtitle: string;
@@ -132,38 +132,38 @@ export interface Wine {
   filter: string;
   glowColor: string;
   description: string;
-  tastingNotes: string;
-  alcohol: string;
-  temperature: string;
-  aging: string;
+  suitability: string;
+  size: string;
+  bathroomType: string;
+  occupancy: string;
 }
 
-export interface WineFeature {
+export interface RoomTypeFeature {
   icon: string;
   title: string;
   description: string;
 }
 
-export interface WineQuote {
+export interface RoomTypeQuote {
   text: string;
   attribution: string;
   prefix: string;
 }
 
-export interface WineShowcaseConfig {
+export interface RoomTypesConfig {
   scriptText: string;
   subtitle: string;
   mainTitle: string;
-  wines: Wine[];
-  features: WineFeature[];
-  quote: WineQuote;
+  roomTypes: RoomType[];
+  features: RoomTypeFeature[];
+  quote: RoomTypeQuote;
 }
 
-export const wineShowcaseConfig: WineShowcaseConfig = {
+export const roomTypesConfig: RoomTypesConfig = {
   scriptText: "Browse Our Selection",
   subtitle: "ROOM TYPES",
   mainTitle: "Find Your Ideal Space",
-  wines: [
+  roomTypes: [
     {
       id: "single",
       name: "Single Room",
@@ -173,10 +173,10 @@ export const wineShowcaseConfig: WineShowcaseConfig = {
       filter: "",
       glowColor: "bg-blue-500/20",
       description: "Enjoy complete privacy in our comfortable single rooms. Perfect for focused study time and personal space. Each room comes with a study desk, wardrobe, and high-speed WiFi.",
-      tastingNotes: "Ideal for introverts and serious students",
-      alcohol: "12-18 sqm",
-      temperature: "Private/Shared Bathroom",
-      aging: "Available Now",
+      suitability: "Ideal for introverts and serious students",
+      size: "12-18 sqm",
+      bathroomType: "Private/Shared Bathroom",
+      occupancy: "Available Now",
     },
     {
       id: "shared",
@@ -187,10 +187,10 @@ export const wineShowcaseConfig: WineShowcaseConfig = {
       filter: "brightness(1.1)",
       glowColor: "bg-green-500/20",
       description: "Share your space with like-minded students. Our shared rooms offer the perfect balance of social interaction and personal space at an affordable price.",
-      tastingNotes: "Great for making friends and saving money",
-      alcohol: "15-25 sqm",
-      temperature: "Shared Bathroom",
-      aging: "2-4 Roommates",
+      suitability: "Great for making friends and saving money",
+      size: "15-25 sqm",
+      bathroomType: "Shared Bathroom",
+      occupancy: "2-4 Roommates",
     },
     {
       id: "hostel",
@@ -201,10 +201,10 @@ export const wineShowcaseConfig: WineShowcaseConfig = {
       filter: "brightness(1.15) sepia(0.2)",
       glowColor: "bg-orange-500/20",
       description: "Experience vibrant student community life in our hostels. With shared kitchens, common areas, and organized events, you'll never feel alone.",
-      tastingNotes: "Perfect for social butterflies",
-      alcohol: "Dormitory Style",
-      temperature: "Common Facilities",
-      aging: "Meals Available",
+      suitability: "Perfect for social butterflies",
+      size: "Dormitory Style",
+      bathroomType: "Common Facilities",
+      occupancy: "Meals Available",
     },
     {
       id: "apartment",
@@ -215,17 +215,17 @@ export const wineShowcaseConfig: WineShowcaseConfig = {
       filter: "brightness(1.2) contrast(1.1)",
       glowColor: "bg-purple-500/20",
       description: "Your own self-contained apartment with kitchenette, private bathroom, and living space. Experience true independence while staying close to campus.",
-      tastingNotes: "Best for graduate students and couples",
-      alcohol: "20-35 sqm",
-      temperature: "Full Kitchen",
-      aging: "Premium Option",
+      suitability: "Best for graduate students and couples",
+      size: "20-35 sqm",
+      bathroomType: "Full Kitchen",
+      occupancy: "Premium Option",
     },
   ],
   features: [
     { icon: "Sparkles", title: "High-Speed WiFi", description: "Fiber internet in every room" },
-    { icon: "Thermometer", title: "24/7 Security", description: "CCTV and secure access control" },
+    { icon: "Shield", title: "24/7 Security", description: "CCTV and secure access control" },
     { icon: "Clock", title: "All Bills Included", description: "Electricity, water, and WiFi" },
-    { icon: "Wine", title: "Housekeeping", description: "Weekly cleaning of common areas" },
+    { icon: "Home", title: "Housekeeping", description: "Weekly cleaning of common areas" },
   ],
   quote: {
     text: "Finding accommodation was the most stressful part of starting university. Stutel made it so easy - I found my perfect room in just two days!",
@@ -235,7 +235,7 @@ export const wineShowcaseConfig: WineShowcaseConfig = {
 };
 
 // -----------------------------------------------------------------------------
-// Winery Carousel Config - Used for Location Carousel
+// Locations Carousel Config - Used for Location Carousel
 // -----------------------------------------------------------------------------
 export interface CarouselSlide {
   image: string;
@@ -246,7 +246,7 @@ export interface CarouselSlide {
   description: string;
 }
 
-export interface WineryCarouselConfig {
+export interface LocationsCarouselConfig {
   scriptText: string;
   subtitle: string;
   mainTitle: string;
@@ -254,7 +254,7 @@ export interface WineryCarouselConfig {
   slides: CarouselSlide[];
 }
 
-export const wineryCarouselConfig: WineryCarouselConfig = {
+export const locationsCarouselConfig: LocationsCarouselConfig = {
   scriptText: "Popular Localities",
   subtitle: "TOP STUDENT NEIGHBORHOODS",
   mainTitle: "Accommodation Near Top Indore Universities",
@@ -605,7 +605,7 @@ export const contactFormConfig: ContactFormConfig = {
     errorMessage: "Something went wrong. Please try again or call us directly.",
   },
   privacyNotice: "By submitting this form, you agree to our privacy policy. We never share your information with third parties.",
-  formEndpoint: "https://formspree.io/f/YOUR_FORM_ID",
+  formEndpoint: "/api/contact",
 };
 
 // -----------------------------------------------------------------------------

@@ -291,7 +291,7 @@ export const properties: Property[] = [
       state: 'Madhya Pradesh',
       zipCode: '452010',
       country: 'Indore',
-      coordinates: { lat: 28.5450, lng: 77.1926 },
+      coordinates: { lat: 22.7533, lng: 75.8937 },
       nearUniversity: 'DAVV Takshashila Campus',
       distanceToUniversity: '0.5 km',
       nearbyPlaces: [
@@ -384,7 +384,7 @@ export const properties: Property[] = [
       state: 'Madhya Pradesh',
       zipCode: '452001',
       country: 'Indore',
-      coordinates: { lat: 28.6800, lng: 77.2100 },
+      coordinates: { lat: 22.7114, lng: 75.8487 },
       nearUniversity: 'SGSITS College',
       distanceToUniversity: '0.8 km',
       nearbyPlaces: [
@@ -490,7 +490,7 @@ export const properties: Property[] = [
       state: 'Madhya Pradesh',
       zipCode: '452001',
       country: 'Indore',
-      coordinates: { lat: 12.9352, lng: 77.6245 },
+      coordinates: { lat: 22.6567, lng: 75.8234 },
       nearUniversity: 'Renaissance University',
       distanceToUniversity: '1.5 km',
       nearbyPlaces: [
@@ -600,7 +600,7 @@ export const properties: Property[] = [
       state: 'Madhya Pradesh',
       zipCode: '452010',
       country: 'Indore',
-      coordinates: { lat: 19.1200, lng: 72.9100 },
+      coordinates: { lat: 22.6841, lng: 75.8012 },
       nearUniversity: 'NMIMS Indore',
       distanceToUniversity: '1.0 km',
       nearbyPlaces: [
@@ -700,7 +700,7 @@ export const properties: Property[] = [
       state: 'Madhya Pradesh',
       zipCode: '452010',
       country: 'Indore',
-      coordinates: { lat: 18.5679, lng: 73.9143 },
+      coordinates: { lat: 22.7340, lng: 75.8640 },
       nearUniversity: 'Medicaps University',
       distanceToUniversity: '2.0 km',
       nearbyPlaces: [
@@ -793,7 +793,7 @@ export const properties: Property[] = [
       state: 'Madhya Pradesh',
       zipCode: '452010',
       country: 'Indore',
-      coordinates: { lat: 13.0102, lng: 80.2356 },
+      coordinates: { lat: 22.5975, lng: 75.5741 },
       nearUniversity: 'Holkar Science College',
       distanceToUniversity: '1.0 km',
       nearbyPlaces: [
@@ -894,31 +894,93 @@ export const properties: Property[] = [
   },
 ];
 
-export const getPropertyById = (id: string): Property | undefined => {
-  return properties.find(p => p.id === id);
+export const getPropertyById = (id: string, propertiesList: Property[] = properties): Property | undefined => {
+  return propertiesList.find(p => p.id === id);
 };
 
-export const getPropertiesByType = (type: Property['type']): Property[] => {
-  return properties.filter(p => p.type === type);
+export const getPropertiesByType = (type: Property['type'], propertiesList: Property[] = properties): Property[] => {
+  return propertiesList.filter(p => p.type === type);
 };
 
-export const getFeaturedProperties = (): Property[] => {
-  return properties.filter(p => p.featured);
+export const getFeaturedProperties = (propertiesList: Property[] = properties): Property[] => {
+  return propertiesList.filter(p => p.featured);
 };
 
-export const getPropertiesByPriceRange = (min: number, max: number): Property[] => {
-  return properties.filter(p => p.price.min >= min && p.price.max <= max);
+export const getPropertiesByPriceRange = (min: number, max: number, propertiesList: Property[] = properties): Property[] => {
+  return propertiesList.filter(p => p.price.min >= min && p.price.max <= max);
 };
 
-export const searchProperties = (query: string): Property[] => {
+export const searchProperties = (query: string, propertiesList: Property[] = properties): Property[] => {
+  if (!query.trim()) return propertiesList;
+  
+  const tokens = query.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+  
+  const scoredProperties = propertiesList.map(p => {
+    let score = 0;
+    const title = p.title.toLowerCase();
+    const city = p.location.city.toLowerCase();
+    const area = p.location.address.toLowerCase();
+    const univ = p.location.nearUniversity.toLowerCase();
+    const type = p.type.toLowerCase();
+    const desc = p.description.toLowerCase();
+    const shortDesc = p.shortDescription.toLowerCase();
+    const amenities = p.amenities.map(a => a.name.toLowerCase()).join(' ');
+
+    tokens.forEach(token => {
+      // High Weight: Title
+      if (title.includes(token)) score += 100;
+      if (title.startsWith(token)) score += 50;
+
+      // Medium Weight: Location & University
+      if (city.includes(token)) score += 40;
+      if (area.includes(token)) score += 40;
+      if (univ.includes(token)) score += 60;
+      if (type.includes(token)) score += 50;
+
+      // Implicit keywords for types
+      if (['single', 'shared', 'hostel'].includes(p.type) && 'room stay student accommodation'.includes(token)) {
+        score += 30;
+      }
+
+      // Lower Weight: Descriptions & Amenities
+      if (desc.includes(token)) score += 10;
+      if (shortDesc.includes(token)) score += 15;
+      if (amenities.includes(token)) score += 20;
+    });
+
+    return { property: p, score };
+  });
+
+  // Filter out zero scores and sort by relevance
+  return scoredProperties
+    .filter(item => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(item => item.property);
+};
+
+export const getSearchSuggestions = (query: string, propertiesList: Property[] = properties): string[] => {
+  if (!query.trim() || query.length < 2) return [];
   const lowerQuery = query.toLowerCase();
-  return properties.filter(p => 
-    p.title.toLowerCase().includes(lowerQuery) ||
-    p.location.city.toLowerCase().includes(lowerQuery) ||
-    p.location.nearUniversity.toLowerCase().includes(lowerQuery) ||
-    p.type.toLowerCase().includes(lowerQuery) ||
-    p.location.state.toLowerCase().includes(lowerQuery)
-  );
+  const suggestions = new Set<string>();
+
+  propertiesList.forEach(p => {
+    // Priority 1: Titles
+    if (p.title.toLowerCase().includes(lowerQuery)) {
+      suggestions.add(p.title);
+    }
+    // Priority 2: Locality/Area
+    if (p.location.address.toLowerCase().includes(lowerQuery)) {
+      const parts = p.location.address.split(',');
+      const area = parts[parts.length - 2]?.trim() || parts[0].trim();
+      if (area.toLowerCase().includes(lowerQuery)) suggestions.add(area);
+    }
+    // Priority 3: University
+    if (p.location.nearUniversity.toLowerCase().includes(lowerQuery)) {
+      suggestions.add(p.location.nearUniversity);
+    }
+  });
+
+  return Array.from(suggestions).slice(0, 6);
 };
 
 export const filterProperties = (filters: {
@@ -928,8 +990,8 @@ export const filterProperties = (filters: {
   amenities?: string[];
   instantBook?: boolean;
   verified?: boolean;
-}): Property[] => {
-  return properties.filter(p => {
+}, propertiesList: Property[] = properties): Property[] => {
+  return propertiesList.filter(p => {
     if (filters.type && filters.type !== 'all' && p.type !== filters.type) return false;
     if (filters.minPrice && p.price.max < filters.minPrice) return false;
     if (filters.maxPrice && p.price.min > filters.maxPrice) return false;

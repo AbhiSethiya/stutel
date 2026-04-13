@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { getPropertyById } from '../data/properties';
+import { useParams, useNavigate } from 'react-router-dom';
+import { properties as staticProperties, type Property } from '../data/properties';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
@@ -43,12 +44,9 @@ import { ReviewCard } from '../components/ReviewCard';
 import { OwnerCard } from '../components/OwnerCard';
 import { BookingModal } from '../components/BookingModal';
 import { NearbyPlaces } from '../components/NearbyPlaces';
+import { GoogleMapSingle } from '../components/GoogleMapSingle';
 
-interface PropertyDetailPageProps {
-  propertyId: string;
-  onBack: () => void;
-  onBook: () => void;
-}
+
 
 const iconMap: Record<string, React.ElementType> = {
   'WiFi': Wifi,
@@ -84,16 +82,51 @@ const iconMap: Record<string, React.ElementType> = {
   'Balcony': Square,
 };
 
-export function PropertyDetailPage({ propertyId, onBack, onBook }: PropertyDetailPageProps) {
-  const property = getPropertyById(propertyId);
+export function PropertyDetailPage() {
+  const { id: propertyId } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const [property, setProperty] = useState<Property | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [isSaved, setIsSaved] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
+  const API_URL = import.meta.env.VITE_API_URL || '';
+
+  const onBack = () => navigate('/properties');
+  const onBook = () => navigate('/contact');
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+    
+    const fetchProperty = async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/properties/${propertyId}`);
+        if (res.ok) {
+          const data = await res.json();
+          setProperty(data.property);
+        } else {
+          const found = staticProperties.find(p => p.id === propertyId) || null;
+          setProperty(found);
+        }
+      } catch (err) {
+        console.error('Failed to fetch property details:', err);
+        const found = staticProperties.find(p => p.id === propertyId) || null;
+        setProperty(found);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchProperty();
+  }, [propertyId, API_URL]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#EFE9E1] pt-24 flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-gold-500 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
 
   if (!property) {
     return (
@@ -225,15 +258,15 @@ export function PropertyDetailPage({ propertyId, onBack, onBook }: PropertyDetai
               <span>{property.location.address}, {property.location.city}</span>
             </div>
             
-            <div className="flex items-center gap-6">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6">
               <div className="flex items-center gap-2">
                 <Star className="w-5 h-5 fill-gold-500 text-gold-500" />
                 <span className="text-wine-900 font-medium">{property.rating.overall}</span>
                 <span className="text-wine-900/60">({property.rating.totalReviews} reviews)</span>
               </div>
-              <div className="flex items-center gap-2 text-wine-900/60">
-                <MapPin className="w-4 h-4" />
-                <span>{property.location.distanceToUniversity} from {property.location.nearUniversity}</span>
+              <div className="flex items-center gap-2 text-wine-900/60 text-sm">
+                <MapPin className="w-4 h-4 flex-shrink-0" />
+                <span className="line-clamp-1">{property.location.distanceToUniversity} from {property.location.nearUniversity}</span>
               </div>
             </div>
           </div>
@@ -280,13 +313,15 @@ export function PropertyDetailPage({ propertyId, onBack, onBook }: PropertyDetai
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-8">
-          <TabsList className="bg-white/80 border border-gold-500/10 p-1 mb-6">
-            <TabsTrigger value="overview" className="data-[state=active]:bg-gold-500 data-[state=active]:text-wine-100">Overview</TabsTrigger>
-            <TabsTrigger value="amenities" className="data-[state=active]:bg-gold-500 data-[state=active]:text-wine-100">Amenities</TabsTrigger>
-            <TabsTrigger value="rooms" className="data-[state=active]:bg-gold-500 data-[state=active]:text-wine-100">Rooms</TabsTrigger>
-            <TabsTrigger value="reviews" className="data-[state=active]:bg-gold-500 data-[state=active]:text-wine-100">Reviews</TabsTrigger>
-            <TabsTrigger value="location" className="data-[state=active]:bg-gold-500 data-[state=active]:text-wine-100">Location</TabsTrigger>
-          </TabsList>
+          <div className="scrollable-x -mx-1.5 px-1.5 mb-6">
+            <TabsList className="bg-white/80 border border-gold-500/10 p-1 w-max min-w-full sm:w-auto">
+              <TabsTrigger value="overview" className="data-[state=active]:bg-gold-500 data-[state=active]:text-wine-100 text-xs sm:text-sm">Overview</TabsTrigger>
+              <TabsTrigger value="amenities" className="data-[state=active]:bg-gold-500 data-[state=active]:text-wine-100 text-xs sm:text-sm">Amenities</TabsTrigger>
+              <TabsTrigger value="rooms" className="data-[state=active]:bg-gold-500 data-[state=active]:text-wine-100 text-xs sm:text-sm">Rooms</TabsTrigger>
+              <TabsTrigger value="reviews" className="data-[state=active]:bg-gold-500 data-[state=active]:text-wine-100 text-xs sm:text-sm">Reviews</TabsTrigger>
+              <TabsTrigger value="location" className="data-[state=active]:bg-gold-500 data-[state=active]:text-wine-100 text-xs sm:text-sm">Location</TabsTrigger>
+            </TabsList>
+          </div>
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-8">
@@ -381,18 +416,17 @@ export function PropertyDetailPage({ propertyId, onBack, onBook }: PropertyDetai
           <TabsContent value="rooms">
             <div className="space-y-4">
               {property.rooms.map((room) => (
-                <div 
-                  key={room.id} 
-                  className="bg-white/80 rounded-xl p-6 border border-gold-500/10 flex flex-col md:flex-row gap-6"
+                <div key={room.id} 
+                  className="bg-white/80 rounded-xl p-4 sm:p-6 border border-gold-500/10 flex flex-col md:flex-row gap-4 sm:gap-6"
                 >
                   <img 
                     src={room.images[0]} 
                     alt={room.name}
-                    className="w-full md:w-48 h-32 object-cover rounded-lg"
+                    className="w-full md:w-48 h-40 sm:h-32 object-cover rounded-lg"
                   />
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-wine-900 font-medium text-lg">{room.name}</h3>
+                      <h3 className="text-wine-900 font-medium text-base sm:text-lg">{room.name}</h3>
                       {room.available ? (
                         <Badge className="bg-green-500 text-wine-900">Available</Badge>
                       ) : (
@@ -400,7 +434,7 @@ export function PropertyDetailPage({ propertyId, onBack, onBook }: PropertyDetai
                       )}
                     </div>
                     <p className="text-wine-900/60 text-sm mb-3">{room.description}</p>
-                    <div className="flex flex-wrap gap-4 text-sm text-wine-900/60 mb-4">
+                    <div className="flex flex-wrap gap-3 sm:gap-4 text-sm text-wine-900/60 mb-4">
                       <span className="flex items-center gap-1">
                         <Maximize className="w-4 h-4" />
                         {room.size}
@@ -415,9 +449,9 @@ export function PropertyDetailPage({ propertyId, onBack, onBook }: PropertyDetai
                       </span>
                     </div>
                   </div>
-                  <div className="flex flex-col justify-between items-end">
-                    <div className="text-right">
-                      <p className="text-2xl font-serif text-wine-900">${room.price}</p>
+                  <div className="flex flex-row md:flex-col justify-between items-center md:items-end gap-3">
+                    <div className="text-left md:text-right">
+                      <p className="text-xl sm:text-2xl font-serif text-wine-900">₹{room.price.toLocaleString('en-IN')}</p>
                       <p className="text-wine-900/60 text-sm">/{room.pricePeriod}</p>
                     </div>
                     <Button 
@@ -489,29 +523,17 @@ export function PropertyDetailPage({ propertyId, onBack, onBook }: PropertyDetai
           {/* Location Tab */}
           <TabsContent value="location">
             <div className="space-y-8">
-              {/* Map */}
-              <div className="bg-white/80 rounded-xl p-6 border border-gold-500/10">
+              {/* Google Map */}
+              <div className="bg-white/80 rounded-xl p-4 sm:p-6 border border-gold-500/10">
                 <h2 className="text-xl font-serif text-wine-900 mb-4">Where you'll be</h2>
-                <div className="aspect-video bg-[#EFE9E1] rounded-lg relative overflow-hidden">
-                  {/* Simulated Map */}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center">
-                      <MapPin className="w-16 h-16 text-gold-500 mx-auto mb-4" />
-                      <p className="text-wine-900 font-medium">{property.location.address}</p>
-                      <p className="text-wine-900/60">{property.location.city}, {property.location.state} {property.location.zipCode}</p>
-                    </div>
+                <GoogleMapSingle property={property} />
+                <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-wine-900/70">
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-gold-500" />
+                    <span>{property.location.address}</span>
                   </div>
-                  {/* Grid overlay */}
-                  <div 
-                    className="absolute inset-0 opacity-10"
-                    style={{
-                      backgroundImage: `
-                        linear-gradient(to right, white 1px, transparent 1px),
-                        linear-gradient(to bottom, white 1px, transparent 1px)
-                      `,
-                      backgroundSize: '50px 50px'
-                    }}
-                  />
+                  <span className="text-wine-900/30">•</span>
+                  <span>{property.location.city}, {property.location.state} {property.location.zipCode}</span>
                 </div>
               </div>
 

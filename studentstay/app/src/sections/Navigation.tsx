@@ -1,24 +1,27 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, ChevronDown, Wine, Home, BookOpen, Newspaper, Users, Mail, Search, Building2 } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Menu, X, ChevronDown, Wine, Home as HomeIcon, BookOpen, Newspaper, Users, Mail, Search, Building2, User, LogOut } from 'lucide-react';
 import { navigationConfig } from '../config';
 import { Input } from '../components/ui/input';
-import type { Page } from '../App';
+import { useAuth } from '../context/AuthContext';
 
 // Icon lookup map for dynamic icon resolution from config strings
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-  Home, BookOpen, Newspaper, Users, Mail, Menu, X, ChevronDown, Wine, Building2, Search,
+  Home: HomeIcon, BookOpen, Newspaper, Users, Mail, Menu, X, ChevronDown, Wine, Building2, Search,
 };
 
 interface NavigationProps {
-  currentPage: Page;
-  onNavigate: (page: Page) => void;
   onSearch?: (query: string) => void;
 }
 
-export function Navigation({ currentPage, onNavigate, onSearch }: NavigationProps) {
+export function Navigation({ onSearch }: NavigationProps) {
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -57,20 +60,23 @@ export function Navigation({ currentPage, onNavigate, onSearch }: NavigationProp
     setActiveDropdown(null);
   };
 
+  const isHomePage = location.pathname === '/';
+  const isPropertiesPage = location.pathname.startsWith('/properties');
+
   const handleNavClick = (link: typeof navigationConfig.navLinks[0]) => {
     if (link.name === 'Home') {
-      onNavigate('home');
+      navigate('/');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (link.name === 'Properties' || link.name === 'Rooms') {
-      onNavigate('properties');
+      navigate('/properties');
     } else if (link.name === 'About') {
-      onNavigate('about');
+      navigate('/about');
     } else if (link.name === 'FAQ') {
-      onNavigate('faq');
+      navigate('/faq');
     } else {
       // For all other links (Cities, How It Works, Reviews, Contact)
       if (!isHomePage) {
-        onNavigate('home');
+        navigate('/');
         // Give React time to render the home page before scrolling
         setTimeout(() => scrollToSection(link.href), 100);
       } else {
@@ -82,8 +88,6 @@ export function Navigation({ currentPage, onNavigate, onSearch }: NavigationProp
   };
 
   const navLinks = navigationConfig.navLinks;
-
-  const isHomePage = currentPage === 'home';
 
   return (
     <nav
@@ -98,14 +102,12 @@ export function Navigation({ currentPage, onNavigate, onSearch }: NavigationProp
       <div className="container-custom flex items-center justify-between">
         {/* Logo */}
         <button
-          onClick={() => onNavigate('home')}
+          onClick={() => navigate('/')}
           className="flex items-center gap-3 group"
           aria-label={navigationConfig.brandName}
         >
-          <Building2 className={`w-8 h-8 transition-transform duration-300 group-hover:scale-110 ${!isScrolled && isHomePage ? 'text-wine-100' : 'text-gold-500'}`} aria-hidden="true" />
           <div className="flex flex-col">
             <span className={`font-serif text-xl tracking-wide ${!isScrolled && isHomePage ? 'text-wine-100' : 'text-gold-500'}`}>{navigationConfig.brandName}</span>
-            <span className={`text-[10px] tracking-widest uppercase ${!isScrolled && isHomePage ? 'text-wine-100/70' : 'text-gold-400'}`}>{navigationConfig.tagline}</span>
           </div>
         </button>
 
@@ -122,8 +124,8 @@ export function Navigation({ currentPage, onNavigate, onSearch }: NavigationProp
               <button
                 onClick={() => handleNavClick(link)}
                 className={`flex items-center gap-1 text-sm transition-colors duration-300 py-2 ${
-                  (link.name === 'Rooms' && currentPage === 'properties') ||
-                  (link.name === 'Home' && currentPage === 'home')
+                  (link.name === 'Rooms' && isPropertiesPage) ||
+                  (link.name === 'Home' && isHomePage)
                     ? (!isScrolled && isHomePage ? 'text-wine-100 font-semibold' : 'text-gold-600 font-semibold')
                     : (!isScrolled && isHomePage) ? 'text-wine-100/90 hover:text-white' : 'text-wine-900/80 hover:text-gold-500'
                 }`}
@@ -154,7 +156,7 @@ export function Navigation({ currentPage, onNavigate, onSearch }: NavigationProp
                       <button
                         key={item.name}
                         onClick={() => {
-                          onNavigate('properties');
+                          navigate('/properties');
                           setActiveDropdown(null);
                         }}
                         className="block w-full text-left px-4 py-3 text-sm text-wine-900/80 hover:bg-gold-500/10 hover:text-gold-500 transition-colors"
@@ -210,26 +212,91 @@ export function Navigation({ currentPage, onNavigate, onSearch }: NavigationProp
 
           {/* List Property Button */}
           <button
-            onClick={() => onNavigate('landlords')}
-            className="px-6 py-2.5 text-sm font-medium tracking-wide border border-gold-500 text-gold-500 rounded hover:bg-gold-500 hover:text-wine-100 transition-all duration-300"
+            onClick={() => {
+              if (isAuthenticated && user?.role === 'landlord') {
+                navigate('/landlord-dashboard');
+              } else {
+                navigate('/landlords');
+              }
+            }}
+            className={`px-5 py-2.5 text-sm font-medium rounded transition-colors ${
+              !isScrolled && isHomePage 
+                ? 'bg-white/20 text-white hover:bg-white/30 backdrop-blur-sm' 
+                : 'bg-gold-500/10 text-gold-600 hover:bg-gold-500/20'
+            }`}
             aria-label="List Property"
           >
             List Property
           </button>
 
-          {/* CTA Button */}
-          {navigationConfig.ctaButtonText && (
-            <button
-              onClick={() => onNavigate('properties')}
-              className={`rounded px-6 py-2.5 text-sm font-medium transition-colors ${
-                !isScrolled && isHomePage 
-                  ? 'bg-wine-100 text-wine-900 hover:bg-white' 
-                  : 'btn-primary'
-              }`}
-              aria-label={navigationConfig.ctaButtonText}
-            >
-              {navigationConfig.ctaButtonText}
-            </button>
+          {/* User Auth Info or Login/Signup */}
+          {isAuthenticated ? (
+            <div className="relative ml-2" onMouseEnter={() => setShowUserDropdown(true)} onMouseLeave={() => setShowUserDropdown(false)}>
+              <button className="flex items-center justify-center w-10 h-10 rounded-full bg-gold-500/10 border border-gold-500/20 text-gold-500 hover:bg-gold-500/20 transition-colors">
+                {user?.name ? user.name.charAt(0).toUpperCase() : <User className="w-5 h-5" />}
+              </button>
+              
+              {showUserDropdown && (
+                <div className="absolute right-0 top-full pt-2 w-48 transition-all duration-300">
+                  <div className="bg-white/95 backdrop-blur-md rounded-md overflow-hidden border border-gold-500/10 shadow-lg py-1">
+                    <div className="px-4 py-2 border-b border-gold-500/10">
+                      <p className="text-sm font-medium text-wine-900 truncate">{user?.name}</p>
+                      <p className="text-xs text-wine-900/60 truncate">{user?.email}</p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setShowUserDropdown(false);
+                        if (user?.role === 'admin') {
+                          navigate('/admin-dashboard');
+                        } else if (user?.role === 'landlord') {
+                          navigate('/landlord-dashboard');
+                        } else {
+                          navigate('/dashboard');
+                        }
+                      }}
+                      className="w-full text-left px-4 py-3 flex items-center gap-2 text-sm text-wine-900/80 hover:bg-gold-500/10 hover:text-gold-500 transition-colors"
+                    >
+                      <HomeIcon className="w-4 h-4" />
+                      Dashboard
+                    </button>
+                    <button
+                      onClick={() => {
+                        logout();
+                        setShowUserDropdown(false);
+                        navigate('/');
+                      }}
+                      className="w-full text-left px-4 py-3 flex items-center gap-2 text-sm text-wine-900/80 hover:bg-gold-500/10 hover:text-gold-500 transition-colors"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 ml-2">
+              <button
+                onClick={() => navigate('/login')}
+                className={`px-4 py-2.5 text-sm font-medium rounded transition-colors ${
+                  !isScrolled && isHomePage 
+                    ? 'text-white hover:bg-white/10' 
+                    : 'text-wine-900/80 hover:bg-gold-500/5'
+                }`}
+              >
+                Log In
+              </button>
+              <button
+                onClick={() => navigate('/signup')}
+                className={`rounded px-5 py-2.5 text-sm font-medium transition-colors ${
+                  !isScrolled && isHomePage 
+                    ? 'bg-wine-100 text-wine-900 hover:bg-white shadow-sm' 
+                    : 'bg-gold-500 text-wine-100 hover:bg-gold-600 shadow-sm'
+                }`}
+              >
+                Sign Up
+              </button>
+            </div>
           )}
         </div>
 
@@ -310,7 +377,7 @@ export function Navigation({ currentPage, onNavigate, onSearch }: NavigationProp
                         <button
                           key={item.name}
                           onClick={() => {
-                            onNavigate('properties');
+                            navigate('/properties');
                             setIsMobileMenuOpen(false);
                           }}
                           className="block w-full text-left pl-12 py-3 text-wine-900/70 hover:text-gold-500"
@@ -338,8 +405,12 @@ export function Navigation({ currentPage, onNavigate, onSearch }: NavigationProp
           {/* List Property Button - Mobile */}
           <button
             onClick={() => {
-              onNavigate('landlords');
               setIsMobileMenuOpen(false);
+              if (isAuthenticated && user?.role === 'landlord') {
+                navigate('/landlord-dashboard');
+              } else {
+                navigate('/landlords');
+              }
             }}
             className="px-6 py-3 text-sm font-medium tracking-wide border border-gold-500 text-gold-500 rounded mt-4 text-center hover:bg-gold-500 hover:text-wine-100 transition-all duration-300"
             role="menuitem"
@@ -347,14 +418,70 @@ export function Navigation({ currentPage, onNavigate, onSearch }: NavigationProp
             List Property
           </button>
 
-          {navigationConfig.ctaButtonText && (
-            <button
-              onClick={() => onNavigate('properties')}
-              className="btn-primary rounded mt-2 text-center"
-              role="menuitem"
-            >
-              {navigationConfig.ctaButtonText}
-            </button>
+          {isAuthenticated ? (
+            <div className="mt-4 pt-4 border-t border-gold-500/10">
+              <div className="flex items-center gap-3 mb-4 px-2">
+                <div className="flex items-center justify-center w-10 h-10 rounded-full bg-gold-500/20 text-gold-500">
+                  {user?.name ? user.name.charAt(0).toUpperCase() : <User className="w-5 h-5" />}
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-wine-900">{user?.name}</p>
+                  <p className="text-xs text-wine-900/60">{user?.email}</p>
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  if (user?.role === 'admin') {
+                    navigate('/admin-dashboard');
+                  } else if (user?.role === 'landlord') {
+                    navigate('/landlord-dashboard');
+                  } else {
+                    navigate('/dashboard');
+                  }
+                }}
+                className="flex items-center gap-3 w-full py-4 text-lg text-wine-900 border-b border-gold-500/10 hover:text-gold-500 transition-colors"
+                role="menuitem"
+              >
+                <HomeIcon className="w-5 h-5 text-gold-500" />
+                Dashboard
+              </button>
+              <button
+                onClick={() => {
+                  logout();
+                  setIsMobileMenuOpen(false);
+                  navigate('/');
+                }}
+                className="flex items-center gap-3 w-full py-4 text-lg text-wine-900 hover:text-gold-500 transition-colors"
+                role="menuitem"
+              >
+                <LogOut className="w-5 h-5 text-gold-500" />
+                Sign Out
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3 mt-4">
+              <button
+                onClick={() => {
+                  navigate('/login');
+                  setIsMobileMenuOpen(false);
+                }}
+                className="px-6 py-3 text-lg font-medium text-wine-900 border border-gold-500/30 rounded text-center hover:bg-gold-500/5 transition-all duration-300"
+                role="menuitem"
+              >
+                Log In
+              </button>
+              <button
+                onClick={() => {
+                  navigate('/signup');
+                  setIsMobileMenuOpen(false);
+                }}
+                className="btn-primary rounded text-center py-3 text-lg"
+                role="menuitem"
+              >
+                Sign Up
+              </button>
+            </div>
           )}
         </div>
       </div>

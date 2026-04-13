@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { History, Award, BookOpen } from 'lucide-react';
 import { museumConfig } from '../config';
 
@@ -7,13 +8,13 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   History, Award, BookOpen,
 };
 
-interface MuseumProps {
-  onStartSearch?: () => void;
-}
 
-export function Museum({ onStartSearch }: MuseumProps) {
+
+export function Museum() {
   // Null check: if config is empty, render nothing
   if (!museumConfig.mainTitle) return null;
+
+  const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState(museumConfig.tabs[0]?.id || '');
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -205,7 +206,7 @@ export function Museum({ onStartSearch }: MuseumProps) {
                     {museumConfig.openingHours && <p className="text-wine-900 text-lg">{museumConfig.openingHours}</p>}
                   </div>
                   <button
-                    onClick={onStartSearch}
+                    onClick={() => navigate('/properties')}
                     className="btn-primary rounded-sm text-sm px-6"
                     aria-label="Start Searching"
                   >

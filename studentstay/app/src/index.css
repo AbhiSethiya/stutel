@@ -347,4 +347,23 @@
       padding-right: 2rem;
     }
   }
+
+  /* Horizontal scrollable container (for tabs, tables on mobile) */
+  .scrollable-x {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .scrollable-x::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Prevent horizontal page overflow on mobile */
+  @media (max-width: 480px) {
+    .section-padding {
+      padding-top: 3rem;
+      padding-bottom: 3rem;
+    }
+  }
 }
