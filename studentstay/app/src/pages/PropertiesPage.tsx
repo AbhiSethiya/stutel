@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { filterProperties, searchProperties, getSearchSuggestions, properties as staticProperties, type Property } from '../data/properties';
 import { PropertyCard } from '../components/PropertyCard';
 import { SearchFilters } from '../components/SearchFilters';
-import { GoogleMapView } from '../components/GoogleMapView';
+import { MapView } from '../components/MapView';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Search, Grid3X3, Map as MapIcon, SlidersHorizontal, X, Columns, Sparkles, MapPin } from 'lucide-react';
@@ -312,7 +312,7 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
             ) : viewMode === 'map' ? (
               /* Full Map View */
               <div className="h-[600px] rounded-xl overflow-hidden">
-                <GoogleMapView 
+                <MapView 
                   properties={filteredProperties}
                   onPropertyClick={(id) => navigate(`/property/${id}`)}
                 />
@@ -346,7 +346,7 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                 {/* Map — Sticky on desktop */}
                 <div className="flex-1 order-1 lg:order-2 h-[300px] sm:h-[400px] lg:h-auto">
                   <div className="lg:sticky lg:top-24 rounded-xl overflow-hidden h-full lg:h-[calc(100vh-220px)]">
-                    <GoogleMapView 
+                    <MapView 
                       properties={filteredProperties}
                       onPropertyClick={(id) => navigate(`/property/${id}`)}
                       hoveredPropertyId={hoveredPropertyId}

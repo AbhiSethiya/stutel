@@ -16,7 +16,24 @@ L.Icon.Default.mergeOptions({
 interface MapViewProps {
   properties: Property[];
   onPropertyClick: (id: string) => void;
+  hoveredPropertyId?: string | null;
 }
+
+// Custom Marker Icon Component/Function
+const createCustomIcon = (price: number, isHovered: boolean = false) => {
+  const priceText = `₹${(price / 1000).toFixed(0)}K`;
+  
+  return L.divIcon({
+    className: 'custom-map-marker',
+    html: `
+      <div class="marker-pill ${isHovered ? 'hovered' : ''}">
+        <span class="marker-text">${priceText}</span>
+      </div>
+    `,
+    iconSize: [50, 24],
+    iconAnchor: [25, 12]
+  });
+};
 
 // Component to handle dynamic map bounds updates
 function MapUpdater({ properties }: { properties: Property[] }) {
@@ -30,12 +47,55 @@ function MapUpdater({ properties }: { properties: Property[] }) {
   return null;
 }
 
-export function MapView({ properties, onPropertyClick }: MapViewProps) {
+export function MapView({ properties, onPropertyClick, hoveredPropertyId }: MapViewProps) {
   // Default center to Indore
   const defaultCenter: [number, number] = [22.7196, 75.8577];
 
   return (
     <div className="w-full h-full rounded-xl overflow-hidden shadow-sm relative z-0">
+      <style>{`
+        .custom-map-marker {
+          background: none;
+          border: none;
+        }
+        .marker-pill {
+          background: white;
+          border: 2px solid #B21E35;
+          border-radius: 999px;
+          padding: 2px 8px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          white-space: nowrap;
+        }
+        .marker-pill.hovered {
+          background: #B21E35;
+          border-color: white;
+          transform: scale(1.1) translateY(-2px);
+          box-shadow: 0 6px 16px rgba(178, 30, 53, 0.3);
+          z-index: 1000;
+        }
+        .marker-text {
+          font-family: 'Outfit', 'Inter', sans-serif;
+          font-weight: 700;
+          font-size: 12px;
+          color: #1c2216;
+        }
+        .marker-pill.hovered .marker-text {
+          color: white;
+        }
+        .leaflet-popup-content-wrapper {
+          padding: 0;
+          overflow: hidden;
+          border-radius: 12px;
+        }
+        .leaflet-popup-content {
+          margin: 0;
+          width: 250px !important;
+        }
+      `}</style>
       <MapContainer 
         center={properties.length > 0 ? [properties[0].location.coordinates.lat, properties[0].location.coordinates.lng] : defaultCenter} 
         zoom={properties.length > 0 ? 13 : 11} 
@@ -51,10 +111,12 @@ export function MapView({ properties, onPropertyClick }: MapViewProps) {
           <Marker 
             key={property.id} 
             position={[property.location.coordinates.lat, property.location.coordinates.lng]}
+            icon={createCustomIcon(property.price.min, hoveredPropertyId === property.id)}
+            zIndexOffset={hoveredPropertyId === property.id ? 1000 : 0}
           >
-            <Popup className="p-0 border-none rounded-xl overflow-hidden shadow-xl min-w-[200px]">
+            <Popup className="p-0 border-none rounded-xl overflow-hidden shadow-xl">
               <div 
-                className="cursor-pointer -m-[14px]"
+                className="cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation();
                   onPropertyClick(property.id);
@@ -63,14 +125,17 @@ export function MapView({ properties, onPropertyClick }: MapViewProps) {
                 <img 
                   src={property.mainImage} 
                   alt={property.title}
-                  className="w-full h-28 object-cover rounded-t-lg"
+                  className="w-full h-32 object-cover"
                 />
-                <div className="p-3 bg-white">
-                  <h4 className="text-wine-900 font-medium text-sm line-clamp-1 mb-1">{property.title}</h4>
-                  <p className="text-gold-600 font-semibold">₹{property.price.min.toLocaleString('en-IN')}/mo</p>
-                  <div className="flex items-center gap-1 mt-1">
-                    <Star className="w-3 h-3 fill-gold-500 text-gold-500" />
-                    <span className="text-wine-900/80 text-xs">{property.rating.overall}</span>
+                <div className="p-4 bg-white">
+                  <h4 className="text-wine-900 font-serif font-medium text-sm line-clamp-1 mb-1">{property.title}</h4>
+                  <p className="text-wine-900/50 text-xs line-clamp-1 mb-2">{property.location.address}</p>
+                  <div className="flex items-center justify-between">
+                    <p className="text-gold-600 font-semibold">₹{property.price.min.toLocaleString('en-IN')}/mo</p>
+                    <div className="flex items-center gap-1">
+                      <Star className="w-3.5 h-3.5 fill-gold-500 text-gold-500" />
+                      <span className="text-wine-900/80 text-xs font-medium">{property.rating.overall}</span>
+                    </div>
                   </div>
                 </div>
               </div>
