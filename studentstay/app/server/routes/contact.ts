@@ -5,23 +5,24 @@ const router = Router();
 
 // ─── POST /api/contact ──────────────────────────────────────────────────────
 
-router.post('/', (req: Request, res: Response): void => {
+router.post('/', async (req: Request, res: Response) => {
   try {
     const { name, email, phone, message, roomTypeInterest, preferredDate } = req.body;
 
     if (!name || !email || !message) {
-      res.status(400).json({ error: 'Name, email, and message are required.' });
-      return;
+      return res.status(400).json({ error: 'Name, email, and message are required.' });
     }
 
-    const result = db.prepare(
-      `INSERT INTO contacts (name, email, phone, message, room_type_interest, preferred_date)
-       VALUES (?, ?, ?, ?, ?, ?)`
-    ).run(name, email, phone || '', message, roomTypeInterest || '', preferredDate || '');
+    const result = await db.query(
+      `INSERT INTO contacts (
+        name, email, phone, message, room_type_interest, preferred_date
+      ) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+      [name, email, phone || '', message, roomTypeInterest || '', preferredDate || '']
+    );
 
-    res.status(201).json({
-      message: 'Thank you! We\'ll contact you within 24 hours.',
-      contactId: result.lastInsertRowid,
+    res.status(201).json({ 
+      message: 'Message sent successfully. We will get back to you soon!', 
+      contactId: result.rows[0].id 
     });
   } catch (err: any) {
     console.error('Contact form error:', err);

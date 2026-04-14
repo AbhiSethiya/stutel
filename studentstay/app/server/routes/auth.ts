@@ -8,7 +8,7 @@ const router = Router();
 
 // ─── POST /api/auth/signup ──────────────────────────────────────────────────
 
-router.post('/signup', (req: Request, res: Response): void => {
+router.post('/signup', async (req: Request, res: Response): Promise<void> => {
   try {
     const { name, email, phone, password, isLandlord } = req.body;
 
@@ -26,8 +26,8 @@ router.post('/signup', (req: Request, res: Response): void => {
     const role = isLandlord ? 'landlord' : 'student';
 
     // Check if user already exists
-    const existingUser = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
-    if (existingUser) {
+    const existingUserRes = await db.query('SELECT id FROM users WHERE email = $1', [email]);
+    if (existingUserRes.rows.length > 0) {
       res.status(409).json({ error: 'An account with this email already exists.' });
       return;
     }
@@ -37,11 +37,12 @@ router.post('/signup', (req: Request, res: Response): void => {
     const hashedPassword = bcrypt.hashSync(password, salt);
 
     // Insert user
-    const result = db.prepare(
-      'INSERT INTO users (name, email, phone, password, role) VALUES (?, ?, ?, ?, ?)'
-    ).run(name, email, phone, hashedPassword, role);
+    const insertRes = await db.query(
+      'INSERT INTO users (name, email, phone, password, role) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+      [name, email, phone, hashedPassword, role]
+    );
 
-    const userId = result.lastInsertRowid as number;
+    const userId = insertRes.rows[0].id;
 
     // Generate JWT
     const token = jwt.sign(
@@ -63,7 +64,7 @@ router.post('/signup', (req: Request, res: Response): void => {
 
 // ─── POST /api/auth/login ───────────────────────────────────────────────────
 
-router.post('/login', (req: Request, res: Response): void => {
+router.post('/login', async (req: Request, res: Response): Promise<void> => {
   try {
     const { email, password } = req.body;
 
@@ -73,7 +74,9 @@ router.post('/login', (req: Request, res: Response): void => {
     }
 
     // Find user
-    const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email) as any;
+    const userRes = await db.query('SELECT * FROM users WHERE email = $1', [email]);
+    const user = userRes.rows[0];
+    
     if (!user) {
       res.status(401).json({ error: 'Invalid email or password.' });
       return;
@@ -113,11 +116,13 @@ router.post('/login', (req: Request, res: Response): void => {
 
 // ─── GET /api/auth/me ───────────────────────────────────────────────────────
 
-router.get('/me', authMiddleware, (req: AuthRequest, res: Response): void => {
+router.get('/me', authMiddleware, async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const user = db.prepare(
-      'SELECT id, name, email, phone, role, avatar, created_at FROM users WHERE id = ?'
-    ).get(req.user!.id) as any;
+    const userRes = await db.query(
+      'SELECT id, name, email, phone, role, avatar, created_at FROM users WHERE id = $1',
+      [req.user!.id]
+    );
+    const user = userRes.rows[0];
 
     if (!user) {
       res.status(404).json({ error: 'User not found.' });

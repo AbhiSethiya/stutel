@@ -6,7 +6,7 @@ const router = Router();
 
 // ─── POST /api/bookings ─────────────────────────────────────────────────────
 
-router.post('/', authMiddleware, (req: AuthRequest, res: Response): void => {
+router.post('/', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const { propertyId, roomId, moveInDate, duration, specialRequests } = req.body;
 
@@ -16,28 +16,34 @@ router.post('/', authMiddleware, (req: AuthRequest, res: Response): void => {
     }
 
     // Verify property exists
-    const property = db.prepare('SELECT * FROM properties WHERE id = ?').get(propertyId) as any;
+    const propertyRes = await db.query('SELECT * FROM properties WHERE id = $1', [propertyId]);
+    const property = propertyRes.rows[0];
+    
     if (!property) {
       res.status(404).json({ error: 'Property not found.' });
       return;
     }
 
     // Parse rooms to find the selected room and calculate total
-    const rooms = JSON.parse(property.rooms_json);
+    const rooms = property.rooms_json;
     const selectedRoom = rooms.find((r: any) => r.id === roomId);
-    const priceData = JSON.parse(property.price_json);
+    const priceData = property.price_json;
+    
     const monthlyRent = selectedRoom?.price || priceData.min;
-    const totalAmount = monthlyRent * Number(duration) + priceData.deposit;
+    const deposit = priceData.deposit || 0;
+    const totalAmount = (monthlyRent * Number(duration)) + deposit;
 
-    const result = db.prepare(
-      `INSERT INTO bookings (user_id, property_id, room_id, move_in_date, duration, special_requests, total_amount)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
-    ).run(req.user!.id, propertyId, roomId, moveInDate, Number(duration), specialRequests || '', totalAmount);
+    const result = await db.query(
+      `INSERT INTO bookings (
+        user_id, property_id, room_id, move_in_date, duration, special_requests, total_amount
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+      [req.user!.id, propertyId, roomId, moveInDate, Number(duration), specialRequests || '', totalAmount]
+    );
 
     res.status(201).json({
       message: 'Booking created successfully.',
       booking: {
-        id: result.lastInsertRowid,
+        id: result.rows[0].id,
         propertyId,
         roomId,
         moveInDate,
@@ -53,68 +59,47 @@ router.post('/', authMiddleware, (req: AuthRequest, res: Response): void => {
   }
 });
 
-// ─── GET /api/bookings ──────────────────────────────────────────────────────
+// ─── GET /api/bookings/me ───────────────────────────────────────────────────
 
-router.get('/', authMiddleware, (req: AuthRequest, res: Response): void => {
+router.get('/me', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
-    const rows = db.prepare(
+    const result = await db.query(
       `SELECT b.*, p.title as property_title, p.main_image as property_image, p.price_json
        FROM bookings b
        JOIN properties p ON b.property_id = p.id
-       WHERE b.user_id = ?
-       ORDER BY b.created_at DESC`
-    ).all(req.user!.id) as any[];
+       WHERE b.user_id = $1
+       ORDER BY b.created_at DESC`,
+      [req.user!.id]
+    );
 
-    const bookings = rows.map((row) => ({
-      id: row.id,
-      propertyId: row.property_id,
-      propertyTitle: row.property_title,
-      propertyImage: row.property_image,
-      roomId: row.room_id,
-      moveInDate: row.move_in_date,
-      duration: row.duration,
-      specialRequests: row.special_requests,
-      totalAmount: row.total_amount,
-      status: row.status,
-      createdAt: row.created_at,
-    }));
-
-    res.json({ bookings });
+    res.json({ bookings: result.rows });
   } catch (err: any) {
-    console.error('Get bookings error:', err);
+    console.error('Get my bookings error:', err);
     res.status(500).json({ error: 'Internal server error.' });
   }
 });
 
 // ─── GET /api/bookings/manage ───────────────────────────────────────────────
 
-router.get('/manage', authMiddleware, (req: AuthRequest, res: Response): void => {
+router.get('/manage', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
-    if (req.user?.role !== 'landlord') {
-      res.status(403).json({ error: 'Only landlords can access this route.' });
+    if (req.user?.role !== 'landlord' && req.user?.role !== 'admin') {
+      res.status(403).json({ error: 'Only landlords and admins can access this route.' });
       return;
     }
 
-    const rows = db.prepare(
+    const result = await db.query(
       `SELECT b.*, p.title as property_title, u.name as user_name, u.email as user_email, u.phone as user_phone
        FROM bookings b
        JOIN properties p ON b.property_id = p.id
        JOIN users u ON b.user_id = u.id
-       WHERE json_extract(p.owner_json, "$.id") = ?
-       ORDER BY b.created_at DESC`
-    ).all(req.user.id.toString()) as any[];
+       WHERE p.owner_json->>'id' = $1
+       ORDER BY b.created_at DESC`,
+      [req.user!.id.toString()]
+    );
 
-    const bookings = rows.map((row) => ({
-      id: row.id,
-      propertyId: row.property_id,
-      propertyTitle: row.property_title,
-      roomId: row.room_id,
-      moveInDate: row.move_in_date,
-      duration: row.duration,
-      specialRequests: row.special_requests,
-      totalAmount: row.total_amount,
-      status: row.status,
-      createdAt: row.created_at,
+    const bookings = result.rows.map((row) => ({
+      ...row,
       user: {
         id: row.user_id,
         name: row.user_name,
@@ -132,39 +117,39 @@ router.get('/manage', authMiddleware, (req: AuthRequest, res: Response): void =>
 
 // ─── PUT /api/bookings/:id/status ──────────────────────────────────────────
 
-router.put('/:id/status', authMiddleware, (req: AuthRequest, res: Response): void => {
+router.put('/:id/status', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
-    if (req.user?.role !== 'landlord') {
-      res.status(403).json({ error: 'Only landlords can access this route.' });
-      return;
-    }
-
     const { status } = req.body;
-    if (!['approved', 'rejected', 'completed'].includes(status)) {
+    if (!['pending', 'confirmed', 'cancelled', 'completed', 'approved', 'rejected'].includes(status)) {
       res.status(400).json({ error: 'Invalid status.' });
       return;
     }
 
-    // Verify the landlord owns the property this booking is for
-    const bookingAndProperty = db.prepare(
-      `SELECT b.id, p.owner_json 
+    // Verify ownership or admin
+    const result = await db.query(
+      `SELECT b.id, p.owner_json, b.user_id
        FROM bookings b
        JOIN properties p ON b.property_id = p.id
-       WHERE b.id = ?`
-    ).get(req.params.id) as any;
+       WHERE b.id = $1`,
+       [req.params.id]
+    );
+    const booking = result.rows[0];
 
-    if (!bookingAndProperty) {
+    if (!booking) {
       res.status(404).json({ error: 'Booking not found.' });
       return;
     }
 
-    const owner = JSON.parse(bookingAndProperty.owner_json);
-    if (owner.id !== req.user.id.toString()) {
-      res.status(403).json({ error: 'You do not own the property for this booking.' });
+    const isOwner = booking.owner_json.id === req.user!.id.toString();
+    const isStudent = booking.user_id === req.user!.id;
+    const isAdmin = req.user!.role === 'admin';
+
+    if (!isOwner && !isAdmin && (!isStudent || status !== 'cancelled')) {
+      res.status(403).json({ error: 'Not authorized to update this booking.' });
       return;
     }
 
-    db.prepare('UPDATE bookings SET status = ? WHERE id = ?').run(status, req.params.id);
+    await db.query('UPDATE bookings SET status = $1, updated_at = NOW() WHERE id = $2', [status, req.params.id]);
 
     res.json({ message: 'Booking status updated successfully', id: req.params.id, status });
   } catch (err: any) {

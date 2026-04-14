@@ -18,19 +18,19 @@ router.use(authMiddleware);
 router.use(requireAdmin);
 
 // ─── GET /api/admin/metrics ─────────────────────────────────────────────────
-router.get('/metrics', (req: AuthRequest, res: Response) => {
+router.get('/metrics', async (req: AuthRequest, res: Response) => {
   try {
-    const usersCount = (db.prepare('SELECT COUNT(*) as count FROM users').get() as any).count;
-    const propertiesCount = (db.prepare('SELECT COUNT(*) as count FROM properties').get() as any).count;
-    const bookingsCount = (db.prepare('SELECT COUNT(*) as count FROM bookings').get() as any).count;
-    const revenueRow = db.prepare('SELECT SUM(total_amount) as total FROM bookings WHERE status = "completed"').get() as any;
+    const usersCount = (await db.query('SELECT COUNT(*) as count FROM users')).rows[0].count;
+    const propertiesCount = (await db.query('SELECT COUNT(*) as count FROM properties')).rows[0].count;
+    const bookingsCount = (await db.query('SELECT COUNT(*) as count FROM bookings')).rows[0].count;
+    const revenueRow = (await db.query('SELECT SUM(total_amount) as total FROM bookings WHERE status = \'completed\'')).rows[0];
     
     res.json({
       metrics: {
-        users: usersCount,
-        properties: propertiesCount,
-        bookings: bookingsCount,
-        revenue: revenueRow.total || 0
+        users: parseInt(usersCount),
+        properties: parseInt(propertiesCount),
+        bookings: parseInt(bookingsCount),
+        revenue: parseFloat(revenueRow.total || 0)
       }
     });
   } catch (err) {
@@ -42,8 +42,8 @@ router.get('/metrics', (req: AuthRequest, res: Response) => {
 // ─── POST /api/admin/ingest ─────────────────────────────────────────────────
 router.post('/ingest', async (req: AuthRequest, res: Response) => {
   try {
-    const { query } = req.body || {};
-    const result = await ingestProperties(query) as any;
+    const { query: searchQuery } = req.body || {};
+    const result = await ingestProperties(searchQuery) as any;
     if (result.success) {
       res.json({ 
         message: `Ingestion complete: ${result.newCount ?? result.count} new, ${result.updatedCount ?? 0} updated properties.`,
@@ -59,10 +59,10 @@ router.post('/ingest', async (req: AuthRequest, res: Response) => {
 });
 
 // ─── GET /api/admin/users ───────────────────────────────────────────────────
-router.get('/users', (req: AuthRequest, res: Response) => {
+router.get('/users', async (req: AuthRequest, res: Response) => {
   try {
-    const users = db.prepare('SELECT id, name, email, phone, role, created_at FROM users ORDER BY created_at DESC').all();
-    res.json({ users });
+    const result = await db.query('SELECT id, name, email, phone, role, created_at FROM users ORDER BY created_at DESC');
+    res.json({ users: result.rows });
   } catch (err) {
     console.error('Admin users error:', err);
     res.status(500).json({ error: 'Server error' });
@@ -70,29 +70,36 @@ router.get('/users', (req: AuthRequest, res: Response) => {
 });
 
 // ─── DELETE /api/admin/users/:id ────────────────────────────────────────────
-router.delete('/users/:id', (req: AuthRequest, res: Response) => {
+router.delete('/users/:id', async (req: AuthRequest, res: Response) => {
+  const client = await db.pool.connect();
   try {
     const userId = req.params.id;
     if (userId === req.user?.id.toString()) {
       return res.status(400).json({ error: 'Cannot delete yourself.' });
     }
     
+    await client.query('BEGIN');
     // First delete bookings associated with this user
-    db.prepare('DELETE FROM bookings WHERE user_id = ?').run(userId);
+    await client.query('DELETE FROM bookings WHERE user_id = $1', [userId]);
     // Delete properties if landlord
-    db.prepare('DELETE FROM properties WHERE json_extract(owner_json, "$.id") = ?').run(userId.toString());
+    await client.query('DELETE FROM properties WHERE owner_json->>\'id\' = $1', [userId.toString()]);
     // Delete the user
-    db.prepare('DELETE FROM users WHERE id = ?').run(userId);
+    await client.query('DELETE FROM users WHERE id = $1', [userId]);
+    await client.query('COMMIT');
     
     res.json({ success: true });
   } catch (err) {
+    await client.query('ROLLBACK');
     console.error('Admin users delete error:', err);
     res.status(500).json({ error: 'Server error' });
+  } finally {
+    client.release();
   }
 });
 
 // ─── POST /api/admin/users/bulk-delete ──────────────────────────────────────
-router.post('/users/bulk-delete', (req: AuthRequest, res: Response) => {
+router.post('/users/bulk-delete', async (req: AuthRequest, res: Response) => {
+  const client = await db.pool.connect();
   try {
     const { ids } = req.body;
     if (!Array.isArray(ids) || ids.length === 0) return res.status(400).json({ error: 'No IDs provided' });
@@ -100,33 +107,35 @@ router.post('/users/bulk-delete', (req: AuthRequest, res: Response) => {
       return res.status(400).json({ error: 'Cannot delete yourself in bulk action.' });
     }
     
-    const deleteMany = db.transaction((userIds: any[]) => {
-      for (const id of userIds) {
-        db.prepare('DELETE FROM bookings WHERE user_id = ?').run(id);
-        db.prepare('DELETE FROM properties WHERE json_extract(owner_json, "$.id") = ?').run(id.toString());
-        db.prepare('DELETE FROM users WHERE id = ?').run(id);
-      }
-    });
+    await client.query('BEGIN');
+    for (const id of ids) {
+      await client.query('DELETE FROM bookings WHERE user_id = $1', [id]);
+      await client.query('DELETE FROM properties WHERE owner_json->>\'id\' = $1', [id.toString()]);
+      await client.query('DELETE FROM users WHERE id = $1', [id]);
+    }
+    await client.query('COMMIT');
     
-    deleteMany(ids);
     res.json({ success: true, count: ids.length });
   } catch (err) {
+    await client.query('ROLLBACK');
     console.error('Admin users bulk delete error:', err);
     res.status(500).json({ error: 'Server error' });
+  } finally {
+    client.release();
   }
 });
 
 // ─── GET /api/admin/properties ──────────────────────────────────────────────
-router.get('/properties', (req: AuthRequest, res: Response) => {
+router.get('/properties', async (req: AuthRequest, res: Response) => {
   try {
-    const rows = db.prepare('SELECT id, title, type, price_json, owner_json, created_at, views FROM properties ORDER BY created_at DESC').all() as any[];
+    const result = await db.query('SELECT id, title, type, price_json, owner_json, created_at, views FROM properties ORDER BY created_at DESC');
     
-    const properties = rows.map(r => ({
+    const properties = result.rows.map(r => ({
       id: r.id,
       title: r.title,
       type: r.type,
-      price: JSON.parse(r.price_json),
-      owner: JSON.parse(r.owner_json).name,
+      price: r.price_json,
+      owner: r.owner_json.name,
       createdAt: r.created_at,
       views: r.views
     }));
@@ -139,50 +148,58 @@ router.get('/properties', (req: AuthRequest, res: Response) => {
 });
 
 // ─── DELETE /api/admin/properties/:id ───────────────────────────────────────
-router.delete('/properties/:id', (req: AuthRequest, res: Response) => {
+router.delete('/properties/:id', async (req: AuthRequest, res: Response) => {
+  const client = await db.pool.connect();
   try {
-    db.prepare('DELETE FROM bookings WHERE property_id = ?').run(req.params.id);
-    db.prepare('DELETE FROM properties WHERE id = ?').run(req.params.id);
+    await client.query('BEGIN');
+    await client.query('DELETE FROM bookings WHERE property_id = $1', [req.params.id]);
+    await client.query('DELETE FROM properties WHERE id = $1', [req.params.id]);
+    await client.query('COMMIT');
     res.json({ success: true });
   } catch (err) {
+    await client.query('ROLLBACK');
     console.error('Admin properties delete error:', err);
     res.status(500).json({ error: 'Server error' });
+  } finally {
+    client.release();
   }
 });
 
 // ─── POST /api/admin/properties/bulk-delete ─────────────────────────────────
-router.post('/properties/bulk-delete', (req: AuthRequest, res: Response) => {
+router.post('/properties/bulk-delete', async (req: AuthRequest, res: Response) => {
+  const client = await db.pool.connect();
   try {
     const { ids } = req.body;
     if (!Array.isArray(ids) || ids.length === 0) return res.status(400).json({ error: 'No IDs provided' });
     
-    const placeholders = ids.map(() => '?').join(',');
-    const deleteMany = db.transaction((propIds: any[]) => {
-      db.prepare(`DELETE FROM bookings WHERE property_id IN (${placeholders})`).run(...propIds);
-      db.prepare(`DELETE FROM properties WHERE id IN (${placeholders})`).run(...propIds);
-    });
+    await client.query('BEGIN');
+    await client.query('DELETE FROM bookings WHERE property_id = ANY($1)', [ids]);
+    await client.query('DELETE FROM properties WHERE id = ANY($1)', [ids]);
+    await client.query('COMMIT');
     
-    deleteMany(ids);
     res.json({ success: true, count: ids.length });
   } catch (err) {
+    await client.query('ROLLBACK');
     console.error('Admin properties bulk delete error:', err);
     res.status(500).json({ error: 'Server error' });
+  } finally {
+    client.release();
   }
 });
 
 // ─── GET /api/admin/bookings ────────────────────────────────────────────────
-router.get('/bookings', (req: AuthRequest, res: Response) => {
+router.get('/bookings', async (req: AuthRequest, res: Response) => {
   try {
-    const rows = db.prepare(`
+    const result = await db.query(`
       SELECT b.id, b.status, b.move_in_date, b.total_amount, b.created_at,
              u.name as student_name, p.title as property_title
       FROM bookings b
       JOIN users u ON b.user_id = u.id
       JOIN properties p ON b.property_id = p.id
       ORDER BY b.created_at DESC
-    `).all() as any[];
+    `);
     
-    res.json({ bookings: rows });
+    res.json({ bookings: result.rows });
   } catch (err) {
     console.error('Admin bookings error:', err);
     res.status(500).json({ error: 'Server error' });

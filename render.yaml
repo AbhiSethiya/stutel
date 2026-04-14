@@ -8,11 +8,11 @@ services:
     envVars:
       - key: PORT
         value: 3001
+      - key: DATABASE_URL
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: NODE_ENV
         value: production
-    disk:
-      name: sqlite-data
-      mountPath: /data
-      sizeGB: 1
+      - key: VITE_GOOGLE_MAPS_API_KEY
+        sync: false
