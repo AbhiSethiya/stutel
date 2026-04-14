@@ -27,7 +27,7 @@ const pool = new Pool({
 });
 
 // Immediate Connection Test
-pool.query('SELECT NOW()', (err, res) => {
+pool.query('SELECT NOW()', (err: any, res) => {
   if (err) {
     console.error('❌ [STARTUP] Database connection FAILED:', err.message);
     console.error('   Details:', err.detail || 'No detail provided');
