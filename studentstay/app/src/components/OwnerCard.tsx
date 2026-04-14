@@ -25,13 +25,13 @@ export function OwnerCard({ owner }: OwnerCardProps) {
   return (
     <div className="bg-white/80 rounded-xl p-6 border border-gold-500/10">
       <h2 className="text-xl font-serif text-wine-900 mb-6">Meet your host</h2>
-      
+
       <div className="flex flex-col md:flex-row gap-6">
         {/* Owner Profile */}
         <div className="flex items-center gap-4">
           <div className="relative">
-            <img 
-              src={owner.avatar} 
+            <img
+              src={owner.avatar}
               alt={owner.name}
               className="w-20 h-20 rounded-full object-cover"
             />
@@ -86,24 +86,24 @@ export function OwnerCard({ owner }: OwnerCardProps) {
 
       {/* Contact Buttons */}
       <div className="flex flex-wrap gap-3 mt-6">
-        <Button 
-          variant="outline" 
+        <Button
+          variant="outline"
           onClick={() => handleContact('message')}
           className="border-gold-500/20 text-wine-900 hover:bg-gold-500/10"
         >
           <MessageCircle className="w-4 h-4 mr-2" />
           Message
         </Button>
-        <Button 
-          variant="outline" 
+        <Button
+          variant="outline"
           onClick={() => handleContact('phone')}
           className="border-gold-500/20 text-wine-900 hover:bg-gold-500/10"
         >
           <Phone className="w-4 h-4 mr-2" />
           Call
         </Button>
-        <Button 
-          variant="outline" 
+        <Button
+          variant="outline"
           onClick={() => handleContact('email')}
           className="border-gold-500/20 text-wine-900 hover:bg-gold-500/10"
         >

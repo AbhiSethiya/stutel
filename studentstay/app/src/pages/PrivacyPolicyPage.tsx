@@ -1,12 +1,16 @@
 import { useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '../components/ui/button';
 
-
-export function PrivacyPolicyPage({ }: PrivacyPolicyPageProps) {
+export function PrivacyPolicyPage() {
   const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-24 pb-12">
+      <Helmet>
+        <title>Privacy Policy | Stutel Indore Student Housing</title>
+        <meta name="description" content="Read Stutel's privacy policy. We are committed to protecting your personal data and ensuring a safe browsing experience for students in Indore." />
+      </Helmet>
       <div className="container-custom max-w-4xl">
         {/* Back Button */}
         <Button 

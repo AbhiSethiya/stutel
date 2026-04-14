@@ -27,9 +27,19 @@ import { AdminDashboard } from './pages/AdminDashboard';
 import { AuthProvider } from './context/AuthContext';
 import { Toaster } from './components/ui/sonner';
 
+import { Helmet } from 'react-helmet-async';
+
 function Home({ handleSearch }: { handleSearch: (q: string) => void }) {
   return (
     <>
+      <Helmet>
+        <title>Stutel Indore | Premium Student Housing & PGs in Indore</title>
+        <meta name="description" content="Find the best student accommodation, hostels, and PGs in Indore. Verified listings near major universities like IIT Indore, IIM Indore, and DAVV. Book your perfect stay today." />
+        <meta name="keywords" content="student accommodation Indore, PG in Indore, hostels Indore, student living, Stutel, near IIT Indore, near IIM Indore" />
+        <meta property="og:title" content="Stutel Indore | Premium Student Housing" />
+        <meta property="og:description" content="Verified, safe, and premium student accommodation in the heart of Indore." />
+        <meta property="og:type" content="website" />
+      </Helmet>
       <Hero isReady={true} onSearch={handleSearch} />
       <RoomTypes />
       <LocationsCarousel />
@@ -108,14 +118,18 @@ function AppContent() {
   );
 }
 
+import { HelmetProvider } from 'react-helmet-async';
+
 function App() {
   return (
     <ErrorBoundary>
-      <BrowserRouter>
-        <AuthProvider>
-          <AppContent />
-        </AuthProvider>
-      </BrowserRouter>
+      <HelmetProvider>
+        <BrowserRouter>
+          <AuthProvider>
+            <AppContent />
+          </AuthProvider>
+        </BrowserRouter>
+      </HelmetProvider>
     </ErrorBoundary>
   );
 }

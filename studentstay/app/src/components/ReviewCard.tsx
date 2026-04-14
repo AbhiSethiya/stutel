@@ -31,8 +31,8 @@ export function ReviewCard({ review }: ReviewCardProps) {
     <div className="bg-white/80 rounded-xl p-6 border border-gold-500/10">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
-          <img 
-            src={review.avatar} 
+          <img
+            src={review.avatar}
             alt={review.author}
             className="w-12 h-12 rounded-full object-cover"
           />
@@ -46,14 +46,13 @@ export function ReviewCard({ review }: ReviewCardProps) {
           <span className="text-gold-400 font-medium">{review.rating}</span>
         </div>
       </div>
-      
+
       <p className="text-wine-900/70 leading-relaxed mb-4">{review.comment}</p>
-      
+
       <button
         onClick={handleHelpful}
-        className={`flex items-center gap-2 text-sm transition-colors ${
-          hasVoted ? 'text-gold-400' : 'text-wine-900/40 hover:text-wine-900/60'
-        }`}
+        className={`flex items-center gap-2 text-sm transition-colors ${hasVoted ? 'text-gold-400' : 'text-wine-900/40 hover:text-wine-900/60'
+          }`}
       >
         <ThumbsUp className={`w-4 h-4 ${hasVoted ? 'fill-gold-400' : ''}`} />
         Helpful ({helpfulCount})

@@ -1,12 +1,18 @@
 import { useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, Building2, Users, MapPin, Award, Heart, Shield, Star } from 'lucide-react';
 import { Button } from '../components/ui/button';
 
-
-export function AboutPage({ }: AboutPageProps) {
+export function AboutPage() {
   const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-24 pb-12">
+      <Helmet>
+        <title>About Stutel | Our Vision for Student Living in Indore</title>
+        <meta name="description" content="Learn about Stutel's mission to revolutionize student accommodation in Indore. We provide safe, premium, and affordable living spaces for students." />
+        <meta property="og:title" content="About Stutel | Premium Student Stays" />
+        <meta property="og:description" content="Our story, mission, and commitment to students in Indore." />
+      </Helmet>
       <div className="container-custom">
         {/* Back Button */}
         <Button 

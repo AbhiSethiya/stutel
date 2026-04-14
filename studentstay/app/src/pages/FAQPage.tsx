@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, ChevronDown, ChevronUp, MessageCircle } from 'lucide-react';
 import { Button } from '../components/ui/button';
 
@@ -92,7 +93,7 @@ const faqs = [
   },
 ];
 
-export function FAQPage({ }: FAQPageProps) {
+export function FAQPage() {
   const navigate = useNavigate();
   const [openCategory, setOpenCategory] = useState<string | null>('General');
   const [openQuestions, setOpenQuestions] = useState<Set<string>>(new Set());
@@ -109,6 +110,12 @@ export function FAQPage({ }: FAQPageProps) {
 
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-24 pb-12">
+      <Helmet>
+        <title>FAQs | Student Housing Indore | Stutel Support</title>
+        <meta name="description" content="Frequently asked questions about student accommodation in Indore. Learn about booking, deposits, amenities, and safe living with Stutel." />
+        <meta property="og:title" content="FAQs | Stutel Support" />
+        <meta property="og:description" content="Find answers to common questions about finding and booking student stays in Indore." />
+      </Helmet>
       <div className="container-custom max-w-4xl">
         {/* Back Button */}
         <Button 

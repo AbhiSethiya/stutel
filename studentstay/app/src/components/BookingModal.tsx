@@ -40,7 +40,7 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
       setStep('payment');
     } else if (step === 'payment') {
       setIsProcessing(true);
-      
+
       try {
         const API_URL = import.meta.env.VITE_API_URL || '';
         const res = await fetch(`${API_URL}/api/bookings`, {
@@ -106,9 +106,9 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
               <p className="text-wine-900/60 mb-8 max-w-md mx-auto">
                 You need to be logged in to book a property. Sign in to your existing account or create a new one in seconds.
               </p>
-              
+
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button 
+                <Button
                   onClick={() => {
                     onClose();
                     navigate('/login');
@@ -118,7 +118,7 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
                 >
                   Log In
                 </Button>
-                <Button 
+                <Button
                   onClick={() => {
                     onClose();
                     navigate('/signup');
@@ -135,8 +135,8 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
             <div className="space-y-6">
               {/* Property Summary */}
               <div className="flex gap-4 p-4 bg-gold-500/5 rounded-xl">
-                <img 
-                  src={property.mainImage} 
+                <img
+                  src={property.mainImage}
                   alt={property.title}
                   className="w-24 h-24 object-cover rounded-lg"
                 />
@@ -314,7 +314,7 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
               <p className="text-wine-900/60 mb-6">
                 We've sent a confirmation email to {formData.email}
               </p>
-              
+
               <div className="bg-gold-500/5 rounded-xl p-6 text-left max-w-md mx-auto">
                 <div className="space-y-3">
                   <div className="flex justify-between">
@@ -343,7 +343,7 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
         {step !== 'auth_required' && (
           <div className="p-6 border-t border-gold-500/10">
             {step === 'confirmation' ? (
-              <Button 
+              <Button
                 onClick={() => {
                   onClose();
                   onBook();
@@ -355,7 +355,7 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
             ) : (
               <div className="flex gap-4">
                 {step === 'payment' && (
-                  <Button 
+                  <Button
                     variant="outline"
                     onClick={() => setStep('details')}
                     className="flex-1 border-gold-500/20 text-wine-900 hover:bg-gold-500/10 h-12"
@@ -363,7 +363,7 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
                     Back
                   </Button>
                 )}
-                <Button 
+                <Button
                   onClick={handleSubmit}
                   disabled={isProcessing}
                   className="flex-1 bg-gold-500 hover:bg-gold-600 text-wine-100 font-medium h-12 shadow-lg shadow-gold-500/20 hover:shadow-gold-500/30 hover:-translate-y-0.5 transition-all"

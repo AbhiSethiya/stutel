@@ -4,11 +4,11 @@ import { properties as staticProperties, type Property } from '../data/propertie
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import { 
-  ArrowLeft, 
-  MapPin, 
-  Star, 
-  Heart, 
+import {
+  ArrowLeft,
+  MapPin,
+  Star,
+  Heart,
   Share2,
   Check,
   Shield,
@@ -45,6 +45,8 @@ import { OwnerCard } from '../components/OwnerCard';
 import { BookingModal } from '../components/BookingModal';
 import { NearbyPlaces } from '../components/NearbyPlaces';
 import { GoogleMapSingle } from '../components/GoogleMapSingle';
+
+const fallbackImage = 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=2000';
 
 
 
@@ -98,7 +100,7 @@ export function PropertyDetailPage() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    
+
     const fetchProperty = async () => {
       try {
         const res = await fetch(`${API_URL}/api/properties/${propertyId}`);
@@ -176,26 +178,26 @@ export function PropertyDetailPage() {
       <div className="sticky top-20 z-30 bg-[#EFE9E1]/95 backdrop-blur-sm border-b border-gold-500/10">
         <div className="container-custom py-4">
           <div className="flex items-center justify-between">
-            <Button 
-              variant="ghost" 
+            <Button
+              variant="ghost"
               onClick={onBack}
               className="text-wine-900/70 hover:text-wine-900 hover:bg-gold-500/5"
             >
               <ArrowLeft className="w-5 h-5 mr-2" />
               Back to search
             </Button>
-            
+
             <div className="flex items-center gap-2">
-              <Button 
-                variant="ghost" 
+              <Button
+                variant="ghost"
                 size="icon"
                 onClick={handleShare}
                 className="text-wine-900/70 hover:text-wine-900 hover:bg-gold-500/5"
               >
                 <Share2 className="w-5 h-5" />
               </Button>
-              <Button 
-                variant="ghost" 
+              <Button
+                variant="ghost"
                 size="icon"
                 onClick={handleSave}
                 className="text-wine-900/70 hover:text-wine-900 hover:bg-gold-500/5"
@@ -218,16 +220,15 @@ export function PropertyDetailPage() {
               className="w-full h-full object-cover"
             />
           </div>
-          
+
           {/* Thumbnail Grid */}
           <div className="grid grid-cols-2 gap-2">
             {propertyImages.slice(0, 4).map((image, idx) => (
               <button
                 key={idx}
                 onClick={() => setSelectedImage(idx)}
-                className={`aspect-square rounded-lg overflow-hidden border-2 transition-all ${
-                  selectedImage === idx ? 'border-gold-500' : 'border-transparent hover:border-white/30'
-                }`}
+                className={`aspect-square rounded-lg overflow-hidden border-2 transition-all ${selectedImage === idx ? 'border-gold-500' : 'border-transparent hover:border-white/30'
+                  }`}
               >
                 <img src={image || fallbackImage} alt={`${property.title || 'Property'} ${idx + 1}`} className="w-full h-full object-cover" />
               </button>
@@ -253,14 +254,14 @@ export function PropertyDetailPage() {
                 </Badge>
               )}
             </div>
-            
+
             <h1 className="text-3xl lg:text-4xl font-serif text-wine-900 mb-3">{property.title || 'Student Stay'}</h1>
-            
+
             <div className="flex items-center gap-2 text-wine-900/60 mb-4">
               <MapPin className="w-5 h-5" />
               <span>{property.location?.address || 'Indore Region'}, {property.location?.city || 'Indore'}</span>
             </div>
-            
+
             <div className="flex flex-wrap items-center gap-4 sm:gap-6">
               <div className="flex items-center gap-2">
                 <Star className="w-5 h-5 fill-gold-500 text-gold-500" />
@@ -275,7 +276,7 @@ export function PropertyDetailPage() {
               )}
             </div>
           </div>
-          
+
           {/* Price Card */}
           <div className="bg-white/80 rounded-xl p-6 border border-gold-500/10 w-full lg:w-80">
             <div className="mb-4">
@@ -286,7 +287,7 @@ export function PropertyDetailPage() {
                 <span className="text-wine-900/60"> - {formatPrice(property.price?.max || 0, property.price?.period || 'mo')}</span>
               )}
             </div>
-            
+
             <div className="space-y-2 mb-6 text-sm">
               <div className="flex justify-between text-wine-900/60">
                 <span>Deposit</span>
@@ -301,15 +302,15 @@ export function PropertyDetailPage() {
                 <span className="text-wine-900">{property.availability?.minimumStay || '1 month'}</span>
               </div>
             </div>
-            
-            <Button 
+
+            <Button
               onClick={handleBook}
               className="w-full bg-gold-500 hover:bg-gold-600 text-wine-100 font-medium h-12"
             >
               <Calendar className="w-5 h-5 mr-2" />
               Book Now
             </Button>
-            
+
             <p className="text-center text-wine-900/40 text-xs mt-3">
               You won't be charged yet
             </p>
@@ -421,11 +422,11 @@ export function PropertyDetailPage() {
           <TabsContent value="rooms">
             <div className="space-y-4">
               {(property.rooms || []).map((room) => (
-                <div key={room.id} 
+                <div key={room.id}
                   className="bg-white/80 rounded-xl p-4 sm:p-6 border border-gold-500/10 flex flex-col md:flex-row gap-4 sm:gap-6"
                 >
-                  <img 
-                    src={(room.images && room.images[0]) || fallbackImage} 
+                  <img
+                    src={(room.images && room.images[0]) || fallbackImage}
                     alt={room.name}
                     className="w-full md:w-48 h-40 sm:h-32 object-cover rounded-lg"
                   />
@@ -459,7 +460,7 @@ export function PropertyDetailPage() {
                       <p className="text-xl sm:text-2xl font-serif text-wine-900">₹{(room.price || 0).toLocaleString('en-IN')}</p>
                       <p className="text-wine-900/60 text-sm">/{room.pricePeriod || 'mo'}</p>
                     </div>
-                    <Button 
+                    <Button
                       disabled={!room.available}
                       onClick={handleBook}
                       className="bg-gold-500 hover:bg-gold-600 text-wine-100"
@@ -482,15 +483,15 @@ export function PropertyDetailPage() {
                     <p className="text-5xl font-serif text-wine-900 mb-2">{property.rating?.overall || 0}</p>
                     <div className="flex justify-center gap-1 mb-2">
                       {[1, 2, 3, 4, 5].map((star) => (
-                        <Star 
-                          key={star} 
+                        <Star
+                          key={star}
                           className={`w-5 h-5 ${star <= Math.round(property.rating?.overall || 0) ? 'fill-gold-500 text-gold-500' : 'text-wine-900/20'}`}
                         />
                       ))}
                     </div>
                     <p className="text-wine-900/60">{property.rating?.totalReviews || 0} reviews</p>
                   </div>
-                  
+
                   <div className="space-y-3">
                     {[
                       { label: 'Cleanliness', value: property.rating?.cleanliness || 0 },
@@ -503,7 +504,7 @@ export function PropertyDetailPage() {
                         <span className="text-wine-900/60 text-sm">{item.label}</span>
                         <div className="flex items-center gap-2">
                           <div className="w-24 h-2 bg-gold-500/10 rounded-full overflow-hidden">
-                            <div 
+                            <div
                               className="h-full bg-gold-500 rounded-full"
                               style={{ width: `${(item.value / 5) * 100}%` }}
                             />
@@ -551,7 +552,7 @@ export function PropertyDetailPage() {
 
       {/* Booking Modal */}
       {showBookingModal && (
-        <BookingModal 
+        <BookingModal
           property={property}
           onClose={() => setShowBookingModal(false)}
           onBook={onBook}

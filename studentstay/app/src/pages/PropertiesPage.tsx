@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { filterProperties, searchProperties, getSearchSuggestions, properties as staticProperties, type Property } from '../data/properties';
 import { PropertyCard } from '../components/PropertyCard';
 import { SearchFilters } from '../components/SearchFilters';
@@ -18,6 +19,10 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('q') || '';
   
+  // SEO logic
+  const pageTitle = searchQuery ? `Search results for "${searchQuery}" | Stutel Indore` : 'Browse Student Properties & Hostels | Stutel Indore';
+  const pageDescription = searchQuery ? `Viewing all student housing matching "${searchQuery}" in Indore.` : 'Browse 5000+ verified student rooms, hostels, and PGs across Indore. Filter by price, amenities, and proximity to your university.';
+
   const [viewMode, setViewMode] = useState<'grid' | 'map' | 'split'>('split');
   const [showFilters, setShowFilters] = useState(false);
   const [localSearchQuery, setLocalSearchQuery] = useState(searchQuery);
@@ -150,6 +155,12 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
 
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-24 pb-12">
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDescription} />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={pageDescription} />
+      </Helmet>
       <div className="container-custom">
         {/* Header */}
         <div className="mb-8">
