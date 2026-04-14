@@ -10,9 +10,22 @@ const __dirnameSafe = path.dirname(__filename);
 // Load env vars from the parent directory
 dotenv.config({ path: path.join(__dirnameSafe, '..', '.env') });
 
+const connectionString = process.env.DATABASE_URL;
+
+if (connectionString) {
+  try {
+    const url = new URL(connectionString);
+    console.log(`🔌 Database attempting to connect to host: ${url.hostname} on port: ${url.port}`);
+  } catch (e) {
+    console.error('❌ Failed to parse DATABASE_URL. Is it a valid connection string?');
+  }
+} else {
+  console.warn('⚠️ DATABASE_URL is not set in environment variables!');
+}
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL?.includes('supabase') ? { rejectUnauthorized: false } : false
+  connectionString: connectionString,
+  ssl: connectionString?.includes('supabase') ? { rejectUnauthorized: false } : false
 });
 
 // Helper for single queries
