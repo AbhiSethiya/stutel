@@ -12,21 +12,6 @@ dotenv.config({ path: path.join(__dirnameSafe, '..', '.env') });
 
 const connectionString = process.env.DATABASE_URL;
 
-if (connectionString) {
-  const start = connectionString.substring(0, 15);
-  const end = connectionString.substring(connectionString.length - 10);
-  console.log(`🔍 DEBUG: DATABASE_URL starts with "${start}..." and ends with "...${end}"`);
-  
-  try {
-    const url = new URL(connectionString);
-    console.log(`🔌 Database attempting to connect to host: "${url.hostname}" on port: "${url.port}"`);
-  } catch (e) {
-    console.error('❌ Failed to parse DATABASE_URL. Raw value might be corrupted.');
-  }
-} else {
-  console.warn('⚠️ DATABASE_URL is EMPTY in Render environment variables!');
-}
-
 const pool = new Pool({
   connectionString: connectionString,
   ssl: connectionString?.includes('supabase') ? { rejectUnauthorized: false } : false
@@ -35,19 +20,9 @@ const pool = new Pool({
 // Helper for single queries
 export const query = async (text: string, params?: any[]) => {
   try {
-    const start = Date.now();
-    const res = await pool.query(text, params);
-    const duration = Date.now() - start;
-    // console.log('Executed query', { text, duration, rows: res.rowCount });
-    return res;
+    return await pool.query(text, params);
   } catch (err: any) {
-    console.error('❌ Database Query Error:', {
-      message: err.message,
-      code: err.code,
-      detail: err.detail,
-      stack: err.stack,
-      query: text
-    });
+    console.error('❌ Database Query Error:', err.message);
     throw err;
   }
 };
