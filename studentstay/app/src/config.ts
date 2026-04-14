@@ -18,9 +18,9 @@ export const siteConfig: SiteConfig = {
   title: "Stutel Indore - Find Your Perfect Student Accommodation",
   description: "Discover affordable rooms, hostels, and student housing near top Indore universities. Easy booking, verified listings, and secure payments across Vijay Nagar, Bhawarkua, Palasia, and MR 10 and more.",
   language: "en",
-  keywords: "Student Accommodation Indore, student rooms delhi, hostel booking mumbai, university housing bangalore, student flats pune, iit hostel, du accommodation",
+  keywords: "Student Accommodation Indore, student rooms Indore, hostel booking Indore, university housing Indore, student flats Indore, DAVV hostel, SGSITS accommodation",
   ogImage: "/images/og-image.jpg",
-  canonical: "https://Stutel.in",
+  canonical: "https://stutel.in",
 };
 
 // -----------------------------------------------------------------------------
@@ -582,7 +582,7 @@ export const contactFormConfig: ContactFormConfig = {
   introText: "Ready to find your perfect student home? Fill out the form below and our team will arrange a viewing at your convenience.",
   contactInfoTitle: "Contact Information",
   contactInfo: [
-    { icon: "MapPin", label: "Visit Us", value: "Sector 62, Noida, Uttar Pradesh", subtext: "Open Mon-Sat, 9AM-6PM" },
+    { icon: "MapPin", label: "Visit Us", value: "Bhawarkua Square, AB Road, Indore, MP 452001", subtext: "Open Mon-Sat, 9AM-8PM" },
     { icon: "Phone", label: "Call Us", value: "+91 1800-123-4567", subtext: "Toll-free Student Support" },
     { icon: "Mail", label: "Email Us", value: "hello@Stutel.in", subtext: "We reply within 24 hours" },
     { icon: "Clock", label: "Office Hours", value: "Mon-Sun: 8AM - 10PM", subtext: "Support always available" },
@@ -683,7 +683,7 @@ export const footerConfig: FooterConfig = {
     },
   ],
   contactItems: [
-    { icon: "MapPin", text: "Sector 62, Noida, UP 201309" },
+    { icon: "MapPin", text: "Bhawarkua Square, Indore, MP 452001" },
     { icon: "Phone", text: "+91 1800-123-4567" },
     { icon: "Mail", text: "hello@Stutel.in" },
   ],

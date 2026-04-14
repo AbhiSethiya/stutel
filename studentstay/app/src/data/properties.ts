@@ -290,7 +290,7 @@ export const properties: Property[] = [
       city: 'Indore',
       state: 'Madhya Pradesh',
       zipCode: '452010',
-      country: 'Indore',
+      country: 'India',
       coordinates: { lat: 22.7533, lng: 75.8937 },
       nearUniversity: 'DAVV Takshashila Campus',
       distanceToUniversity: '0.5 km',
@@ -383,7 +383,7 @@ export const properties: Property[] = [
       city: 'Indore',
       state: 'Madhya Pradesh',
       zipCode: '452001',
-      country: 'Indore',
+      country: 'India',
       coordinates: { lat: 22.7114, lng: 75.8487 },
       nearUniversity: 'SGSITS College',
       distanceToUniversity: '0.8 km',
@@ -489,7 +489,7 @@ export const properties: Property[] = [
       city: 'Indore',
       state: 'Madhya Pradesh',
       zipCode: '452001',
-      country: 'Indore',
+      country: 'India',
       coordinates: { lat: 22.6567, lng: 75.8234 },
       nearUniversity: 'Renaissance University',
       distanceToUniversity: '1.5 km',
@@ -599,7 +599,7 @@ export const properties: Property[] = [
       city: 'Indore',
       state: 'Madhya Pradesh',
       zipCode: '452010',
-      country: 'Indore',
+      country: 'India',
       coordinates: { lat: 22.6841, lng: 75.8012 },
       nearUniversity: 'NMIMS Indore',
       distanceToUniversity: '1.0 km',
@@ -699,7 +699,7 @@ export const properties: Property[] = [
       city: 'Indore',
       state: 'Madhya Pradesh',
       zipCode: '452010',
-      country: 'Indore',
+      country: 'India',
       coordinates: { lat: 22.7340, lng: 75.8640 },
       nearUniversity: 'Medicaps University',
       distanceToUniversity: '2.0 km',
@@ -792,7 +792,7 @@ export const properties: Property[] = [
       city: 'Indore',
       state: 'Madhya Pradesh',
       zipCode: '452010',
-      country: 'Indore',
+      country: 'India',
       coordinates: { lat: 22.5975, lng: 75.5741 },
       nearUniversity: 'Holkar Science College',
       distanceToUniversity: '1.0 km',
@@ -964,23 +964,41 @@ export const getSearchSuggestions = (query: string, propertiesList: Property[] =
   const suggestions = new Set<string>();
 
   propertiesList.forEach(p => {
-    // Priority 1: Titles
+    // Priority 1: City & State (e.g. "Indore", "Madhya Pradesh")
+    if (p.location.city.toLowerCase().includes(lowerQuery)) {
+      suggestions.add(p.location.city);
+    }
+    if (p.location.state.toLowerCase().includes(lowerQuery)) {
+      suggestions.add(p.location.state);
+    }
+
+    // Priority 2: Titles
     if (p.title.toLowerCase().includes(lowerQuery)) {
       suggestions.add(p.title);
     }
-    // Priority 2: Locality/Area
+
+    // Priority 3: Locality/Area
     if (p.location.address.toLowerCase().includes(lowerQuery)) {
       const parts = p.location.address.split(',');
-      const area = parts[parts.length - 2]?.trim() || parts[0].trim();
+      // Try to extract area name (e.g. "Vijay Nagar" from "Scheme 54, Vijay Nagar, Indore")
+      const area = parts.find(part => part.toLowerCase().includes(lowerQuery))?.trim() || parts[0].trim();
       if (area.toLowerCase().includes(lowerQuery)) suggestions.add(area);
     }
-    // Priority 3: University
+
+    // Priority 4: University
     if (p.location.nearUniversity.toLowerCase().includes(lowerQuery)) {
       suggestions.add(p.location.nearUniversity);
     }
+
+    // Priority 5: Nearby Places
+    p.location.nearbyPlaces.forEach(place => {
+      if (place.name.toLowerCase().includes(lowerQuery)) {
+        suggestions.add(place.name);
+      }
+    });
   });
 
-  return Array.from(suggestions).slice(0, 6);
+  return Array.from(suggestions).slice(0, 8);
 };
 
 export const filterProperties = (filters: {

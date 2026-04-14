@@ -20,6 +20,8 @@ export function AddPropertyForm({ token, onSuccess, onCancel }: AddPropertyFormP
     type: 'Apartment',
     address: '',
     city: 'Indore',
+    nearUniversity: 'DAVV Takshashila',
+    distance: '1.0',
     price: '',
     description: '',
     imageUrl: '',
@@ -33,7 +35,7 @@ export function AddPropertyForm({ token, onSuccess, onCancel }: AddPropertyFormP
     e.preventDefault();
     setError('');
 
-    const { title, type, address, city, price, description, imageUrl } = formData;
+    const { title, type, address, city, nearUniversity, distance, price, description, imageUrl } = formData;
 
     if (!title || !address || !price) {
       setError('Title, address, and price are required.');
@@ -53,8 +55,10 @@ export function AddPropertyForm({ token, onSuccess, onCancel }: AddPropertyFormP
           city,
           state: 'Madhya Pradesh',
           zipCode: '452001',
-          distanceToUniversity: '2.5 km',
-          nearUniversity: 'DAVV Campus',
+          country: 'India',
+          coordinates: { lat: 22.7196, lng: 75.8577 }, // Default Indore Center
+          nearUniversity: nearUniversity + ' Campus',
+          distanceToUniversity: distance + ' km',
           nearbyPlaces: []
         },
         images: imageUrl ? [imageUrl] : ['https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80'],
@@ -66,12 +70,12 @@ export function AddPropertyForm({ token, onSuccess, onCancel }: AddPropertyFormP
           utilities: 'not included'
         },
         amenities: [
-          { name: 'WiFi', category: 'Connectivity' },
-          { name: 'Air Conditioning', category: 'Comfort' }
+          { name: 'WiFi', category: 'connectivity' },
+          { name: '24/7 Security', category: 'safety' }
         ],
         rooms: [
           {
-            id: 'room-1',
+            id: `room-${Date.now()}`,
             name: 'Standard Room',
             type: 'private',
             price: Number(price),
@@ -85,13 +89,14 @@ export function AddPropertyForm({ token, onSuccess, onCancel }: AddPropertyFormP
           }
         ],
         availability: {
-          status: 'available',
           availableFrom: new Date().toISOString().split('T')[0],
           minimumStay: '3 months',
           instantBook: true
         },
         houseRules: ['No smoking indoors', 'Quiet hours after 10 PM'],
-        features: ['Furnished', 'Secure Entry']
+        features: ['Furnished', 'Secure Entry'],
+        verified: false,
+        featured: false
       };
 
       const API_URL = import.meta.env.VITE_API_URL || '';
@@ -105,7 +110,7 @@ export function AddPropertyForm({ token, onSuccess, onCancel }: AddPropertyFormP
       });
 
       if (res.ok) {
-        toast.success('Property listed successfully!');
+        toast.success('Property listed successfully! It will appear on the map at Indore center.');
         onSuccess();
       } else {
         const data = await res.json();
@@ -178,7 +183,37 @@ export function AddPropertyForm({ token, onSuccess, onCancel }: AddPropertyFormP
             <Input
               value={formData.city}
               onChange={e => updateField('city', e.target.value)}
-              className="bg-gold-500/5"
+              className="bg-gold-500/5 cursor-not-allowed"
+              readOnly
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-wine-900/80">Near University</Label>
+            <select
+              className="flex h-10 w-full rounded-md border border-wine-900/10 bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/20"
+              value={formData.nearUniversity}
+              onChange={e => updateField('nearUniversity', e.target.value)}
+            >
+              <option value="DAVV Takshashila">DAVV Takshashila</option>
+              <option value="SGSITS">SGSITS</option>
+              <option value="Medicaps">Medicaps</option>
+              <option value="NMIMS">NMIMS</option>
+              <option value="Symbiosis">Symbiosis</option>
+              <option value="Prestige">Prestige Institute</option>
+              <option value="IIT">IIT Indore</option>
+              <option value="IIM">IIM Indore</option>
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-wine-900/80">Distance (km)</Label>
+            <Input
+              type="number"
+              step="0.1"
+              value={formData.distance}
+              onChange={e => updateField('distance', e.target.value)}
+              placeholder="1.0"
             />
           </div>
 
