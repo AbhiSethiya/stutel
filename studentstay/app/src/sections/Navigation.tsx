@@ -91,9 +91,9 @@ export function Navigation({ onSearch }: NavigationProps) {
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+      className={`fixed top-0 left-0 right-0 z-[1000] transition-all duration-500 ${
         isScrolled || !isHomePage
-          ? 'bg-wine-100/95 backdrop-blur-md py-3 border-b border-gold-500/10 shadow-sm'
+          ? 'bg-wine-100 py-3 border-b border-gold-500/10 shadow-sm'
           : 'bg-transparent py-5'
       }`}
       role="navigation"
@@ -317,7 +317,7 @@ export function Navigation({ onSearch }: NavigationProps) {
 
       {/* Mobile Menu */}
       <div
-        className={`lg:hidden fixed inset-0 top-[72px] bg-wine-100/95 backdrop-blur-lg transition-all duration-500 ${
+        className={`lg:hidden fixed inset-0 top-[60px] bg-wine-100 z-[1001] transition-all duration-500 overflow-y-auto ${
           isMobileMenuOpen
             ? 'opacity-100 visible'
             : 'opacity-0 invisible pointer-events-none'

@@ -156,7 +156,10 @@ export function PropertyDetailPage() {
     setShowBookingModal(true);
   };
 
-  const fallbackImage = 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=2000';
+  const formatPrice = (price: number, period: string) => {
+    return `₹${price.toLocaleString('en-IN')}/${period === 'month' ? 'mo' : period}`;
+  };
+
   const propertyImages = property.images && property.images.length > 0 ? property.images : [property.mainImage || fallbackImage];
 
   // Group amenities by category with safety checks
@@ -211,7 +214,7 @@ export function PropertyDetailPage() {
           <div className="aspect-[4/3] lg:aspect-auto rounded-xl overflow-hidden bg-gold-500/5">
             <img
               src={propertyImages[selectedImage] || fallbackImage}
-              alt={property.title}
+              alt={property.title || 'Property'}
               className="w-full h-full object-cover"
             />
           </div>
@@ -226,7 +229,7 @@ export function PropertyDetailPage() {
                   selectedImage === idx ? 'border-gold-500' : 'border-transparent hover:border-white/30'
                 }`}
               >
-                <img src={image || fallbackImage} alt={`${property.title} ${idx + 1}`} className="w-full h-full object-cover" />
+                <img src={image || fallbackImage} alt={`${property.title || 'Property'} ${idx + 1}`} className="w-full h-full object-cover" />
               </button>
             ))}
           </div>
@@ -236,14 +239,14 @@ export function PropertyDetailPage() {
         <div className="flex flex-col lg:flex-row justify-between items-start gap-6 mb-8">
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-3">
-              <Badge className="bg-gold-500 text-wine-100 capitalize">{property.type}</Badge>
+              <Badge className="bg-gold-500 text-wine-100 capitalize">{property.type || 'Stay'}</Badge>
               {property.verified && (
                 <Badge variant="outline" className="border-blue-500 text-blue-400">
                   <Check className="w-3 h-3 mr-1" />
                   Verified
                 </Badge>
               )}
-              {property.availability.instantBook && (
+              {property.availability?.instantBook && (
                 <Badge variant="outline" className="border-green-500 text-green-400">
                   <Check className="w-3 h-3 mr-1" />
                   Instant Book
@@ -251,23 +254,25 @@ export function PropertyDetailPage() {
               )}
             </div>
             
-            <h1 className="text-3xl lg:text-4xl font-serif text-wine-900 mb-3">{property.title}</h1>
+            <h1 className="text-3xl lg:text-4xl font-serif text-wine-900 mb-3">{property.title || 'Student Stay'}</h1>
             
             <div className="flex items-center gap-2 text-wine-900/60 mb-4">
               <MapPin className="w-5 h-5" />
-              <span>{property.location.address}, {property.location.city}</span>
+              <span>{property.location?.address || 'Indore Region'}, {property.location?.city || 'Indore'}</span>
             </div>
             
             <div className="flex flex-wrap items-center gap-4 sm:gap-6">
               <div className="flex items-center gap-2">
                 <Star className="w-5 h-5 fill-gold-500 text-gold-500" />
-                <span className="text-wine-900 font-medium">{property.rating.overall}</span>
-                <span className="text-wine-900/60">({property.rating.totalReviews} reviews)</span>
+                <span className="text-wine-900 font-medium">{property.rating?.overall || 0}</span>
+                <span className="text-wine-900/60">({property.rating?.totalReviews || 0} reviews)</span>
               </div>
-              <div className="flex items-center gap-2 text-wine-900/60 text-sm">
-                <MapPin className="w-4 h-4 flex-shrink-0" />
-                <span className="line-clamp-1">{property.location.distanceToUniversity} from {property.location.nearUniversity}</span>
-              </div>
+              {property.location?.distanceToUniversity && (
+                <div className="flex items-center gap-2 text-wine-900/60 text-sm">
+                  <MapPin className="w-4 h-4 flex-shrink-0" />
+                  <span className="line-clamp-1">{property.location.distanceToUniversity} from {property.location.nearUniversity}</span>
+                </div>
+              )}
             </div>
           </div>
           
@@ -340,7 +345,7 @@ export function PropertyDetailPage() {
               </div>
               <div className="bg-white/80 rounded-xl p-4 border border-gold-500/10 text-center">
                 <Users className="w-6 h-6 text-gold-400 mx-auto mb-2" />
-                <p className="text-wine-900 font-medium">{property.rooms && property.rooms.length > 0 ? Math.max(...property.rooms.map(r => r.maxOccupancy)) : 1}</p>
+                <p className="text-wine-900 font-medium">{property.rooms && property.rooms.length > 0 ? Math.max(...property.rooms.map(r => r.maxOccupancy || 1)) : 1}</p>
                 <p className="text-wine-900/60 text-sm">Max Guests</p>
               </div>
               <div className="bg-white/80 rounded-xl p-4 border border-gold-500/10 text-center">
@@ -474,25 +479,25 @@ export function PropertyDetailPage() {
               <div className="lg:col-span-1">
                 <div className="bg-white/80 rounded-xl p-6 border border-gold-500/10 sticky top-32">
                   <div className="text-center mb-6">
-                    <p className="text-5xl font-serif text-wine-900 mb-2">{property.rating.overall}</p>
+                    <p className="text-5xl font-serif text-wine-900 mb-2">{property.rating?.overall || 0}</p>
                     <div className="flex justify-center gap-1 mb-2">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <Star 
                           key={star} 
-                          className={`w-5 h-5 ${star <= Math.round(property.rating.overall) ? 'fill-gold-500 text-gold-500' : 'text-wine-900/20'}`}
+                          className={`w-5 h-5 ${star <= Math.round(property.rating?.overall || 0) ? 'fill-gold-500 text-gold-500' : 'text-wine-900/20'}`}
                         />
                       ))}
                     </div>
-                    <p className="text-wine-900/60">{property.rating.totalReviews} reviews</p>
+                    <p className="text-wine-900/60">{property.rating?.totalReviews || 0} reviews</p>
                   </div>
                   
                   <div className="space-y-3">
                     {[
-                      { label: 'Cleanliness', value: property.rating.cleanliness },
-                      { label: 'Accuracy', value: property.rating.accuracy },
-                      { label: 'Communication', value: property.rating.communication },
-                      { label: 'Location', value: property.rating.location },
-                      { label: 'Value', value: property.rating.value },
+                      { label: 'Cleanliness', value: property.rating?.cleanliness || 0 },
+                      { label: 'Accuracy', value: property.rating?.accuracy || 0 },
+                      { label: 'Communication', value: property.rating?.communication || 0 },
+                      { label: 'Location', value: property.rating?.location || 0 },
+                      { label: 'Value', value: property.rating?.value || 0 },
                     ].map((item) => (
                       <div key={item.label} className="flex items-center justify-between">
                         <span className="text-wine-900/60 text-sm">{item.label}</span>
@@ -530,10 +535,10 @@ export function PropertyDetailPage() {
                 <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-wine-900/70">
                   <div className="flex items-center gap-2">
                     <MapPin className="w-4 h-4 text-gold-500" />
-                    <span>{property.location.address}</span>
+                    <span>{property.location?.address || 'Near University'}</span>
                   </div>
                   <span className="text-wine-900/30">•</span>
-                  <span>{property.location.city}, {property.location.state} {property.location.zipCode}</span>
+                  <span>{property.location?.city || 'Indore'}, {property.location?.state || 'MP'} {property.location?.zipCode || ''}</span>
                 </div>
               </div>
 
