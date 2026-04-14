@@ -1,6 +1,7 @@
 services:
   - type: web
     name: stutel-api
+    plan: free
     env: node
     rootDir: studentstay/app
     buildCommand: npm install && npx tsc -p tsconfig.server.json
