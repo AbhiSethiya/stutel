@@ -39,9 +39,11 @@ const placeTypeColors: Record<string, string> = {
 
 export function GoogleMapSingle({ property }: GoogleMapSingleProps) {
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
+  const INDORE_CENTER = { lat: 22.7196, lng: 75.8577 };
+
   const center = useMemo(() => ({
-    lat: property.location.coordinates.lat,
-    lng: property.location.coordinates.lng,
+    lat: property.location?.coordinates?.lat || INDORE_CENTER.lat,
+    lng: property.location?.coordinates?.lng || INDORE_CENTER.lng,
   }), [property]);
 
   const { isLoaded, loadError } = useJsApiLoader({
@@ -76,9 +78,9 @@ export function GoogleMapSingle({ property }: GoogleMapSingleProps) {
     return (
       <div className="w-full h-full min-h-[300px] rounded-lg bg-gradient-to-br from-gold-100/50 to-wine-100/30 border border-gold-500/10 flex flex-col items-center justify-center gap-3 p-6">
         <MapPin className="w-12 h-12 text-gold-500" />
-        <p className="text-wine-900 font-medium text-center">{property.location.address}</p>
+        <p className="text-wine-900 font-medium text-center">{property.location?.address || 'Indore Region'}</p>
         <p className="text-wine-900/60 text-sm text-center">
-          {property.location.city}, {property.location.state} {property.location.zipCode}
+          {property.location?.city || 'Indore'}, {property.location?.state || 'MP'} {property.location?.zipCode || ''}
         </p>
         <button
           onClick={handleGetDirections}

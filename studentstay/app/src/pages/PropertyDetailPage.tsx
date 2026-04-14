@@ -156,12 +156,12 @@ export function PropertyDetailPage() {
     setShowBookingModal(true);
   };
 
-  const formatPrice = (price: number, period: string) => {
-    return `₹${price.toLocaleString('en-IN')}/${period === 'month' ? 'mo' : period}`;
-  };
+  const fallbackImage = 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=2000';
+  const propertyImages = property.images && property.images.length > 0 ? property.images : [property.mainImage || fallbackImage];
 
-  // Group amenities by category
-  const amenitiesByCategory = property.amenities.reduce((acc, amenity) => {
+  // Group amenities by category with safety checks
+  const amenitiesByCategory = (property.amenities || []).reduce((acc, amenity) => {
+    if (!amenity || !amenity.category) return acc;
     if (!acc[amenity.category]) acc[amenity.category] = [];
     acc[amenity.category].push(amenity);
     return acc;
@@ -208,9 +208,9 @@ export function PropertyDetailPage() {
         {/* Image Gallery */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
           {/* Main Image */}
-          <div className="aspect-[4/3] lg:aspect-auto rounded-xl overflow-hidden">
+          <div className="aspect-[4/3] lg:aspect-auto rounded-xl overflow-hidden bg-gold-500/5">
             <img
-              src={property.images[selectedImage]}
+              src={propertyImages[selectedImage] || fallbackImage}
               alt={property.title}
               className="w-full h-full object-cover"
             />
@@ -218,7 +218,7 @@ export function PropertyDetailPage() {
           
           {/* Thumbnail Grid */}
           <div className="grid grid-cols-2 gap-2">
-            {property.images.slice(0, 4).map((image, idx) => (
+            {propertyImages.slice(0, 4).map((image, idx) => (
               <button
                 key={idx}
                 onClick={() => setSelectedImage(idx)}
@@ -226,7 +226,7 @@ export function PropertyDetailPage() {
                   selectedImage === idx ? 'border-gold-500' : 'border-transparent hover:border-white/30'
                 }`}
               >
-                <img src={image} alt={`${property.title} ${idx + 1}`} className="w-full h-full object-cover" />
+                <img src={image || fallbackImage} alt={`${property.title} ${idx + 1}`} className="w-full h-full object-cover" />
               </button>
             ))}
           </div>
@@ -275,25 +275,25 @@ export function PropertyDetailPage() {
           <div className="bg-white/80 rounded-xl p-6 border border-gold-500/10 w-full lg:w-80">
             <div className="mb-4">
               <span className="text-3xl font-serif text-wine-900">
-                {formatPrice(property.price.min, property.price.period)}
+                ₹{(property.price?.min || 0).toLocaleString('en-IN')}/{property.price?.period === 'month' ? 'mo' : (property.price?.period || 'mo')}
               </span>
-              {property.price.min !== property.price.max && (
-                <span className="text-wine-900/60"> - {formatPrice(property.price.max, property.price.period)}</span>
+              {property.price?.min !== property.price?.max && (
+                <span className="text-wine-900/60"> - {formatPrice(property.price?.max || 0, property.price?.period || 'mo')}</span>
               )}
             </div>
             
             <div className="space-y-2 mb-6 text-sm">
               <div className="flex justify-between text-wine-900/60">
                 <span>Deposit</span>
-                <span className="text-wine-900">₹{property.price.deposit.toLocaleString('en-IN')}</span>
+                <span className="text-wine-900">₹{(property.price?.deposit || 0).toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between text-wine-900/60">
                 <span>Utilities</span>
-                <span className="text-wine-900 capitalize">{property.price.utilities}</span>
+                <span className="text-wine-900 capitalize">{property.price?.utilities || 'Included'}</span>
               </div>
               <div className="flex justify-between text-wine-900/60">
                 <span>Min Stay</span>
-                <span className="text-wine-900">{property.availability.minimumStay}</span>
+                <span className="text-wine-900">{property.availability?.minimumStay || '1 month'}</span>
               </div>
             </div>
             
@@ -335,22 +335,22 @@ export function PropertyDetailPage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="bg-white/80 rounded-xl p-4 border border-gold-500/10 text-center">
                 <Bed className="w-6 h-6 text-gold-400 mx-auto mb-2" />
-                <p className="text-wine-900 font-medium">{property.rooms.length}</p>
+                <p className="text-wine-900 font-medium">{property.rooms?.length || 0}</p>
                 <p className="text-wine-900/60 text-sm">Room Types</p>
               </div>
               <div className="bg-white/80 rounded-xl p-4 border border-gold-500/10 text-center">
                 <Users className="w-6 h-6 text-gold-400 mx-auto mb-2" />
-                <p className="text-wine-900 font-medium">{Math.max(...property.rooms.map(r => r.maxOccupancy))}</p>
+                <p className="text-wine-900 font-medium">{property.rooms && property.rooms.length > 0 ? Math.max(...property.rooms.map(r => r.maxOccupancy)) : 1}</p>
                 <p className="text-wine-900/60 text-sm">Max Guests</p>
               </div>
               <div className="bg-white/80 rounded-xl p-4 border border-gold-500/10 text-center">
                 <Calendar className="w-6 h-6 text-gold-400 mx-auto mb-2" />
-                <p className="text-wine-900 font-medium">{property.availability.minimumStay}</p>
+                <p className="text-wine-900 font-medium">{property.availability?.minimumStay || '1 month'}</p>
                 <p className="text-wine-900/60 text-sm">Min Stay</p>
               </div>
               <div className="bg-white/80 rounded-xl p-4 border border-gold-500/10 text-center">
                 <Clock className="w-6 h-6 text-gold-400 mx-auto mb-2" />
-                <p className="text-wine-900 font-medium">{property.owner.responseTime}</p>
+                <p className="text-wine-900 font-medium">{property.owner?.responseTime || 'N/A'}</p>
                 <p className="text-wine-900/60 text-sm">Response</p>
               </div>
             </div>
@@ -359,7 +359,7 @@ export function PropertyDetailPage() {
             <div className="bg-white/80 rounded-xl p-6 border border-gold-500/10">
               <h2 className="text-xl font-serif text-wine-900 mb-4">Key Features</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {property.features.map((feature, idx) => (
+                {(property.features || []).map((feature, idx) => (
                   <div key={idx} className="flex items-center gap-3">
                     <div className="w-8 h-8 bg-gold-500/10 rounded-lg flex items-center justify-center">
                       <Check className="w-4 h-4 text-gold-400" />
@@ -374,7 +374,7 @@ export function PropertyDetailPage() {
             <div className="bg-white/80 rounded-xl p-6 border border-gold-500/10">
               <h2 className="text-xl font-serif text-wine-900 mb-4">House Rules</h2>
               <ul className="space-y-2">
-                {property.houseRules.map((rule, idx) => (
+                {(property.houseRules || []).map((rule, idx) => (
                   <li key={idx} className="flex items-center gap-3 text-wine-900/70">
                     <div className="w-2 h-2 bg-gold-500 rounded-full" />
                     {rule}
@@ -415,12 +415,12 @@ export function PropertyDetailPage() {
           {/* Rooms Tab */}
           <TabsContent value="rooms">
             <div className="space-y-4">
-              {property.rooms.map((room) => (
+              {(property.rooms || []).map((room) => (
                 <div key={room.id} 
                   className="bg-white/80 rounded-xl p-4 sm:p-6 border border-gold-500/10 flex flex-col md:flex-row gap-4 sm:gap-6"
                 >
                   <img 
-                    src={room.images[0]} 
+                    src={(room.images && room.images[0]) || fallbackImage} 
                     alt={room.name}
                     className="w-full md:w-48 h-40 sm:h-32 object-cover rounded-lg"
                   />
@@ -451,8 +451,8 @@ export function PropertyDetailPage() {
                   </div>
                   <div className="flex flex-row md:flex-col justify-between items-center md:items-end gap-3">
                     <div className="text-left md:text-right">
-                      <p className="text-xl sm:text-2xl font-serif text-wine-900">₹{room.price.toLocaleString('en-IN')}</p>
-                      <p className="text-wine-900/60 text-sm">/{room.pricePeriod}</p>
+                      <p className="text-xl sm:text-2xl font-serif text-wine-900">₹{(room.price || 0).toLocaleString('en-IN')}</p>
+                      <p className="text-wine-900/60 text-sm">/{room.pricePeriod || 'mo'}</p>
                     </div>
                     <Button 
                       disabled={!room.available}
@@ -513,7 +513,7 @@ export function PropertyDetailPage() {
 
               {/* Reviews List */}
               <div className="lg:col-span-2 space-y-4">
-                {property.reviews.map((review) => (
+                {(property.reviews || []).map((review) => (
                   <ReviewCard key={review.id} review={review} />
                 ))}
               </div>
@@ -538,7 +538,7 @@ export function PropertyDetailPage() {
               </div>
 
               {/* Nearby Places */}
-              <NearbyPlaces places={property.location.nearbyPlaces} />
+              <NearbyPlaces places={property.location?.nearbyPlaces || []} />
             </div>
           </TabsContent>
         </Tabs>

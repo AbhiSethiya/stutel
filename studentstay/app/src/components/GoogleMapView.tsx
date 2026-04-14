@@ -54,10 +54,29 @@ export function GoogleMapView({ properties, onPropertyClick, hoveredPropertyId }
   const onLoad = useCallback((map: google.maps.Map) => {
     if (properties.length > 0) {
       const bounds = new google.maps.LatLngBounds();
+      let hasValidPoints = false;
+      
       properties.forEach((p) => {
-        bounds.extend({ lat: p.location.coordinates.lat, lng: p.location.coordinates.lng });
+        const lat = p.location?.coordinates?.lat;
+        const lng = p.location?.coordinates?.lng;
+        
+        if (lat && lng) {
+          // Strict filter: Only include points within ~100km of Indore
+          // This prevents the map from shifting to Amrawati or other default centers
+          const centerDist = Math.sqrt(Math.pow(lat - INDORE_CENTER.lat, 2) + Math.pow(lng - INDORE_CENTER.lng, 2));
+          if (centerDist < 1.0) { // Approx 110km radius
+            bounds.extend({ lat, lng });
+            hasValidPoints = true;
+          }
+        }
       });
-      map.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 });
+
+      if (hasValidPoints) {
+        map.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 });
+      } else {
+        map.setCenter(INDORE_CENTER);
+        map.setZoom(12);
+      }
     }
   }, [properties]);
 

@@ -118,22 +118,22 @@ export function Hero({ isReady, onSearch }: HeroProps) {
         <div className={`mx-auto my-6 h-px bg-[#D0D5CE]/30 transition-all duration-1000 ease-out ${phase >= 2 ? 'w-24 opacity-100' : 'w-0 opacity-0'}`} style={{ transitionDelay: '0.2s' }} />
 
         {/* Main Title */}
-        <h1 className={`font-serif text-5xl md:text-6xl lg:text-[5.5rem] xl:text-[6.5rem] text-wine-100 leading-[1.05] tracking-wide transition-all duration-1000 ease-out ${phase >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} style={{ transitionDelay: '0.3s' }}>
+        <h1 className={`font-serif text-4xl sm:text-6xl lg:text-[5.5rem] xl:text-[6.5rem] text-wine-100 leading-[1.1] tracking-wide transition-all duration-1000 ease-out ${phase >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} style={{ transitionDelay: '0.3s' }}>
           {heroConfig.mainTitle}
         </h1>
 
         {/* Search Bar */}
-        <div className={`mt-10 max-w-2xl mx-auto transition-all duration-700 ease-out ${phase >= 3 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
-          <div className="bg-white/15 backdrop-blur-xl rounded-full p-2 border border-white/20 shadow-2xl flex items-center">
-            <div className="flex-1 relative flex items-center px-2 sm:px-4">
-              <Search className="w-5 h-5 text-white/60 mr-3 hidden sm:block" />
+        <div className={`mt-8 md:mt-10 max-w-2xl mx-auto px-4 transition-all duration-700 ease-out ${phase >= 3 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+          <div className="bg-white/15 backdrop-blur-xl rounded-2xl sm:rounded-full p-1.5 sm:p-2 border border-white/20 shadow-2xl flex flex-col sm:flex-row items-center gap-2 sm:gap-0">
+            <div className="flex-1 relative flex items-center w-full px-2 sm:px-4">
+              <Search className="w-5 h-5 text-white/60 mr-2 sm:mr-3 shrink-0" />
               <Input
                 type="text"
-                placeholder="Search by area, university, or property..."
+                placeholder="Area or university..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                className="h-12 bg-transparent border-none text-white placeholder:text-white/70 focus-visible:ring-0 text-base w-full shadow-none"
+                className="h-10 sm:h-12 bg-transparent border-none text-white placeholder:text-white/50 focus-visible:ring-0 text-sm sm:text-base w-full shadow-none p-0"
               />
               
               {/* Autocomplete Dropdown */}

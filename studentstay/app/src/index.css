@@ -60,15 +60,19 @@
     @apply border-border;
   }
 
-  html {
+  html, body {
     scroll-behavior: smooth;
+    overflow-x: hidden;
+    width: 100%;
+    position: relative;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
   }
 
   body {
     font-family: 'Inter', sans-serif;
     background-color: var(--page-bg);
     color: #290907;
-    overflow-x: hidden;
   }
 
   h1,
