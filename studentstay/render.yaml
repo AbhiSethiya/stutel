@@ -2,6 +2,7 @@ services:
   - type: web
     name: stutel-api
     env: node
+    rootDir: app
     buildCommand: npm install && npx tsc -p tsconfig.server.json
     startCommand: node dist-server/server.js
     envVars:

@@ -5,10 +5,14 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirnameSafe = path.dirname(__filename);
-const DATA_DIR = path.join(__dirnameSafe, 'data');
 
-// Ensure data directory exists
-if (!fs.existsSync(DATA_DIR)) {
+// In Render production, we use a persistent disk mounted at /data
+// In local dev, we use a 'data' folder next to the code
+const IS_RENDER = process.env.RENDER === 'true';
+const DATA_DIR = IS_RENDER ? '/data' : path.join(__dirnameSafe, 'data');
+
+// Ensure data directory exists (only if not on Render, as /data is pre-mounted there)
+if (!IS_RENDER && !fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
