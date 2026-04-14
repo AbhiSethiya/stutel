@@ -4,7 +4,7 @@ services:
     plan: free
     env: node
     rootDir: app
-    buildCommand: npm install && npx tsc -p tsconfig.server.json
+    buildCommand: npm install && ./node_modules/.bin/tsc -p tsconfig.server.json
     startCommand: node dist-server/server.js
     envVars:
       - key: PORT
