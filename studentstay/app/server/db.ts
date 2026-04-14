@@ -16,8 +16,23 @@ const pool = new Pool({
 });
 
 // Helper for single queries
-export const query = (text: string, params?: any[]) => {
-  return pool.query(text, params);
+export const query = async (text: string, params?: any[]) => {
+  try {
+    const start = Date.now();
+    const res = await pool.query(text, params);
+    const duration = Date.now() - start;
+    // console.log('Executed query', { text, duration, rows: res.rowCount });
+    return res;
+  } catch (err: any) {
+    console.error('❌ Database Query Error:', {
+      message: err.message,
+      code: err.code,
+      detail: err.detail,
+      stack: err.stack,
+      query: text
+    });
+    throw err;
+  }
 };
 
 export default {
