@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { type Property } from '../data/properties';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap, Circle } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { Star } from 'lucide-react';
@@ -17,6 +17,8 @@ interface MapViewProps {
   properties: Property[];
   onPropertyClick: (id: string) => void;
   hoveredPropertyId?: string | null;
+  searchCenter?: { lat: number, lng: number } | null;
+  searchRadius?: number;
 }
 
 // Custom Marker Icon Component/Function
@@ -50,7 +52,13 @@ function MapUpdater({ properties }: { properties: Property[] }) {
   return null;
 }
 
-export function MapView({ properties, onPropertyClick, hoveredPropertyId }: MapViewProps) {
+export function MapView({ 
+  properties, 
+  onPropertyClick, 
+  hoveredPropertyId,
+  searchCenter,
+  searchRadius = 3000
+}: MapViewProps) {
   // Default center to Indore
   const defaultCenter: [number, number] = [22.7196, 75.8577];
 
@@ -109,6 +117,20 @@ export function MapView({ properties, onPropertyClick, hoveredPropertyId }: MapV
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <MapUpdater properties={properties} />
+        
+        {searchCenter && (
+          <Circle
+            center={[searchCenter.lat, searchCenter.lng]}
+            radius={searchRadius}
+            pathOptions={{
+              fillColor: '#B21E35',
+              fillOpacity: 0.1,
+              color: '#B21E35',
+              weight: 1,
+              dashArray: '5, 10'
+            }}
+          />
+        )}
         
         {properties.map((property) => (
           <Marker 

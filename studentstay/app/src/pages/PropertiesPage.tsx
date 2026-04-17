@@ -449,6 +449,8 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                 <MapView 
                   properties={filteredProperties}
                   onPropertyClick={(id) => navigate(`/property/${id}`)}
+                  searchCenter={searchCenter}
+                  searchRadius={searchRadius}
                 />
               </div>
             ) : (
@@ -484,6 +486,8 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                       properties={filteredProperties}
                       onPropertyClick={(id) => navigate(`/property/${id}`)}
                       hoveredPropertyId={hoveredPropertyId}
+                      searchCenter={searchCenter}
+                      searchRadius={searchRadius}
                     />
                   </div>
                 </div>
