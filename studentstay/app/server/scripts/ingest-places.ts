@@ -17,32 +17,90 @@ function getRandomInt(min: number, max: number) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-const INGEST_QUERIES = [
-  'hostel for students in indore',
-  'paying guest PG accommodation indore',
-  'boys hostel near DAVV indore',
-  'girls hostel vijay nagar indore',
-  'student accommodation near IIT indore',
-  'PG near SGSITS indore',
-  'student rooms bhawarkua indore',
-  'hostel near prestige institute indore',
-  'affordable PG palasia indore',
-  'student housing MR 10 super corridor indore',
-  'flats silicon city',
-  'hostels and pg in silicon city',
-  'hostels and pg in rajendra nagar',
-  'flats in rajendra nagar',
-  'hostels and pg in palasia',
-  'flats in palasia',
-  'hostels and pg in geeta bhawan',
-  'flats in geeta bhawan',
-  'hostels and pg in bhawarkua',
-  'flats in bhawarkua',
-  'hostels and pg in vijay nagar',
-  'flats in vijay nagar',
-  'hostels and flats near medicaps university'
+const INGEST_QUERIES =
+  [
+    // --- Original Mixed Queries ---
+    'hostel for students in indore',
+    'paying guest PG accommodation indore',
+    'boys hostel near DAVV indore',
+    'girls hostel vijay nagar indore',
+    'student accommodation near IIT indore',
+    'PG near SGSITS indore',
+    'student rooms bhawarkua indore',
+    'hostel near prestige institute indore',
+    'affordable PG palasia indore',
+    'student housing MR 10 super corridor indore',
+    'hostels and flats near medicaps university indore',
 
-];
+    // --- Core Areas (From your original list) ---
+    'flats in silicon city indore',
+    'hostels and pg in silicon city indore',
+    'hostels and pg in rajendra nagar indore',
+    'flats in rajendra nagar indore',
+    'hostels and pg in palasia indore',
+    'flats in palasia indore',
+    'hostels and pg in geeta bhawan indore',
+    'flats in geeta bhawan indore',
+    'hostels and pg in bhawarkua indore',
+    'flats in bhawarkua indore',
+    'hostels and pg in vijay nagar indore',
+    'flats in vijay nagar indore',
+
+    // --- Universities ---
+    'hostels and pg near symbiosis university indore',
+    'flats near symbiosis university indore',
+    'hostels and pg near NMIMS indore',
+    'flats near NMIMS indore',
+    'hostels and pg near SAGE university indore',
+    'flats near SAGE university indore',
+    'hostels and pg near oriental university indore',
+    'flats near oriental university indore',
+    'hostels and pg near SVVV indore',
+    'flats near SVVV indore',
+    'hostels and pg near renaissance university indore',
+    'flats near renaissance university indore',
+    'hostels and pg near abdul kalam university indore',
+    'flats near abdul kalam university indore',
+    'hostels and pg near malwanchal university indore',
+    'flats near malwanchal university indore',
+
+    // --- Newly Added Major Areas of Indore ---
+    'hostels and pg in mahalaxmi nagar indore',
+    'flats in mahalaxmi nagar indore',
+    'hostels and pg in nipania indore',
+    'flats in nipania indore',
+    'hostels and pg in annapurna indore',
+    'flats in annapurna indore',
+    'hostels and pg in sudama nagar indore',
+    'flats in sudama nagar indore',
+    'hostels and pg in sapna sangeeta indore',
+    'flats in sapna sangeeta indore',
+    'hostels and pg in navlakha indore',
+    'flats in navlakha indore',
+    'hostels and pg in tukoganj indore',
+    'flats in tukoganj indore',
+    'hostels and pg in LIG colony indore',
+    'flats in LIG colony indore',
+    'hostels and pg in MIG colony indore',
+    'flats in MIG colony indore',
+    'hostels and pg in scheme no 54 indore',
+    'flats in scheme no 54 indore',
+    'hostels and pg in scheme no 78 indore',
+    'flats in scheme no 78 indore',
+    'hostels and pg in scheme no 114 indore',
+    'flats in scheme no 114 indore',
+    'hostels and pg in scheme no 140 indore',
+    'flats in scheme no 140 indore',
+    'hostels and pg in bengali square indore',
+    'flats in bengali square indore',
+    'hostels and pg in pipliyahana indore',
+    'flats in pipliyahana indore',
+    'hostels and pg in khajrana indore',
+    'flats in khajrana indore',
+    'hostels and pg in rau indore',
+    'flats in rau indore'
+
+  ];
 
 export async function ingestProperties(query?: string) {
   const queries = query ? [query] : INGEST_QUERIES;
@@ -64,11 +122,12 @@ export async function ingestProperties(query?: string) {
     try {
       const response = await fetch(url, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Goog-Api-Key': API_KEY,
-          'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.photos'
-        },
+          headers: {
+            'Content-Type': 'application/json',
+            'Referer': 'http://localhost:5173',
+            'X-Goog-Api-Key': API_KEY,
+            'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.photos'
+          },
         body: JSON.stringify({ textQuery: q, languageCode: 'en', maxResultCount: 20 })
       });
 
@@ -126,12 +185,12 @@ export async function ingestProperties(query?: string) {
         `, [
           propId, place.displayName?.text || 'Student Accommodation', propertyType,
           `Premium student accommodation offering a comfortable stay near ${university}.`,
-          `Comfortable student stay near ${university}.`, 
+          `Comfortable student stay near ${university}.`,
           JSON.stringify(location), JSON.stringify(images), images[0], JSON.stringify(price),
           JSON.stringify([{ name: 'WiFi', icon: 'Wifi', category: 'connectivity' }, { name: 'Security', icon: 'Shield', category: 'safety' }]),
-          JSON.stringify([]), JSON.stringify({ id: 'admin', name: 'Stutel Automated', verified: true }),
+          JSON.stringify([]), JSON.stringify({ id: 'admin', name: 'Stutel Automated', verified: false }),
           JSON.stringify({ overall: place.rating || 4.0, totalReviews: place.userRatingCount || 0 }),
-          true, false, getRandomInt(10, 500), getRandomInt(0, 50)
+          false, false, getRandomInt(10, 500), getRandomInt(0, 50)
         ]);
 
         totalNew++; // Simplifying tracking for Postgres
@@ -181,13 +240,13 @@ async function generateMockProperties(amount: number) {
       stableId, `${locality} Premium ${type.charAt(0).toUpperCase() + type.slice(1)}`,
       type, `Premium student accommodation in ${locality}.`,
       `Comfortable student stay near ${university}.`, JSON.stringify(location),
-      JSON.stringify(['/images/room-hostel.jpg', '/images/room-shared.jpg']), 
+      JSON.stringify(['/images/room-hostel.jpg', '/images/room-shared.jpg']),
       `/images/room-${type === 'shared' ? 'shared' : type === 'single' ? 'single' : 'hostel'}.jpg`,
-      JSON.stringify(price), 
+      JSON.stringify(price),
       JSON.stringify([{ name: 'WiFi', icon: 'Wifi', category: 'connectivity' }, { name: 'AC', icon: 'Wind', category: 'comfort' }]),
-      JSON.stringify([]), JSON.stringify({ id: 'admin', name: 'Stutel Automated', verified: true }),
+      JSON.stringify([]), JSON.stringify({ id: 'admin', name: 'Stutel Automated', verified: false }),
       JSON.stringify({ overall: 4.0 + Math.random(), totalReviews: getRandomInt(1, 100) }),
-      true, (i < 5 ? true : false), getRandomInt(10, 500), getRandomInt(0, 50) 
+      false, (i < 5 ? true : false), getRandomInt(10, 500), getRandomInt(0, 50)
     ]);
   }
 

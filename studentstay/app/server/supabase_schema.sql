@@ -6,8 +6,8 @@ CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     name TEXT NOT NULL,
     email TEXT UNIQUE NOT NULL,
-    phone TEXT NOT NULL,
-    password TEXT NOT NULL,
+    phone TEXT DEFAULT '',
+    password TEXT,
     avatar TEXT DEFAULT '',
     role TEXT DEFAULT 'student' CHECK(role IN ('student', 'landlord', 'admin')),
     created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -83,3 +83,17 @@ CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECU
 
 DROP TRIGGER IF EXISTS update_bookings_updated_at ON bookings;
 CREATE TRIGGER update_bookings_updated_at BEFORE UPDATE ON bookings FOR EACH ROW EXECUTE PROCEDURE update_updated_at_column();
+
+-- 5. Property Claims Table
+CREATE TABLE IF NOT EXISTS property_claims (
+    id SERIAL PRIMARY KEY,
+    property_id TEXT REFERENCES properties(id) ON DELETE CASCADE,
+    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    status TEXT DEFAULT 'pending' CHECK(status IN ('pending', 'approved', 'rejected')),
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Apply updated_at trigger for claims
+DROP TRIGGER IF EXISTS update_property_claims_updated_at ON property_claims;
+CREATE TRIGGER update_property_claims_updated_at BEFORE UPDATE ON property_claims FOR EACH ROW EXECUTE PROCEDURE update_updated_at_column();

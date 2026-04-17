@@ -34,8 +34,19 @@ const authLimiter = rateLimit({
 });
 
 // ─── Middleware ─────────────────────────────────────────────────────────────
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
 
-app.use(helmet());
+// Simple origin logger for debugging production connectivity
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && origin.includes('vercel.app')) {
+    console.log(`[API] Request from Vercel: ${origin} -> ${req.method} ${req.url}`);
+  }
+  next();
+});
+
 app.use(cors({
   origin: [
     'http://localhost:5173', 
@@ -47,6 +58,8 @@ app.use(cors({
     'https://studentstay.vercel.app' 
   ],
   credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
 app.use(express.json());
 
