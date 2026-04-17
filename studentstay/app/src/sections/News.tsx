@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Calendar, Star, Quote } from 'lucide-react';
 import { newsConfig } from '../config';
 
@@ -7,6 +8,7 @@ export function News() {
   if (!newsConfig.mainTitle) return null;
 
   const sectionRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -49,7 +51,11 @@ export function News() {
             </h2>
           </div>
           {newsConfig.viewAllText && (
-            <button className="btn-dark rounded-sm flex items-center gap-2 group w-fit" aria-label={newsConfig.viewAllText}>
+            <button 
+              onClick={() => navigate('/blog')}
+              className="btn-dark rounded-sm flex items-center gap-2 group w-fit" 
+              aria-label={newsConfig.viewAllText}
+            >
               {newsConfig.viewAllText}
               <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
             </button>
@@ -62,6 +68,7 @@ export function News() {
             {newsConfig.articles.map((item, index) => (
               <article
                 key={item.id}
+                onClick={() => navigate(`/blog/${item.id}`)}
                 className="fade-up group cursor-pointer"
                 style={{ transitionDelay: `${0.1 + index * 0.1}s` }}
               >

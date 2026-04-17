@@ -134,12 +134,13 @@ export function GoogleMapSingle({ property }: GoogleMapSingleProps) {
           />
 
           {/* Nearby places markers */}
-          {property.location.nearbyPlaces?.map((place, index) => {
+          {property.location?.nearbyPlaces?.map((place, index) => {
+            const coords = property.location?.coordinates || INDORE_CENTER;
             // Generate nearby coordinates (offset from main property)
             const offset = (index + 1) * 0.003;
             const angle = (index * 72) * (Math.PI / 180); // Distribute around
-            const nearbyLat = center.lat + offset * Math.cos(angle);
-            const nearbyLng = center.lng + offset * Math.sin(angle);
+            const nearbyLat = coords.lat + offset * Math.cos(angle);
+            const nearbyLng = coords.lng + offset * Math.sin(angle);
             const color = placeTypeColors[place.type] || placeTypeColors.default;
 
             return (

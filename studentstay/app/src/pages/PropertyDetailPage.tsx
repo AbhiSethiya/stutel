@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { properties as staticProperties, type Property } from '../data/properties';
+import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
@@ -37,7 +38,11 @@ import {
   Coffee,
   Refrigerator,
   Microwave,
-  Heart as HeartIcon
+  Heart as HeartIcon,
+  Trash2,
+  Edit3,
+  AlertTriangle,
+  Settings
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ReviewCard } from '../components/ReviewCard';
@@ -45,6 +50,8 @@ import { OwnerCard } from '../components/OwnerCard';
 import { BookingModal } from '../components/BookingModal';
 import { NearbyPlaces } from '../components/NearbyPlaces';
 import { GoogleMapSingle } from '../components/GoogleMapSingle';
+import { PropertyEditModal, type EditableProperty } from '../components/PropertyEditModal';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from '../components/ui/alert-dialog';
 
 const fallbackImage = 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=2000';
 
@@ -93,10 +100,18 @@ export function PropertyDetailPage() {
   const [selectedImage, setSelectedImage] = useState(0);
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
+  const [isClaiming, setIsClaiming] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSavingProperty, setIsSavingProperty] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  
+  const { user, token } = useAuth();
   const API_URL = import.meta.env.VITE_API_URL || '';
 
   const onBack = () => navigate('/properties');
   const onBook = () => navigate('/contact');
+
+  const isAdmin = user?.role === 'admin';
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -158,11 +173,77 @@ export function PropertyDetailPage() {
     setShowBookingModal(true);
   };
 
+  const handleClaimProperty = async () => {
+    try {
+      setIsClaiming(true);
+      const res = await fetch(`${API_URL}/api/properties/${propertyId}/claim`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast.success(data.message);
+      } else {
+        toast.error(data.error || 'Failed to submit claim.');
+      }
+    } catch (err) {
+      toast.error('Network error occurred.');
+    } finally {
+      setIsClaiming(false);
+    }
+  };
+
+  const handleSaveProperty = async (updatedProperty: EditableProperty) => {
+    setIsSavingProperty(true);
+    try {
+      const res = await fetch(`${API_URL}/api/admin/properties/${propertyId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(updatedProperty)
+      });
+      if (res.ok) {
+        toast.success('Property updated successfully!');
+        const data = await res.json();
+        setProperty(data.property);
+        setIsEditing(false);
+      } else {
+        const data = await res.json();
+        toast.error(data.error || 'Failed to update property.');
+      }
+    } catch (err) {
+      toast.error('Network error while saving.');
+    } finally {
+      setIsSavingProperty(false);
+    }
+  };
+
+  const handleDeleteProperty = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/admin/properties/${propertyId}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        toast.success('Property deleted successfully.');
+        navigate('/properties');
+      } else {
+        const data = await res.json();
+        toast.error(data.error || 'Failed to delete property.');
+      }
+    } catch (err) {
+      toast.error('Network error during deletion.');
+    }
+  };
+
   const formatPrice = (price: number, period: string) => {
     return `₹${price.toLocaleString('en-IN')}/${period === 'month' ? 'mo' : period}`;
   };
 
   const propertyImages = property.images && property.images.length > 0 ? property.images : [property.mainImage || fallbackImage];
+  const canClaim = user?.role === 'landlord' && (property.owner?.name === 'Stutel Automated' || property.owner?.id === 'admin');
 
   // Group amenities by category with safety checks
   const amenitiesByCategory = (property.amenities || []).reduce((acc, amenity) => {
@@ -174,6 +255,60 @@ export function PropertyDetailPage() {
 
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-20 pb-12">
+      {/* Admin Quick Actions Bar */}
+      {isAdmin && (
+        <div className="bg-wine-900 text-gold-400 border-b border-gold-500/20 px-4 py-3 sticky top-[72px] z-50 shadow-lg">
+          <div className="container-custom flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-gold-400/10 flex items-center justify-center">
+                <Settings className="w-4 h-4 text-gold-400" />
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-gold-400/60 leading-none mb-1">Admin Mode</p>
+                <h3 className="text-sm font-semibold text-white leading-none">Property Management</h3>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-4">
+              <Button 
+                onClick={() => setIsEditing(true)}
+                variant="outline" 
+                className="bg-transparent border-gold-400/30 text-gold-400 hover:bg-gold-400 hover:text-wine-900 h-9"
+              >
+                <Edit3 className="w-4 h-4 mr-2" />
+                Edit Listing
+              </Button>
+              <Button 
+                onClick={() => setShowDeleteConfirm(true)}
+                variant="destructive"
+                className="bg-red-600 hover:bg-red-700 text-white border-none h-9"
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Delete Listing
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {canClaim && (
+        <div className="bg-gold-500 text-wine-900 border-b border-gold-600 px-4 py-3 flex items-center justify-between sticky top-[72px] z-40 shadow-sm">
+          <div className="flex items-center gap-3 container-custom">
+            <Shield className="w-8 h-8 text-wine-900" />
+            <div className="flex-1">
+              <h3 className="font-semibold text-sm sm:text-base">Claim this Property</h3>
+              <p className="text-xs sm:text-sm text-wine-900/80">Are you the owner? Claim this listing to manage details, pricing, and bookings directly.</p>
+            </div>
+            <Button 
+              onClick={handleClaimProperty} 
+              disabled={isClaiming}
+              className="bg-wine-900 hover:bg-wine-800 text-white shadow-sm flex-shrink-0 font-medium"
+            >
+              {isClaiming ? 'Claiming...' : 'Claim Now'}
+            </Button>
+          </div>
+        </div>
+      )}
       {/* Navigation Bar */}
       <div className="sticky top-20 z-30 bg-[#EFE9E1]/95 backdrop-blur-sm border-b border-gold-500/10">
         <div className="container-custom py-4">
@@ -558,6 +693,40 @@ export function PropertyDetailPage() {
           onBook={onBook}
         />
       )}
+
+      {/* Admin Edit Modal */}
+      {isEditing && (
+        <PropertyEditModal
+          property={property as any}
+          onClose={() => setIsEditing(false)}
+          onSave={handleSaveProperty}
+          isSaving={isSavingProperty}
+        />
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+        <AlertDialogContent className="bg-white rounded-2xl border-wine-900/10 max-w-md">
+          <AlertDialogHeader>
+            <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mb-4 mx-auto md:mx-0">
+              <AlertTriangle className="w-6 h-6 text-red-600" />
+            </div>
+            <AlertDialogTitle className="text-xl font-serif text-wine-900 text-center md:text-left">Delete Property?</AlertDialogTitle>
+            <AlertDialogDescription className="text-wine-900/60 text-center md:text-left">
+              This action cannot be undone. This property listing and all associated data will be permanently removed from the system.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="mt-6">
+            <AlertDialogCancel className="rounded-xl border-gold-500/20 text-wine-900/60">Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDeleteProperty}
+              className="bg-red-600 hover:bg-red-700 text-white rounded-xl border-none"
+            >
+              Confirm Permanent Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

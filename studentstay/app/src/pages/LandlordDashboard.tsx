@@ -5,18 +5,101 @@ import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { AddPropertyForm } from '../components/AddPropertyForm';
-import { Building2, Calendar, IndianRupee, MapPin, Search, Check, X } from 'lucide-react';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from '../components/ui/alert-dialog';
+import { Building2, Calendar, IndianRupee, MapPin, Search, Check, X, Pencil, Trash2, AlertTriangle, ToggleLeft, ToggleRight, Save } from 'lucide-react';
 import { toast } from 'sonner';
 
+interface EditableProperty {
+  id: string;
+  title: string;
+  type: string;
+  description: string;
+  shortDescription: string;
+  mainImage: string;
+  price: { min: number; max: number; deposit: number; period: string; utilities: string };
+  verified: boolean;
+  featured: boolean;
+  [key: string]: any;
+}
 
-export function LandlordDashboard({ }: LandlordDashboardProps) {
+
+export function LandlordDashboard() {
   const navigate = useNavigate();
   const { user, token } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
   const [properties, setProperties] = useState<any[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
   const [isAddingProperty, setIsAddingProperty] = useState(false);
+  const [editingProperty, setEditingProperty] = useState<EditableProperty | null>(null);
+  const [isSavingProperty, setIsSavingProperty] = useState(false);
+  const [confirmDialog, setConfirmDialog] = useState<{isOpen: boolean, title: string, description: string, action: () => void} | null>(null);
   const API_URL = import.meta.env.VITE_API_URL || '';
+
+  const handleEditProperty = (property: any) => {
+    setEditingProperty(JSON.parse(JSON.stringify(property)));
+  };
+
+  const updateEditField = (field: string, value: any) => {
+    if (!editingProperty) return;
+    setEditingProperty({ ...editingProperty, [field]: value });
+  };
+
+  const updatePriceField = (field: string, value: any) => {
+    if (!editingProperty) return;
+    setEditingProperty({
+      ...editingProperty,
+      price: { ...editingProperty.price, [field]: value }
+    });
+  };
+
+  const handleSaveProperty = async () => {
+    if (!editingProperty) return;
+    setIsSavingProperty(true);
+    try {
+      const res = await fetch(`${API_URL}/api/properties/${editingProperty.id}/landlord`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(editingProperty)
+      });
+      if (res.ok) {
+        toast.success('Property updated successfully');
+        setEditingProperty(null);
+        fetchData();
+      } else {
+        toast.error((await res.json()).error || 'Failed to update property');
+      }
+    } catch (err) {
+      toast.error('Network error');
+    } finally {
+      setIsSavingProperty(false);
+    }
+  };
+
+  const handleDeleteProperty = (id: string) => {
+    setConfirmDialog({
+      isOpen: true,
+      title: 'Delete Property',
+      description: 'Are you sure you want to completely remove this property listing from the platform?',
+      action: async () => {
+        try {
+          const res = await fetch(`${API_URL}/api/properties/${id}/landlord`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (res.ok) {
+            toast.success('Property deleted successfully');
+            fetchData();
+          } else {
+            toast.error('Failed to delete property');
+          }
+        } catch (err) {
+          toast.error('An error occurred');
+        }
+      }
+    });
+  };
 
   const fetchData = useCallback(async () => {
     try {
@@ -83,6 +166,227 @@ export function LandlordDashboard({ }: LandlordDashboardProps) {
 
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-28 pb-16 px-4">
+      {/* ─── Global Confirm Dialog ────────────────────────────────────────────── */}
+      <AlertDialog open={confirmDialog?.isOpen} onOpenChange={(open) => { if (!open) setConfirmDialog(null); }}>
+        <AlertDialogContent className="bg-white/90 backdrop-blur-xl border border-gold-500/10 shadow-2xl rounded-2xl sm:max-w-[425px]">
+          <AlertDialogHeader>
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-2">
+              <AlertTriangle className="w-6 h-6 text-red-600" />
+            </div>
+            <AlertDialogTitle className="font-serif text-2xl text-wine-900">{confirmDialog?.title}</AlertDialogTitle>
+            <AlertDialogDescription className="text-wine-900/60 leading-relaxed pt-2">
+              {confirmDialog?.description}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="mt-6 gap-2 sm:gap-0">
+            <AlertDialogCancel 
+              onClick={() => setConfirmDialog(null)}
+              className="border-gold-500/20 text-wine-900/60 hover:bg-gold-500/5 hover:text-wine-900 rounded-xl px-6"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={() => {
+                confirmDialog?.action();
+                setConfirmDialog(null);
+              }}
+              className="bg-red-500 hover:bg-red-600 text-white rounded-xl px-6"
+            >
+              Confirm Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* ─── Property Edit Modal ─────────────────────────────────────────── */}
+      {editingProperty && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={() => setEditingProperty(null)}>
+          <div
+            className="bg-white rounded-2xl shadow-2xl border border-gold-500/10 w-full max-w-3xl max-h-[85vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="sticky top-0 bg-white border-b border-gold-500/10 px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
+              <div>
+                <h2 className="text-xl font-serif text-wine-900">Edit Property</h2>
+                <p className="text-xs text-wine-900/40 font-mono mt-0.5">ID: {editingProperty.id}</p>
+              </div>
+              <button
+                onClick={() => setEditingProperty(null)}
+                className="p-2 hover:bg-gold-500/5 rounded-lg transition-colors text-wine-900/60 hover:text-wine-900"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="px-6 py-6 space-y-6">
+              {/* Basic Info Section */}
+              <div>
+                <h3 className="text-sm font-semibold text-wine-900 uppercase tracking-wider mb-3">Basic Information</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label className="text-wine-900/80 text-sm">Title</Label>
+                    <Input
+                      value={editingProperty.title || ''}
+                      onChange={(e) => updateEditField('title', e.target.value)}
+                      className="bg-gold-500/5 border-gold-500/15 text-wine-900 rounded-xl"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-wine-900/80 text-sm">Type</Label>
+                    <select
+                      value={editingProperty.type || 'single'}
+                      onChange={(e) => updateEditField('type', e.target.value)}
+                      className="w-full h-10 px-3 bg-gold-500/5 border border-gold-500/15 text-wine-900 rounded-xl text-sm focus:border-gold-500 focus:ring-gold-500/20 outline-none"
+                    >
+                      <option value="single">Single Room</option>
+                      <option value="shared">Shared Room</option>
+                      <option value="hostel">Hostel</option>
+                      <option value="apartment">Apartment</option>
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-wine-900/80 text-sm">Main Image URL</Label>
+                    <Input
+                      value={editingProperty.mainImage || ''}
+                      onChange={(e) => updateEditField('mainImage', e.target.value)}
+                      className="bg-gold-500/5 border-gold-500/15 text-wine-900 rounded-xl"
+                      placeholder="https://..."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Description */}
+              <div>
+                <h3 className="text-sm font-semibold text-wine-900 uppercase tracking-wider mb-3">Description</h3>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="text-wine-900/80 text-sm">Short Description</Label>
+                    <Input
+                      value={editingProperty.shortDescription || ''}
+                      onChange={(e) => updateEditField('shortDescription', e.target.value)}
+                      className="bg-gold-500/5 border-gold-500/15 text-wine-900 rounded-xl"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-wine-900/80 text-sm">Full Description</Label>
+                    <textarea
+                      value={editingProperty.description || ''}
+                      onChange={(e) => updateEditField('description', e.target.value)}
+                      rows={4}
+                      className="w-full px-3 py-2 bg-gold-500/5 border border-gold-500/15 text-wine-900 rounded-xl text-sm focus:border-gold-500 focus:ring-gold-500/20 outline-none resize-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Pricing */}
+              <div>
+                <h3 className="text-sm font-semibold text-wine-900 uppercase tracking-wider mb-3">Pricing</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-wine-900/80 text-sm">Min Price (₹)</Label>
+                    <Input
+                      type="number"
+                      value={editingProperty.price?.min || 0}
+                      onChange={(e) => updatePriceField('min', parseInt(e.target.value) || 0)}
+                      className="bg-gold-500/5 border-gold-500/15 text-wine-900 rounded-xl"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-wine-900/80 text-sm">Max Price (₹)</Label>
+                    <Input
+                      type="number"
+                      value={editingProperty.price?.max || 0}
+                      onChange={(e) => updatePriceField('max', parseInt(e.target.value) || 0)}
+                      className="bg-gold-500/5 border-gold-500/15 text-wine-900 rounded-xl"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-wine-900/80 text-sm">Deposit (₹)</Label>
+                    <Input
+                      type="number"
+                      value={editingProperty.price?.deposit || 0}
+                      onChange={(e) => updatePriceField('deposit', parseInt(e.target.value) || 0)}
+                      className="bg-gold-500/5 border-gold-500/15 text-wine-900 rounded-xl"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-wine-900/80 text-sm">Utilities</Label>
+                    <select
+                      value={editingProperty.price?.utilities || 'included'}
+                      onChange={(e) => updatePriceField('utilities', e.target.value)}
+                      className="w-full h-10 px-3 bg-gold-500/5 border border-gold-500/15 text-wine-900 rounded-xl text-sm focus:border-gold-500 focus:ring-gold-500/20 outline-none"
+                    >
+                      <option value="included">Included</option>
+                      <option value="excluded">Excluded</option>
+                      <option value="partial">Partial</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Toggles */}
+              <div>
+                <h3 className="text-sm font-semibold text-wine-900 uppercase tracking-wider mb-3">Status</h3>
+                <div className="flex flex-wrap gap-4">
+                  <button
+                    onClick={() => updateEditField('verified', !editingProperty.verified)}
+                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all text-sm font-medium ${
+                      editingProperty.verified
+                        ? 'bg-blue-50 border-blue-200 text-blue-700'
+                        : 'bg-gold-500/5 border-gold-500/15 text-wine-900/60'
+                    }`}
+                  >
+                    {editingProperty.verified ? <ToggleRight className="w-5 h-5" /> : <ToggleLeft className="w-5 h-5" />}
+                    Verified
+                    {editingProperty.verified && <Check className="w-4 h-4" />}
+                  </button>
+                  <button
+                    onClick={() => updateEditField('featured', !editingProperty.featured)}
+                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all text-sm font-medium ${
+                      editingProperty.featured
+                        ? 'bg-gold-50 border-gold-300 text-gold-700'
+                        : 'bg-gold-500/5 border-gold-500/15 text-wine-900/60'
+                    }`}
+                  >
+                    {editingProperty.featured ? <ToggleRight className="w-5 h-5" /> : <ToggleLeft className="w-5 h-5" />}
+                    Featured
+                    {editingProperty.featured && <Check className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="sticky bottom-0 bg-white border-t border-gold-500/10 px-6 py-4 flex items-center justify-end gap-3 rounded-b-2xl">
+              <Button
+                variant="outline"
+                onClick={() => setEditingProperty(null)}
+                className="border-gold-500/30 text-wine-900/70"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSaveProperty}
+                disabled={isSavingProperty}
+                className="bg-gold-500 hover:bg-gold-600 text-wine-100 gap-2"
+              >
+                {isSavingProperty ? (
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <>
+                    <Save className="w-4 h-4" /> Save Changes
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-8">
           <div>
@@ -164,9 +468,25 @@ export function LandlordDashboard({ }: LandlordDashboardProps) {
                       <p className="text-wine-900/60 text-sm flex items-center mb-4">
                         <MapPin className="w-3 h-3 mr-1" /> {prop.location.address}
                       </p>
-                      <div className="flex justify-between items-center text-sm font-medium">
+                      <div className="flex justify-between items-center text-sm font-medium mb-4">
                         <span className="text-gold-600">₹{prop.price.min.toLocaleString('en-IN')}/mo</span>
                         <span className="text-wine-900/60">{prop.views} views</span>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button 
+                          onClick={() => handleEditProperty(prop)} 
+                          variant="outline" 
+                          className="flex-1 border-gold-500/20 text-wine-900 hover:bg-gold-500/5"
+                        >
+                          <Pencil className="w-4 h-4 mr-1.5" /> Edit
+                        </Button>
+                        <Button 
+                          onClick={() => handleDeleteProperty(prop.id)} 
+                          variant="outline" 
+                          className="px-3 border-red-500/20 text-red-600 hover:bg-red-50"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
                       </div>
                     </div>
                   </div>

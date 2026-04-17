@@ -1,5 +1,5 @@
 import { useCallback, useState, useMemo, useEffect } from 'react';
-import { GoogleMap, useJsApiLoader, MarkerF, InfoWindowF, MarkerClustererF } from '@react-google-maps/api';
+import { GoogleMap, useJsApiLoader, MarkerF, InfoWindowF, MarkerClustererF, CircleF } from '@react-google-maps/api';
 import { type Property } from '../data/properties';
 import { Star, MapPin, IndianRupee } from 'lucide-react';
 
@@ -7,6 +7,8 @@ interface GoogleMapViewProps {
   properties: Property[];
   onPropertyClick: (id: string) => void;
   hoveredPropertyId?: string | null;
+  searchCenter?: { lat: number, lng: number } | null;
+  searchRadius?: number; // in meters
 }
 
 // Sleek dark map style matching the FRESH design system
@@ -33,7 +35,13 @@ const containerStyle = {
 // Default center: Indore
 const INDORE_CENTER = { lat: 22.7196, lng: 75.8577 };
 
-export function GoogleMapView({ properties, onPropertyClick, hoveredPropertyId }: GoogleMapViewProps) {
+export function GoogleMapView({ 
+  properties, 
+  onPropertyClick, 
+  hoveredPropertyId,
+  searchCenter,
+  searchRadius = 1000
+}: GoogleMapViewProps) {
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
 
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
@@ -154,6 +162,44 @@ export function GoogleMapView({ properties, onPropertyClick, hoveredPropertyId }
     );
   }
 
+  // Memoized markers list to prevent heavy re-renders on every hover state change
+  const renderMarkers = (clusterer: any) => {
+    return properties.map((property) => {
+      const isHovered = hoveredPropertyId === property.id;
+      const isSelected = selectedProperty?.id === property.id;
+      const coords = property.location?.coordinates;
+      if (!coords?.lat || !coords?.lng) return null;
+
+      const priceText = `₹${(property.price.min / 1000).toFixed(0)}K`;
+
+      return (
+        <MarkerF
+          key={property.id}
+          position={{ lat: coords.lat, lng: coords.lng }}
+          clusterer={clusterer}
+          onClick={() => setSelectedProperty(property)}
+          label={{
+            text: priceText,
+            color: isHovered || isSelected ? '#FFFFFF' : '#1c2216',
+            fontSize: '11px',
+            fontWeight: '700',
+            fontFamily: 'Inter, sans-serif',
+          }}
+          icon={{
+            path: 'M -22,0 L -22,0 C -22,-10 -14,-18 0,-18 L 0,-18 C 14,-18 22,-10 22,0 L 22,0 C 22,10 14,18 0,18 L 0,18 C -14,18 -22,10 -22,0 Z',
+            fillColor: isHovered || isSelected ? '#B21E35' : '#FFFFFF',
+            fillOpacity: 1,
+            strokeColor: isHovered || isSelected ? '#FFFFFF' : '#B21E35',
+            strokeWeight: 1.5,
+            scale: 0.85,
+            labelOrigin: new google.maps.Point(0, 0),
+          }}
+          zIndex={isHovered || isSelected ? 1000 : 1}
+        />
+      );
+    });
+  };
+
   return (
     <div className="w-full h-full rounded-xl overflow-hidden shadow-sm relative z-0">
       <GoogleMap
@@ -167,69 +213,51 @@ export function GoogleMapView({ properties, onPropertyClick, hoveredPropertyId }
       >
         <MarkerClustererF
           options={{
-            gridSize: 50,
+            gridSize: 60,
+            minimumClusterSize: 2,
             maxZoom: 15,
             styles: [
               {
-                // Custom Wine Red Cluster
-                url: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNCIgZmlsbD0iI0IyMUUzNSIgZmlsbC1vcGFjaXR5PSIwLjkiIHN0cm9rZT0iI0Y1RDBFQjEiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxjaXJjbGUgY3g9IjMwIiBjeT0iMzAiIHI9IjI4IiBzdHJva2U9IiNCMjFFMzUiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iNCAyIi8+Cjwvc3ZnPg==',
-                height: 60,
-                width: 60,
-                textColor: '#FFFFFF',
-                textSize: 16,
-                fontWeight: 'bold'
+                url: 'https://raw.githubusercontent.com/googlemaps/v3-utility-library/master/markerclustererplus/images/m1.png',
+                height: 53,
+                width: 53,
+                textColor: '#1c2216',
+                textSize: 11,
               }
             ]
           }}
         >
           {(clusterer) => (
             <>
-              {properties.map((property) => {
-                const isHovered = hoveredPropertyId === property.id;
-                const isSelected = selectedProperty?.id === property.id;
-
-                const priceText = `₹${(property.price.min / 1000).toFixed(0)}K`;
-
-                return (
-                  <MarkerF
-                    key={property.id}
-                    position={{
-                      lat: property.location.coordinates.lat,
-                      lng: property.location.coordinates.lng,
-                    }}
-                    clusterer={clusterer}
-                    onClick={() => setSelectedProperty(property)}
-                    label={{
-                      text: priceText,
-                      color: isHovered || isSelected ? '#FFFFFF' : '#1c2216',
-                      fontSize: '12px',
-                      fontWeight: '700',
-                      fontFamily: 'Outfit, Inter, sans-serif',
-                    }}
-                    icon={{
-                      // Custom SVG Path for a "Pill" marker
-                      path: 'M -25,0 L -25,0 C -25,-12 -15,-22 0,-22 L 0,-22 C 15,-22 25,-12 25,0 L 25,0 C 25,12 15,22 0,22 L 0,22 C -15,22 -25,12 -25,0 Z',
-                      fillColor: isHovered || isSelected ? '#B21E35' : '#FFFFFF',
-                      fillOpacity: 1,
-                      strokeColor: isHovered || isSelected ? '#FFFFFF' : '#B21E35',
-                      strokeWeight: 2,
-                      scale: 0.8,
-                      labelOrigin: new google.maps.Point(0, 0),
-                    }}
-                    zIndex={isHovered || isSelected ? 1000 : 1}
-                  />
-                );
-              })}
+              {renderMarkers(clusterer)}
             </>
           )}
         </MarkerClustererF>
+
+        {/* Search Radius Visualization */}
+        {searchCenter && (
+          <CircleF
+            center={searchCenter}
+            radius={searchRadius}
+            options={{
+              fillColor: '#B21E35',
+              fillOpacity: 0.1,
+              strokeColor: '#F5D0EB',
+              strokeOpacity: 0.8,
+              strokeWeight: 2,
+              clickable: false,
+              editable: false,
+              zIndex: 1,
+            }}
+          />
+        )}
 
         {/* Info Window */}
         {selectedProperty && (
           <InfoWindowF
             position={{
-              lat: selectedProperty.location.coordinates.lat,
-              lng: selectedProperty.location.coordinates.lng,
+              lat: selectedProperty.location?.coordinates?.lat || INDORE_CENTER.lat,
+              lng: selectedProperty.location?.coordinates?.lng || INDORE_CENTER.lng,
             }}
             onCloseClick={() => setSelectedProperty(null)}
             options={{ pixelOffset: new google.maps.Size(0, -30), maxWidth: 280 }}

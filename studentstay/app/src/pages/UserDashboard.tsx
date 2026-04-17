@@ -3,7 +3,11 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
-import { MapPin, Search } from 'lucide-react';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { MapPin, Search, Pencil, X, Phone, User as UserIcon, Check } from 'lucide-react';
+import { toast } from 'sonner';
+
 interface Booking {
   id: number;
   propertyId: string;
@@ -16,14 +20,23 @@ interface Booking {
   createdAt: string;
 }
 
-
-
-export function UserDashboard({ }: UserDashboardProps) {
+export function UserDashboard() {
   const navigate = useNavigate();
-  const { user, token } = useAuth();
+  const { user, token, updateProfile } = useAuth();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [showEditProfile, setShowEditProfile] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
   const API_URL = import.meta.env.VITE_API_URL || '';
+
+  useEffect(() => {
+    if (user) {
+      setEditName(user.name || '');
+      setEditPhone(user.phone || '');
+    }
+  }, [user]);
 
   useEffect(() => {
     const fetchBookings = async () => {
@@ -50,6 +63,22 @@ export function UserDashboard({ }: UserDashboardProps) {
     }
   }, [token]);
 
+  const handleSaveProfile = async () => {
+    setIsSaving(true);
+    const result = await updateProfile({
+      name: editName.trim() || undefined,
+      phone: editPhone.trim(),
+    });
+    setIsSaving(false);
+
+    if (result.success) {
+      toast.success('Profile updated successfully!');
+      setShowEditProfile(false);
+    } else {
+      toast.error(result.error || 'Failed to update profile.');
+    }
+  };
+
   const getStatusBadge = (status: Booking['status']) => {
     switch(status) {
       case 'approved':
@@ -69,14 +98,94 @@ export function UserDashboard({ }: UserDashboardProps) {
       <div className="max-w-5xl mx-auto">
         
         {/* Header Profile Section */}
-        <div className="bg-white/80 rounded-2xl p-6 sm:p-8 border border-gold-500/10 mb-8 flex flex-col md:flex-row items-center gap-4 sm:gap-6 shadow-sm text-center md:text-left">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gold-500/20 rounded-full flex items-center justify-center text-gold-500 text-2xl sm:text-3xl font-serif flex-shrink-0">
-            {user?.name.charAt(0).toUpperCase()}
+        <div className="bg-white/80 rounded-2xl p-6 sm:p-8 border border-gold-500/10 mb-8 shadow-sm">
+          <div className="flex flex-col md:flex-row items-center gap-4 sm:gap-6 text-center md:text-left">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gold-500/20 rounded-full flex items-center justify-center text-gold-500 text-2xl sm:text-3xl font-serif flex-shrink-0 overflow-hidden">
+              {user?.avatar ? (
+                <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+              ) : (
+                user?.name.charAt(0).toUpperCase()
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <h1 className="text-2xl sm:text-3xl font-serif text-wine-900 mb-1">Welcome back, {user?.name.split(' ')[0]}!</h1>
+              <p className="text-wine-900/60 text-sm sm:text-base truncate">{user?.email} • {user?.role === 'landlord' ? 'Landlord' : 'Student'} Account</p>
+              {user?.phone && (
+                <p className="text-wine-900/40 text-sm mt-0.5 flex items-center gap-1 justify-center md:justify-start">
+                  <Phone className="w-3.5 h-3.5" />
+                  {user.phone}
+                </p>
+              )}
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowEditProfile(!showEditProfile)}
+              className="border-gold-500/30 text-gold-500 hover:bg-gold-500/5 gap-1.5 flex-shrink-0"
+            >
+              {showEditProfile ? <X className="w-4 h-4" /> : <Pencil className="w-4 h-4" />}
+              {showEditProfile ? 'Cancel' : 'Edit Profile'}
+            </Button>
           </div>
-          <div className="min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-serif text-wine-900 mb-1">Welcome back, {user?.name.split(' ')[0]}!</h1>
-            <p className="text-wine-900/60 text-sm sm:text-base truncate">{user?.email} • Student Account</p>
-          </div>
+
+          {/* Edit Profile Panel */}
+          {showEditProfile && (
+            <div className="mt-6 pt-6 border-t border-gold-500/10 animate-fade-up">
+              <h3 className="text-lg font-serif text-wine-900 mb-4">Edit Profile</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                {/* Name */}
+                <div className="space-y-2">
+                  <Label htmlFor="edit-name" className="text-wine-900/80 text-sm font-medium">Full Name</Label>
+                  <div className="relative">
+                    <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-wine-900/40" />
+                    <Input
+                      id="edit-name"
+                      type="text"
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      placeholder="Your name"
+                      className="pl-10 h-11 bg-gold-500/5 border-gold-500/15 text-wine-900 placeholder:text-wine-900/30 rounded-xl focus:border-gold-500 focus:ring-gold-500/20"
+                    />
+                  </div>
+                </div>
+
+                {/* Phone */}
+                <div className="space-y-2">
+                  <Label htmlFor="edit-phone" className="text-wine-900/80 text-sm font-medium">Phone Number</Label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-wine-900/40" />
+                    <Input
+                      id="edit-phone"
+                      type="tel"
+                      value={editPhone}
+                      onChange={(e) => setEditPhone(e.target.value)}
+                      placeholder="+91 98765 43210"
+                      className="pl-10 h-11 bg-gold-500/5 border-gold-500/15 text-wine-900 placeholder:text-wine-900/30 rounded-xl focus:border-gold-500 focus:ring-gold-500/20"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="mt-4 flex justify-end">
+                <Button
+                  onClick={handleSaveProfile}
+                  disabled={isSaving}
+                  className="bg-gold-500 hover:bg-gold-600 text-wine-100 gap-2"
+                >
+                  {isSaving ? (
+                    <>
+                      <span className="w-4 h-4 border-2 border-wine-100/30 border-t-wine-100 rounded-full animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-4 h-4" />
+                      Save Changes
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Bookings Section */}

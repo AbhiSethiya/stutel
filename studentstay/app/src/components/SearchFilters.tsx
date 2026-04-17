@@ -15,6 +15,9 @@ interface SearchFiltersProps {
   onInstantBookChange: (value: boolean) => void;
   verifiedOnly: boolean;
   onVerifiedChange: (value: boolean) => void;
+  searchRadius: number;
+  onRadiusChange: (value: number) => void;
+  showRadius: boolean;
   onClear: () => void;
 }
 
@@ -39,6 +42,9 @@ export function SearchFilters({
   onInstantBookChange,
   verifiedOnly,
   onVerifiedChange,
+  searchRadius,
+  onRadiusChange,
+  showRadius,
   onClear,
 }: SearchFiltersProps) {
   const toggleAmenity = (amenityName: string) => {
@@ -110,16 +116,34 @@ export function SearchFilters({
             />
             <span className="text-wine-900/70 text-sm">Instant Book Only</span>
           </label>
-          <label className="flex items-center gap-3 cursor-pointer">
-            <Checkbox
-              checked={verifiedOnly}
-              onCheckedChange={(checked) => onVerifiedChange(checked as boolean)}
-              className="border-white/30 data-[state=checked]:bg-gold-500 data-[state=checked]:border-gold-500"
-            />
-            <span className="text-wine-900/70 text-sm">Verified Properties Only</span>
-          </label>
         </div>
       </div>
+
+      {/* Search Radius */}
+      {showRadius && (
+        <div className="mb-8 p-4 bg-gold-500/5 rounded-xl border border-gold-500/10">
+          <div className="flex justify-between items-center mb-4">
+            <h4 className="text-wine-900/80 font-medium">Search Radius</h4>
+            <span className="text-gold-600 font-bold text-sm bg-white px-2 py-0.5 rounded-full border border-gold-500/20">
+              {(searchRadius / 1000).toFixed(1)} km
+            </span>
+          </div>
+          <div className="px-2">
+            <Slider
+              value={[searchRadius]}
+              onValueChange={(value) => onRadiusChange(value[0])}
+              min={500}
+              max={10000}
+              step={500}
+              className="mb-3"
+            />
+            <p className="text-[11px] text-wine-900/50 leading-relaxed italic">
+              * Showing properties within this distance from your searched location. 
+              Move the slider to expand or shrink the result area.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Amenities */}
       <div>

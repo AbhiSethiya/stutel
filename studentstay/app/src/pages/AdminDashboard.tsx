@@ -1,25 +1,47 @@
 import { useState, useEffect } from 'react';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from '../components/ui/alert-dialog';
+import { PropertyEditModal, type EditableProperty } from '../components/PropertyEditModal';
 import { useAuth } from '../context/AuthContext';
-import { Button } from '../components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import { Users, Home, CalendarCheck, ShieldAlert, Trash2, IndianRupee, Activity } from 'lucide-react';
 import { toast } from 'sonner';
+import { Button } from '../components/ui/button';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '../components/ui/tabs';
+import { 
+  ShieldAlert, 
+  AlertTriangle, 
+  Activity, 
+  Users, 
+  Home, 
+  CalendarCheck, 
+  IndianRupee, 
+  Trash2, 
+  Pencil, 
+  X, 
+  Check 
+} from 'lucide-react';
 
 export function AdminDashboard() {
   const { token, user } = useAuth();
+  const [confirmDialog, setConfirmDialog] = useState<{isOpen: boolean, title: string, description: string, action: () => void} | null>(null);
   const [activeTab, setActiveTab] = useState('overview');
   const [metrics, setMetrics] = useState<any>(null);
   const [users, setUsers] = useState<any[]>([]);
   const [properties, setProperties] = useState<any[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
+  const [claims, setClaims] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isIngesting, setIsIngesting] = useState(false);
   const [selectedUsers, setSelectedUsers] = useState<Set<number>>(new Set());
   const [selectedProperties, setSelectedProperties] = useState<Set<string>>(new Set());
+
+  // Edit property state
+  const [editingProperty, setEditingProperty] = useState<EditableProperty | null>(null);
+  const [isLoadingProperty, setIsLoadingProperty] = useState(false);
+  const [isSavingProperty, setIsSavingProperty] = useState(false);
+
   const API_URL = import.meta.env.VITE_API_URL || '';
 
   const toggleUserSelection = (id: number) => {
-    setSelectedUsers(prev => {
+    setSelectedUsers((prev: Set<number>) => {
       const newSet = new Set(prev);
       if (newSet.has(id)) newSet.delete(id);
       else newSet.add(id);
@@ -31,12 +53,12 @@ export function AdminDashboard() {
     if (selectedUsers.size === users.length) {
       setSelectedUsers(new Set());
     } else {
-      setSelectedUsers(new Set(users.map(u => u.id)));
+      setSelectedUsers(new Set(users.map((u: any) => u.id)));
     }
   };
 
   const togglePropertySelection = (id: string) => {
-    setSelectedProperties(prev => {
+    setSelectedProperties((prev: Set<string>) => {
       const newSet = new Set(prev);
       if (newSet.has(id)) newSet.delete(id);
       else newSet.add(id);
@@ -48,54 +70,66 @@ export function AdminDashboard() {
     if (selectedProperties.size === properties.length) {
       setSelectedProperties(new Set());
     } else {
-      setSelectedProperties(new Set(properties.map(p => p.id)));
+      setSelectedProperties(new Set(properties.map((p: any) => p.id)));
     }
   };
 
-  const handleBulkDeleteUsers = async () => {
+  const handleBulkDeleteUsers = () => {
     if (selectedUsers.size === 0) return;
-    if (!confirm(`Are you sure you want to permanently delete ${selectedUsers.size} users?`)) return;
-    try {
-      const res = await fetch(`${API_URL}/api/admin/users/bulk-delete`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ ids: Array.from(selectedUsers) })
-      });
-      if (res.ok) {
-        toast.success(`Deleted ${selectedUsers.size} users.`);
-        setSelectedUsers(new Set());
-        fetchUsers();
-        fetchMetrics();
-      } else {
-        const error = await res.json();
-        toast.error(error.error || 'Failed to delete users.');
+    setConfirmDialog({
+      isOpen: true,
+      title: 'Delete Selected Users',
+      description: `Are you sure you want to permanently delete ${selectedUsers.size} users? This will also remove any associated bookings or properties permanently.`,
+      action: async () => {
+        try {
+          const res = await fetch(`${API_URL}/api/admin/users/bulk-delete`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ ids: Array.from(selectedUsers) })
+          });
+          if (res.ok) {
+            toast.success(`Deleted ${selectedUsers.size} users.`);
+            setSelectedUsers(new Set());
+            fetchUsers();
+            fetchMetrics();
+          } else {
+            const error = await res.json();
+            toast.error(error.error || 'Failed to delete users.');
+          }
+        } catch (err) {
+          toast.error('Network error during bulk delete.');
+        }
       }
-    } catch (err) {
-      toast.error('Network error during bulk delete.');
-    }
+    });
   };
 
-  const handleBulkDeleteProperties = async () => {
+  const handleBulkDeleteProperties = () => {
     if (selectedProperties.size === 0) return;
-    if (!confirm(`Are you sure you want to permanently delete ${selectedProperties.size} properties?`)) return;
-    try {
-      const res = await fetch(`${API_URL}/api/admin/properties/bulk-delete`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ ids: Array.from(selectedProperties) })
-      });
-      if (res.ok) {
-        toast.success(`Deleted ${selectedProperties.size} properties.`);
-        setSelectedProperties(new Set());
-        fetchProperties();
-        fetchMetrics();
-      } else {
-        const error = await res.json();
-        toast.error(error.error || 'Failed to delete properties.');
+    setConfirmDialog({
+      isOpen: true,
+      title: 'Delete Selected Properties',
+      description: `Are you sure you want to permanently delete ${selectedProperties.size} properties? They will be wiped complete clear from the database.`,
+      action: async () => {
+        try {
+          const res = await fetch(`${API_URL}/api/admin/properties/bulk-delete`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ ids: Array.from(selectedProperties) })
+          });
+          if (res.ok) {
+            toast.success(`Deleted ${selectedProperties.size} properties.`);
+            setSelectedProperties(new Set());
+            fetchProperties();
+            fetchMetrics();
+          } else {
+            const error = await res.json();
+            toast.error(error.error || 'Failed to delete properties.');
+          }
+        } catch (err) {
+          toast.error('Network error during bulk delete.');
+        }
       }
-    } catch (err) {
-      toast.error('Network error during bulk delete.');
-    }
+    });
   };
 
   const handleIngest = async () => {
@@ -157,10 +191,39 @@ export function AdminDashboard() {
     } catch (err) { }
   };
 
+  const fetchClaims = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/admin/claims`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) setClaims((await res.json()).claims);
+    } catch (err) { }
+  };
+
+  const handleUpdateClaimStatus = async (id: number, status: 'approved' | 'rejected') => {
+    try {
+      const res = await fetch(`${API_URL}/api/admin/claims/${id}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ status })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast.success(data.message);
+        fetchClaims();
+        fetchProperties();
+      } else {
+        toast.error(data.error);
+      }
+    } catch (err) {
+      toast.error('Network error updating claim.');
+    }
+  };
+
   useEffect(() => {
     const loadData = async () => {
       setIsLoading(true);
-      await Promise.all([fetchMetrics(), fetchUsers(), fetchProperties(), fetchBookings()]);
+      await Promise.all([fetchMetrics(), fetchUsers(), fetchProperties(), fetchBookings(), fetchClaims()]);
       setIsLoading(false);
     };
     if (user?.role === 'admin') {
@@ -168,41 +231,99 @@ export function AdminDashboard() {
     }
   }, [user, token, API_URL]);
 
-  const handleDeleteUser = async (id: string) => {
-    if (!confirm('Are you sure you want to permanently delete this user and all associated properties/bookings?')) return;
+  const handleDeleteUser = (id: string) => {
+    setConfirmDialog({
+      isOpen: true,
+      title: 'Delete User Account',
+      description: 'Are you sure you want to permanently delete this user? Their bookings and properties may be removed.',
+      action: async () => {
+        try {
+          const res = await fetch(`${API_URL}/api/admin/users/${id}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (res.ok) {
+            toast.success('User deleted successfully');
+            fetchUsers();
+            fetchMetrics();
+          } else {
+            toast.error((await res.json()).error || 'Failed to delete');
+          }
+        } catch (err) {
+          toast.error('An error occurred');
+        }
+      }
+    });
+  };
+
+  const handleDeleteProperty = (id: string) => {
+    setConfirmDialog({
+      isOpen: true,
+      title: 'Delete Property',
+      description: 'Are you sure you want to completely remove this property listing from the platform?',
+      action: async () => {
+        try {
+          const res = await fetch(`${API_URL}/api/admin/properties/${id}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (res.ok) {
+            toast.success('Property deleted successfully');
+            fetchProperties();
+            fetchMetrics();
+          } else {
+            toast.error('Failed to delete property');
+          }
+        } catch (err) {
+          toast.error('An error occurred');
+        }
+      }
+    });
+  };
+
+  // ─── Property Edit Functions ──────────────────────────────────────────────
+  const handleEditProperty = async (propertyId: string) => {
+    setIsLoadingProperty(true);
     try {
-      const res = await fetch(`${API_URL}/api/admin/users/${id}`, {
-        method: 'DELETE',
+      const res = await fetch(`${API_URL}/api/admin/properties/${propertyId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
-        toast.success('User deleted successfully');
-        fetchUsers();
-        fetchMetrics();
+        const data = await res.json();
+        setEditingProperty(data.property);
       } else {
-        toast.error((await res.json()).error || 'Failed to delete');
+        toast.error('Failed to load property details.');
       }
     } catch (err) {
-      toast.error('An error occurred');
+      toast.error('Network error loading property.');
+    } finally {
+      setIsLoadingProperty(false);
     }
   };
 
-  const handleDeleteProperty = async (id: string) => {
-    if (!confirm('Are you sure you want to completely remove this listing?')) return;
+  const handleSaveProperty = async (updatedProperty: EditableProperty) => {
+    setIsSavingProperty(true);
     try {
-      const res = await fetch(`${API_URL}/api/admin/properties/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` }
+      const res = await fetch(`${API_URL}/api/admin/properties/${updatedProperty.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(updatedProperty),
       });
       if (res.ok) {
-        toast.success('Property deleted successfully');
+        toast.success('Property updated successfully!');
+        setEditingProperty(null);
         fetchProperties();
-        fetchMetrics();
       } else {
-        toast.error('Failed to delete property');
+        const data = await res.json();
+        toast.error(data.error || 'Failed to save property.');
       }
     } catch (err) {
-      toast.error('An error occurred');
+      toast.error('Network error while saving.');
+    } finally {
+      setIsSavingProperty(false);
     }
   };
 
@@ -253,6 +374,59 @@ export function AdminDashboard() {
             </div>
           </div>
         </div>
+
+        {/* ─── Global Confirm Dialog ────────────────────────────────────────────── */}
+        <AlertDialog open={confirmDialog?.isOpen} onOpenChange={(open) => { if (!open) setConfirmDialog(null); }}>
+          <AlertDialogContent className="bg-white/90 backdrop-blur-xl border border-gold-500/10 shadow-2xl rounded-2xl sm:max-w-[425px]">
+            <AlertDialogHeader>
+              <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-2">
+                <AlertTriangle className="w-6 h-6 text-red-600" />
+              </div>
+              <AlertDialogTitle className="font-serif text-2xl text-wine-900">{confirmDialog?.title}</AlertDialogTitle>
+              <AlertDialogDescription className="text-wine-900/60 leading-relaxed pt-2">
+                {confirmDialog?.description}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="mt-6 gap-2 sm:gap-0">
+              <AlertDialogCancel 
+                onClick={() => setConfirmDialog(null)}
+                className="border-gold-500/20 text-wine-900/60 hover:bg-gold-500/5 hover:text-wine-900 rounded-xl px-6"
+              >
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction 
+                onClick={() => {
+                  confirmDialog?.action();
+                  setConfirmDialog(null);
+                }}
+                className="bg-red-500 hover:bg-red-600 text-white rounded-xl px-6"
+              >
+                Confirm Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {/* ─── Property Edit Modal ─────────────────────────────────────────── */}
+        {editingProperty && (
+          <PropertyEditModal
+            property={editingProperty}
+            onClose={() => setEditingProperty(null)}
+            onSave={handleSaveProperty}
+            isSaving={isSavingProperty}
+          />
+        )}
+
+        {/* Loading spinner for property fetch */}
+        {isLoadingProperty && (
+          <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm flex items-center justify-center">
+            <div className="bg-white rounded-2xl p-8 flex flex-col items-center gap-3 shadow-xl">
+              <div className="w-8 h-8 border-4 border-gold-500 border-t-transparent rounded-full animate-spin" />
+              <p className="text-wine-900/70 text-sm">Loading property details...</p>
+            </div>
+          </div>
+        )}
+
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <div className="scrollable-x -mx-1 px-1">
             <TabsList className="bg-white/80 border border-gold-500/10 p-1 w-max min-w-full sm:w-auto">
@@ -267,6 +441,9 @@ export function AdminDashboard() {
               </TabsTrigger>
               <TabsTrigger value="bookings" className="data-[state=active]:bg-gold-500 data-[state=active]:text-wine-100 flex items-center text-xs sm:text-sm">
                 <CalendarCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" /> Bookings ({bookings.length})
+              </TabsTrigger>
+              <TabsTrigger value="claims" className="data-[state=active]:bg-gold-500 data-[state=active]:text-wine-100 flex items-center text-xs sm:text-sm">
+                <ShieldAlert className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" /> Claims ({claims.filter((c: any) => c.status === 'pending').length})
               </TabsTrigger>
             </TabsList>
           </div>
@@ -329,7 +506,7 @@ export function AdminDashboard() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gold-500/10">
-                    {users.map((u) => (
+                    {users.map((u: any) => (
                       <tr key={u.id} className="hover:bg-gold-500/5 text-wine-900/80">
                         <td className="p-4">
                           <input 
@@ -343,7 +520,7 @@ export function AdminDashboard() {
                         <td className="p-4 font-medium text-wine-900">{u.name}</td>
                         <td className="p-4">
                           <div>{u.email}</div>
-                          <div className="text-xs text-wine-900/40">{u.phone}</div>
+                          <div className="text-xs text-wine-900/40">{u.phone || '—'}</div>
                         </td>
                         <td className="p-4">
                           <span className={`px-2 py-1 rounded text-xs font-semibold capitalize ${
@@ -390,7 +567,7 @@ export function AdminDashboard() {
             </div>
             <div className="bg-white rounded-xl border border-gold-500/10 overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[600px]">
+                <table className="w-full text-left border-collapse min-w-[700px]">
                   <thead>
                     <tr className="bg-gold-500/5 text-wine-900 text-sm font-medium border-b border-gold-500/10">
                       <th className="p-4 w-12">
@@ -409,7 +586,7 @@ export function AdminDashboard() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gold-500/10">
-                    {properties.map((p) => (
+                    {properties.map((p: any) => (
                       <tr key={p.id} className="hover:bg-gold-500/5 text-wine-900/80">
                         <td className="p-4">
                           <input 
@@ -427,14 +604,24 @@ export function AdminDashboard() {
                         <td className="p-4">{p.owner}</td>
                         <td className="p-4">₹{p.price.min.toLocaleString('en-IN')}</td>
                         <td className="p-4 text-right">
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            onClick={() => handleDeleteProperty(p.id)}
-                            className="text-red-500 hover:text-red-600 hover:bg-red-50"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                          <div className="flex items-center justify-end gap-1">
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              onClick={() => handleEditProperty(p.id)}
+                              className="text-gold-500 hover:text-gold-600 hover:bg-gold-50"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              onClick={() => handleDeleteProperty(p.id)}
+                              className="text-red-500 hover:text-red-600 hover:bg-red-50"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -460,7 +647,7 @@ export function AdminDashboard() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gold-500/10">
-                    {bookings.map((b) => (
+                    {bookings.map((b: any) => (
                       <tr key={b.id} className="hover:bg-gold-500/5 text-wine-900/80">
                         <td className="p-4 text-xs font-mono">#{b.id}</td>
                         <td className="p-4 font-medium text-wine-900">{b.student_name}</td>
@@ -482,6 +669,81 @@ export function AdminDashboard() {
                         <td className="p-4 text-sm">{new Date(b.created_at).toLocaleDateString()}</td>
                       </tr>
                     ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </TabsContent>
+
+          {/* Claims Tab */}
+          <TabsContent value="claims">
+            <div className="bg-white rounded-xl border border-gold-500/10 overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse min-w-[700px]">
+                  <thead>
+                    <tr className="bg-gold-500/5 text-wine-900 text-sm font-medium border-b border-gold-500/10">
+                      <th className="p-4">Property</th>
+                      <th className="p-4">Landlord Name</th>
+                      <th className="p-4">Contact</th>
+                      <th className="p-4">Requested On</th>
+                      <th className="p-4">Status</th>
+                      <th className="p-4">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gold-500/10">
+                    {claims.map((c: any) => (
+                      <tr key={c.id} className="hover:bg-gold-500/5 text-wine-900/80">
+                        <td className="p-4">
+                          <div className="line-clamp-1 font-medium text-wine-900 w-48">{c.property_title}</div>
+                          <div className="text-xs text-wine-900/40 font-mono">ID: {c.property_id}</div>
+                        </td>
+                        <td className="p-4 font-medium text-wine-900">{c.landlord_name}</td>
+                        <td className="p-4">
+                          <div className="text-sm">{c.landlord_email}</div>
+                          <div className="text-xs text-wine-900/40">{c.landlord_phone || 'No phone'}</div>
+                        </td>
+                        <td className="p-4 text-sm">{new Date(c.created_at).toLocaleDateString()}</td>
+                        <td className="p-4">
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            c.status === 'approved' ? 'bg-green-100 text-green-700' :
+                            c.status === 'rejected' ? 'bg-red-100 text-red-700' :
+                            'bg-yellow-100 text-yellow-700'
+                          }`}>
+                            {c.status.toUpperCase()}
+                          </span>
+                        </td>
+                        <td className="p-4">
+                          {c.status === 'pending' ? (
+                            <div className="flex gap-2">
+                              <Button 
+                                size="sm" 
+                                variant="outline" 
+                                className="h-8 border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300"
+                                onClick={() => handleUpdateClaimStatus(c.id, 'rejected')}
+                              >
+                                <X className="w-3.5 h-3.5 mr-1" /> Reject
+                              </Button>
+                              <Button 
+                                size="sm" 
+                                className="h-8 bg-green-600 hover:bg-green-700 text-white"
+                                onClick={() => handleUpdateClaimStatus(c.id, 'approved')}
+                              >
+                                <Check className="w-3.5 h-3.5 mr-1" /> Approve
+                              </Button>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-wine-900/40 italic">Processed</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                    {claims.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="p-8 text-center text-wine-900/60 font-medium">
+                          No claims submitted yet.
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>

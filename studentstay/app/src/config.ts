@@ -65,6 +65,7 @@ export const navigationConfig: NavigationConfig = {
     },
     { name: "Cities", href: "#cities", icon: "MapPin" },
     { name: "How It Works", href: "#how-it-works", icon: "BookOpen" },
+    { name: "Tips", href: "/blog", icon: "Newspaper" },
     { name: "Reviews", href: "#reviews", icon: "Users" },
     { name: "Contact", href: "#contact", icon: "Mail" },
   ],
@@ -261,36 +262,68 @@ export const locationsCarouselConfig: LocationsCarouselConfig = {
   locationTag: "Prime Indore Locations",
   slides: [
     {
-      image: "/images/location-campus.jpg",
-      title: "Vijay Nagar",
-      subtitle: "Near Prestige, SGSITS, Bombay Hospital",
+      image: "", // Fetched dynamically from Places API
+      title: "Medicaps University",
+      subtitle: "Rau, Indore",
       area: "300+",
-      unit: "Rooms",
-      description: "Live in Indore's premium commercial hub with easy access to premier institutions, malls, and the BRTS corridor. Perfect for students wanting an active lifestyle.",
+      unit: "Rooms Nearby",
+      description: "Convenient student housing near the Medicaps campus. Find PGs and hostels with easy access to university facilities and local transport.",
     },
     {
-      image: "/images/location-city.jpg",
-      title: "Bhanwar Kua",
-      subtitle: "Near DAVV, Coaching Hubs",
+      image: "",
+      title: "SGSITS",
+      subtitle: "Yashwant Niwas Road",
       area: "500+",
-      unit: "Rooms",
-      description: "Experience the heart of Indore's student life. Surrounded by major coaching institutes and DAVV's Takshashila campus.",
+      unit: "Rooms Nearby",
+      description: "Live in the pulse of Indore center. Accommodations near Shri Govindram Seksaria Institute of Technology and Science, perfectly located for focused studies.",
     },
     {
-      image: "/images/location-suburban.jpg",
-      title: "Palasia & Geeta Bhawan",
-      subtitle: "Central Indore Access",
-      area: "250+",
-      unit: "Rooms",
-      description: "The classic Indore student neighborhoods offering vibrant life near Chappan Dukan, with great connectivity to all major colleges.",
+      image: "",
+      title: "DAVV Takshashila",
+      subtitle: "Bhawarkua Hub",
+      area: "600+",
+      unit: "Rooms Nearby",
+      description: "The heart of Indore's student culture. Stay near DAVV's main campus and the city's largest coaching ecosystem at Bhawarkua.",
     },
     {
-      image: "/images/location-riverside.jpg",
-      title: "MR 10 & Super Corridor",
-      subtitle: "Near NMIMS, Symbiosis",
+      image: "",
+      title: "NMIMS Indore",
+      subtitle: "Super Corridor",
       area: "400+",
-      unit: "Rooms",
-      description: "The rapidly growing IT and educational hub of emerging Indore. Find peaceful, modern accommodations with premium amenities.",
+      unit: "Rooms Nearby",
+      description: "Modern, secure student apartments and hostels along Indore's developing IT hub and Super Corridor. Ideal for NMIMS students.",
+    },
+    {
+      image: "",
+      title: "IPS Academy",
+      subtitle: "Rajendra Nagar",
+      area: "450+",
+      unit: "Rooms Nearby",
+      description: "Find high-quality student housing near IPS Academy. Close to Rajendra Nagar hub with great connectivity to city centers.",
+    },
+    {
+      image: "",
+      title: "SAGE University",
+      subtitle: "Kailod Katju",
+      area: "350+",
+      unit: "Rooms Nearby",
+      description: "Peaceful and modern accommodations near SAGE University. Discover the best PGs and hostels on the eastern side of Indore.",
+    },
+    {
+      image: "",
+      title: "SYMBIOSIS",
+      subtitle: "Airport Road / SUAS",
+      area: "300+",
+      unit: "Rooms Nearby",
+      description: "Premium student living near Symbiosis University (SUAS). Safe, secure, and modern amenities tailored for SUAS students.",
+    },
+    {
+      image: "",
+      title: "Oriental University",
+      subtitle: "Sanwer Road",
+      area: "250+",
+      unit: "Rooms Nearby",
+      description: "Academic-focused housing located near Oriental University campus. Affordable and verified student stays on the Sanwer-Indore corridor.",
     },
   ],
 };
@@ -409,6 +442,7 @@ export interface NewsArticle {
   excerpt: string;
   date: string;
   category: string;
+  content?: string;
 }
 
 export interface Testimonial {
@@ -464,6 +498,18 @@ export const newsConfig: NewsConfig = {
       excerpt: "Learn how to manage your finances effectively while studying. From mess food to student discounts, save money smartly.",
       date: "March 5, 2024",
       category: "Finance",
+      content: `Managing finances as a student in Indore can be challenging, but with a bit of planning, you can live comfortably without breaking the bank. Here are our top 10 tips:
+
+1. **Understand Your Expenses**: Track every rupee for a month to see where your money goes.
+2. **Choose Affordable Areas**: Places like Bhawarkua and Rau offer great student-friendly prices.
+3. **Use Public Transport**: Indore's iBus and city buses are cost-effective and reliable.
+4. **Eat Local**: Mess food and local street food are not only delicious but also easy on the wallet.
+5. **Student Discounts**: Always carry your ID card. Many cafes and bookshops in Indore offer student rates.
+6. **Buy Second-Hand Books**: Visit Khajuri Bazaar for used textbooks at a fraction of the cost.
+7. **Set a Weekly Limit**: Decide on a spending limit for non-essentials and stick to it.
+8. **Shared Accommodation**: Sharing a room or apartment significantly reduces your biggest expense.
+9. **Cook Occasionally**: Even simple meals like Maggi or poha made at home save money over time.
+10. **Plan Your Travel**: Book train or bus tickets well in advance for holidays.`
     },
     {
       id: 2,
@@ -472,6 +518,14 @@ export const newsConfig: NewsConfig = {
       excerpt: "Essential tips for living harmoniously with others in Indore hostels and PGs. Communication, respect, and shared responsibilities.",
       date: "February 28, 2024",
       category: "Lifestyle",
+      content: `Living with roommates is a core part of the student experience in Indore. Whether you're in a PG in Vijay Nagar or a hostel near DAVV, these tips will help you stay on good terms:
+
+- **Communication is Key**: If something bothers you, speak up politely before it becomes a major issue.
+- **Set Ground Rules early**: Discuss cleaning schedules, guest policies, and noise levels within the first week.
+- **Respect Personal Space**: Even in a shared room, everyone needs a moment of privacy.
+- **Share the Load**: If you use shared dishes or spaces, clean up immediately.
+- **Be Mindful of Noise**: Late-night study sessions or calls should be handled with headphones.
+- **Financial Transparency**: Be clear and prompt about splitting bills or common expenses.`
     },
     {
       id: 3,
@@ -480,6 +534,13 @@ export const newsConfig: NewsConfig = {
       excerpt: "Transform your room into a productivity haven. Lighting, organization, and minimizing distractions for Indore students.",
       date: "February 20, 2024",
       category: "Study Tips",
+      content: `Your room in Indore is more than just a place to sleep—it's your base of operations. Here's how to optimize it for study:
+
+1. **Lighting Matters**: Position your desk near a window for natural light, and get a good desk lamp for night sessions.
+2. **Ergonomic Setup**: A comfortable chair and the right desk height prevent fatigue.
+3. **Minimize Distractions**: Use noise-canceling headphones if your hostel is loud.
+4. **Organize Your Materials**: Keep your notes, books, and stationery within reach but tidy.
+5. **Personalize Gently**: A few plants or photos can make the space more inviting without being cluttered.`
     },
     {
       id: 4,
@@ -488,6 +549,13 @@ export const newsConfig: NewsConfig = {
       excerpt: "Everything you need to know before signing your first rental agreement. Rights, responsibilities, and red flags in Indore.",
       date: "February 15, 2024",
       category: "Guide",
+      content: `Renting for the first time in Indore can be daunting. Here's your essential checklist:
+
+- **Verification**: Always verify the landlord's identity and the property's status.
+- **The Agreement**: Read every word. Ensure it mentions the deposit amount, notice period, and utility responsibilities.
+- **Inspection**: Check for plumbing issues, electrical faults, and dampness before moving in. Take photos!
+- **Location Check**: Visit the area at different times of the day to check for safety and noise.
+- **Proximity**: Ensure it's close to public transport or your college to save commute time.`
     },
   ],
   testimonialsScriptText: "Student Voices",

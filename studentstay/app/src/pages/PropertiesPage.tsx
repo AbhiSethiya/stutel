@@ -1,7 +1,8 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { filterProperties, searchProperties, getSearchSuggestions, properties as staticProperties, type Property } from '../data/properties';
+import { calculateDistance } from '../lib/utils';
 import { PropertyCard } from '../components/PropertyCard';
 import { SearchFilters } from '../components/SearchFilters';
 import { GoogleMapView } from '../components/GoogleMapView';
@@ -28,12 +29,26 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
   const [localSearchQuery, setLocalSearchQuery] = useState(searchQuery);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
+  const [wasJustSelected, setWasJustSelected] = useState(false);
 
   useEffect(() => {
+    if (wasJustSelected) {
+      setWasJustSelected(false);
+      setShowSuggestions(false);
+      return;
+    }
+
     if (localSearchQuery.trim().length >= 2) {
       const results = getSearchSuggestions(localSearchQuery);
-      setSuggestions(results);
-      setShowSuggestions(results.length > 0);
+      // Filter out suggestions that match exactly what the user has already searched or typed
+      const filtered = results.filter(s => 
+        s.toLowerCase() !== localSearchQuery.toLowerCase() && 
+        s.toLowerCase() !== searchQuery.toLowerCase()
+      );
+      setSuggestions(filtered);
+      setShowSuggestions(filtered.length > 0);
+      setActiveSuggestionIndex(-1);
     } else {
       setSuggestions([]);
       setShowSuggestions(false);
@@ -45,6 +60,18 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
   }, [searchQuery]);  const [properties, setProperties] = useState<Property[]>(staticProperties);
   const [isLoading, setIsLoading] = useState(false);
   const [hoveredPropertyId, setHoveredPropertyId] = useState<string | null>(null);
+  // Manual debouncing for map hover to prevent stuttering
+  const hoverTimeoutRef = useRef<any>(null);
+
+  const handleHoverChange = (id: string | null) => {
+    if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+    
+    // Tiny delay (20ms) is invisible but prevents "state-update storms"
+    hoverTimeoutRef.current = setTimeout(() => {
+      setHoveredPropertyId(id);
+    }, 20);
+  };
+
   const API_URL = import.meta.env.VITE_API_URL || '';
 
   useEffect(() => {
@@ -84,13 +111,99 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
   const [instantBookOnly, setInstantBookOnly] = useState(false);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<'recommended' | 'price-low' | 'price-high' | 'rating'>('recommended');
+  
+  // New Distance/Radius State
+  const [searchCenter, setSearchCenter] = useState<{ lat: number, lng: number } | null>(null);
+  const [searchRadius, setSearchRadius] = useState(3000); // 3km default for better coverage
+  const [searchCenterName, setSearchCenterName] = useState<string | null>(null);
+
+  // Geocoding effect: Sync searchCenter with searchQuery
+  useEffect(() => {
+    const updateCenter = async () => {
+      if (!searchQuery.trim()) {
+        setSearchCenter(null);
+        return;
+      }
+
+      // 1. Local University Lookup - Precise Verified Coordinates
+      const univLookup: Record<string, { lat: number, lng: number, name: string }> = {
+        'medicaps': { lat: 22.6202, lng: 75.8036, name: 'Medi-Caps University' },
+        'sgsits': { lat: 22.7230, lng: 75.8672, name: 'SGSITS' },
+        'davv': { lat: 22.7533, lng: 75.8937, name: 'DAVV' },
+        'renaissance': { lat: 22.6567, lng: 75.8234, name: 'Renaissance College' },
+        'nmims': { lat: 22.6841, lng: 75.8012, name: 'NMIMS Indore' },
+        'holkar': { lat: 22.7011, lng: 75.8710, name: 'Holkar Science College' },
+        'prestige': { lat: 22.7523, lng: 75.8856, name: 'Prestige Institute' },
+        'ips': { lat: 22.6547, lng: 75.8264, name: 'IPS Academy' },
+        'sage': { lat: 22.6368, lng: 75.8519, name: 'SAGE University' },
+        'symbiosis': { lat: 22.7530, lng: 75.7950, name: 'Symbiosis University (SUAS)' },
+        'oriental': { lat: 22.8028, lng: 75.8589, name: 'Oriental University' },
+        'acropolis': { lat: 22.7915, lng: 75.9328, name: 'Acropolis Institute' },
+        'iist': { lat: 22.6303, lng: 75.7800, name: 'IIST Indore' }
+      };
+
+      const queryLower = searchQuery.toLowerCase();
+      const matchedKey = Object.keys(univLookup).find(k => queryLower.includes(k));
+
+      if (matchedKey) {
+        setSearchCenter(univLookup[matchedKey]);
+        setSearchCenterName(univLookup[matchedKey].name);
+      } else {
+        // Clear name initially for dynamic geocoding
+        setSearchCenterName(null);
+        // 2. Google Places Fallback
+        try {
+          const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+          if (apiKey) {
+            const res = await fetch(`https://places.googleapis.com/v1/places:searchText`, {
+              method: 'POST',
+              headers: { 
+                'Content-Type': 'application/json',
+                'X-Goog-Api-Key': apiKey,
+                'X-Goog-FieldMask': 'places.location',
+                'Referer': 'http://localhost:5173'
+              },
+              body: JSON.stringify({ textQuery: `${searchQuery} Indore`, maxResultCount: 1 })
+            });
+            const data = await res.json();
+            if (data.places?.[0]?.location) {
+              setSearchCenter({ 
+                lat: data.places[0].location.latitude, 
+                lng: data.places[0].location.longitude 
+              });
+              setSearchCenterName(searchQuery);
+            }
+          }
+        } catch (e) {
+          console.error("Geocoding failed:", e);
+        }
+      }
+    };
+
+    updateCenter();
+  }, [searchQuery]);
+
 
   // Apply filters and search
   const filteredProperties = useMemo(() => {
     let result = properties;
 
-    // Apply search query
-    if (searchQuery.trim()) {
+    // Apply distance filter if center exists - This is now the PRIMARY search mechanism
+    // when a specific location or university is found.
+    if (searchCenter) {
+      result = result.filter(p => {
+        if (!p.location?.coordinates) return false;
+        const dist = calculateDistance(
+          searchCenter.lat, 
+          searchCenter.lng, 
+          p.location.coordinates.lat, 
+          p.location.coordinates.lng
+        );
+        return dist <= (searchRadius / 1000);
+      });
+    } 
+    // Otherwise fallback to text search only if NO coordinate center is found
+    else if (searchQuery.trim()) {
       result = searchProperties(searchQuery, properties);
     }
 
@@ -121,15 +234,37 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
     }
 
     return result;
-  }, [properties, searchQuery, selectedType, priceRange, selectedAmenities, instantBookOnly, verifiedOnly, sortBy]);
+  }, [properties, searchQuery, selectedType, priceRange, selectedAmenities, instantBookOnly, verifiedOnly, sortBy, searchCenter, searchRadius]);
 
   const handleSearch = () => {
+    setWasJustSelected(true);
     setShowSuggestions(false);
     onSearch(localSearchQuery);
     toast.success(`Search updated`);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      if (activeSuggestionIndex >= 0) {
+        handleSuggestionClick(suggestions[activeSuggestionIndex]);
+      } else {
+        handleSearch();
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setShowSuggestions(true);
+      setActiveSuggestionIndex(prev => (prev + 1) % suggestions.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setShowSuggestions(true);
+      setActiveSuggestionIndex(prev => (prev - 1 + suggestions.length) % suggestions.length);
+    } else if (e.key === 'Escape') {
+      setShowSuggestions(false);
+    }
+  };
+
   const handleSuggestionClick = (suggestion: string) => {
+    setWasJustSelected(true);
     setLocalSearchQuery(suggestion);
     setShowSuggestions(false);
     onSearch(suggestion);
@@ -141,6 +276,8 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
     setSelectedAmenities([]);
     setInstantBookOnly(false);
     setVerifiedOnly(false);
+    setSearchCenter(null);
+    setSearchRadius(1000);
     setLocalSearchQuery('');
     onSearch('');
     toast.info('Filters cleared');
@@ -186,7 +323,8 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                   placeholder="Search by location, university, or type..."
                   value={localSearchQuery}
                   onChange={(e) => setLocalSearchQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                  onKeyDown={handleKeyDown}
+                  onFocus={() => localSearchQuery.length >= 2 && setShowSuggestions(true)}
                   className="pl-12 h-12 sm:h-14 bg-gold-500/5 border-gold-500/10 text-wine-900 placeholder:text-wine-900/40 focus:border-gold-500"
                 />
                 
@@ -201,9 +339,14 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                       <button
                         key={idx}
                         onClick={() => handleSuggestionClick(suggestion)}
-                        className="w-full px-5 py-3 text-left text-wine-900/70 hover:text-wine-900 hover:bg-gold-500/10 transition-colors flex items-center gap-3 group border-b border-gold-500/5 last:border-none"
+                        onMouseEnter={() => setActiveSuggestionIndex(idx)}
+                        className={`w-full px-5 py-3 text-left transition-colors flex items-center gap-3 group border-b border-gold-500/5 last:border-none ${
+                          activeSuggestionIndex === idx 
+                            ? 'bg-gold-500/15 text-wine-900' 
+                            : 'text-wine-900/70 hover:text-wine-900 hover:bg-gold-500/10'
+                        }`}
                       >
-                        <MapPin className="w-4 h-4 text-gold-400 group-hover:text-gold-500 transition-colors" />
+                        <MapPin className={`w-4 h-4 transition-colors ${activeSuggestionIndex === idx ? 'text-gold-600' : 'text-gold-400'}`} />
                         <span className="text-sm font-medium">{suggestion}</span>
                       </button>
                     ))}
@@ -245,18 +388,30 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                 onAmenitiesChange={setSelectedAmenities}
                 instantBookOnly={instantBookOnly}
                 onInstantBookChange={setInstantBookOnly}
-                verifiedOnly={verifiedOnly}
                 onVerifiedChange={setVerifiedOnly}
+                verifiedOnly={verifiedOnly}
+                searchRadius={searchRadius}
+                onRadiusChange={setSearchRadius}
+                showRadius={!!searchCenter}
                 onClear={clearFilters}
               />
             )}
 
             {/* Results Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-              <div className="flex items-center gap-4">
-                <span className="text-wine-900/60">
-                  {filteredProperties.length} {filteredProperties.length === 1 ? 'property' : 'properties'} found
-                </span>
+              <div className="flex flex-col gap-1">
+                <p className="text-wine-900/60 font-medium">
+                  <span className="text-wine-900 font-bold">{filteredProperties.length}</span> {filteredProperties.length === 1 ? 'property' : 'properties'} found
+                </p>
+                {searchCenter && searchCenterName && (
+                  <div className="flex items-center gap-2 text-sm text-gold-600 font-semibold animate-in fade-in slide-in-from-left-2 transition-all">
+                    <MapPin className="w-3.5 h-3.5" />
+                    Searching within {(searchRadius/1000).toFixed(1)}km of "{searchCenterName}"
+                  </div>
+                )}
+              </div>
+              
+              <div className="flex items-center gap-3 sm:gap-4">
                 {activeFiltersCount > 0 && (
                   <button 
                     onClick={clearFilters}
@@ -266,9 +421,6 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                     Clear filters
                   </button>
                 )}
-              </div>
-              
-              <div className="flex items-center gap-3 sm:gap-4">
                 {/* Sort Dropdown */}
                 <select
                   value={sortBy}
@@ -326,6 +478,8 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                 <GoogleMapView 
                   properties={filteredProperties}
                   onPropertyClick={(id) => navigate(`/property/${id}`)}
+                  searchCenter={searchCenter}
+                  searchRadius={searchRadius}
                 />
               </div>
             ) : (
@@ -337,8 +491,8 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                     {filteredProperties.map((property) => (
                       <div
                         key={property.id}
-                        onMouseEnter={() => setHoveredPropertyId(property.id)}
-                        onMouseLeave={() => setHoveredPropertyId(null)}
+                        onMouseEnter={() => handleHoverChange(property.id)}
+                        onMouseLeave={() => handleHoverChange(null)}
                       >
                         <PropertyCard
                           property={property}
@@ -361,6 +515,8 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                       properties={filteredProperties}
                       onPropertyClick={(id) => navigate(`/property/${id}`)}
                       hoveredPropertyId={hoveredPropertyId}
+                      searchCenter={searchCenter}
+                      searchRadius={searchRadius}
                     />
                   </div>
                 </div>

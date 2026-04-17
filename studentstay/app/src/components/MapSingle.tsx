@@ -2,7 +2,7 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { type Property } from '../data/properties';
-import { MapPin, Navigation } from 'lucide-react';
+import { Navigation } from 'lucide-react';
 
 // Fix Leaflet's default icon path issues in React
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -17,7 +17,8 @@ interface MapSingleProps {
 }
 
 export function MapSingle({ property }: MapSingleProps) {
-  const position: [number, number] = [property.location.coordinates.lat, property.location.coordinates.lng];
+  const coords = property.location?.coordinates || { lat: 22.7196, lng: 75.8577 };
+  const position: [number, number] = [coords.lat, coords.lng];
 
   const handleGetDirections = () => {
     const url = `https://www.google.com/maps/dir/?api=1&destination=${position[0]},${position[1]}`;

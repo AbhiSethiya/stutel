@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 import { Navigation } from './sections/Navigation';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Hero } from './sections/Hero';
@@ -20,12 +21,17 @@ import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { TermsPage } from './pages/TermsPage';
 import { LoginPage } from './pages/LoginPage';
 import { SignupPage } from './pages/SignupPage';
+import { RoleSelectionPage } from './pages/RoleSelectionPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { UserDashboard } from './pages/UserDashboard';
 import { LandlordDashboard } from './pages/LandlordDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
+import { BlogPage } from './pages/BlogPage';
+import { BlogPostPage } from './pages/BlogPostPage';
 import { AuthProvider } from './context/AuthContext';
 import { Toaster } from './components/ui/sonner';
+
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
 import { Helmet } from 'react-helmet-async';
 
@@ -76,7 +82,7 @@ function AppContent() {
     navigate(`/properties${searchString ? `?${searchString}` : ''}`);
   }, [navigate]);
 
-  const isAuthPage = location.pathname === '/login' || location.pathname === '/signup';
+  const isAuthPage = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/select-role';
 
   return (
     <>
@@ -101,8 +107,12 @@ function AppContent() {
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/terms" element={<TermsPage />} />
             
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/blog/:id" element={<BlogPostPage />} />
+            
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
+            <Route path="/select-role" element={<RoleSelectionPage />} />
             
             <Route path="/dashboard" element={<UserDashboard />} />
             <Route path="/landlord-dashboard" element={<LandlordDashboard />} />
@@ -123,13 +133,15 @@ import { HelmetProvider } from 'react-helmet-async';
 function App() {
   return (
     <ErrorBoundary>
-      <HelmetProvider>
-        <BrowserRouter>
-          <AuthProvider>
-            <AppContent />
-          </AuthProvider>
-        </BrowserRouter>
-      </HelmetProvider>
+      <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+        <HelmetProvider>
+          <BrowserRouter>
+            <AuthProvider>
+              <AppContent />
+            </AuthProvider>
+          </BrowserRouter>
+        </HelmetProvider>
+      </GoogleOAuthProvider>
     </ErrorBoundary>
   );
 }

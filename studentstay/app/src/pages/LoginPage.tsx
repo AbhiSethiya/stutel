@@ -1,20 +1,22 @@
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { GoogleLogin } from '@react-oauth/google';
 import { Building2, Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle } from 'lucide-react';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { Label } from '../components/ui/label';
 
 
-export function LoginPage({ }: LoginPageProps) {
+export function LoginPage() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,6 +36,38 @@ export function LoginPage({ }: LoginPageProps) {
     } else {
       setError(result.error || 'Login failed');
     }
+  };
+
+  const handleGoogleSuccess = async (credentialResponse: any) => {
+    setError('');
+    setIsGoogleLoading(true);
+
+    const credential = credentialResponse.credential;
+    if (!credential) {
+      setError('Google login failed. No credential received.');
+      setIsGoogleLoading(false);
+      return;
+    }
+
+    const result = await loginWithGoogle(credential);
+    setIsGoogleLoading(false);
+
+    if (result.success) {
+      if (result.isNewUser && result.googleProfile) {
+        // Redirect to role selection for new users
+        navigate('/select-role', {
+          state: { credential, googleProfile: result.googleProfile },
+        });
+      } else {
+        navigate('/');
+      }
+    } else {
+      setError(result.error || 'Google login failed');
+    }
+  };
+
+  const handleGoogleError = () => {
+    setError('Google login failed. Please try again.');
   };
 
   return (
@@ -67,6 +101,34 @@ export function LoginPage({ }: LoginPageProps) {
                 <span>{error}</span>
               </div>
             )}
+
+            {/* Google Login Button */}
+            <div className="flex flex-col items-center">
+              {isGoogleLoading ? (
+                <div className="w-full h-11 bg-gold-500/5 border border-gold-500/15 rounded-xl flex items-center justify-center gap-2 text-wine-900/60 text-sm">
+                  <span className="w-5 h-5 border-2 border-gold-500/30 border-t-gold-500 rounded-full animate-spin" />
+                  Signing in with Google...
+                </div>
+              ) : (
+                <div className="w-full flex justify-center py-1">
+                  <GoogleLogin
+                    onSuccess={handleGoogleSuccess}
+                    onError={handleGoogleError}
+                    theme="outline"
+                    size="large"
+                    text="signin_with"
+                    width="330"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Divider */}
+            <div className="relative flex items-center gap-4">
+              <div className="flex-1 h-px bg-gold-500/15"></div>
+              <span className="text-xs text-wine-900/40 font-medium tracking-wider uppercase">or</span>
+              <div className="flex-1 h-px bg-gold-500/15"></div>
+            </div>
 
             {/* Email */}
             <div className="space-y-2">

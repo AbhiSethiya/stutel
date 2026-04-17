@@ -73,6 +73,8 @@ export function Navigation({ onSearch }: NavigationProps) {
       navigate('/about');
     } else if (link.name === 'FAQ') {
       navigate('/faq');
+    } else if (link.name === 'Tips') {
+      navigate('/blog');
     } else {
       // For all other links (Cities, How It Works, Reviews, Contact)
       if (!isHomePage) {

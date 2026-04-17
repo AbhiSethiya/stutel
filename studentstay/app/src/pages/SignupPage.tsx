@@ -1,15 +1,16 @@
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { GoogleLogin } from '@react-oauth/google';
 import { Building2, Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, User, Phone } from 'lucide-react';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { Label } from '../components/ui/label';
 
 
-export function SignupPage({ }: SignupPageProps) {
+export function SignupPage() {
   const navigate = useNavigate();
-  const { signup } = useAuth();
+  const { signup, loginWithGoogle } = useAuth();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -21,6 +22,7 @@ export function SignupPage({ }: SignupPageProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const updateField = (field: string, value: string) => {
     setFormData({ ...formData, [field]: value });
@@ -64,6 +66,38 @@ export function SignupPage({ }: SignupPageProps) {
     }
   };
 
+  const handleGoogleSuccess = async (credentialResponse: any) => {
+    setError('');
+    setIsGoogleLoading(true);
+
+    const credential = credentialResponse.credential;
+    if (!credential) {
+      setError('Google signup failed. No credential received.');
+      setIsGoogleLoading(false);
+      return;
+    }
+
+    const result = await loginWithGoogle(credential);
+    setIsGoogleLoading(false);
+
+    if (result.success) {
+      if (result.isNewUser && result.googleProfile) {
+        navigate('/select-role', {
+          state: { credential, googleProfile: result.googleProfile },
+        });
+      } else {
+        // Already has an account, just log them in
+        navigate('/');
+      }
+    } else {
+      setError(result.error || 'Google signup failed');
+    }
+  };
+
+  const handleGoogleError = () => {
+    setError('Google signup failed. Please try again.');
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center px-4 pt-24 pb-12" style={{ background: 'linear-gradient(135deg, #EFE9E1 0%, #E8DFD5 50%, #F5F0EA 100%)' }}>
       <div className="w-full max-w-md">
@@ -95,6 +129,34 @@ export function SignupPage({ }: SignupPageProps) {
                 <span>{error}</span>
               </div>
             )}
+
+            {/* Google Signup Button */}
+            <div className="flex flex-col items-center">
+              {isGoogleLoading ? (
+                <div className="w-full h-11 bg-gold-500/5 border border-gold-500/15 rounded-xl flex items-center justify-center gap-2 text-wine-900/60 text-sm">
+                  <span className="w-5 h-5 border-2 border-gold-500/30 border-t-gold-500 rounded-full animate-spin" />
+                  Signing up with Google...
+                </div>
+              ) : (
+                <div className="w-full flex justify-center py-1">
+                  <GoogleLogin
+                    onSuccess={handleGoogleSuccess}
+                    onError={handleGoogleError}
+                    theme="outline"
+                    size="large"
+                    text="signup_with"
+                    width="330"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Divider */}
+            <div className="relative flex items-center gap-4">
+              <div className="flex-1 h-px bg-gold-500/15"></div>
+              <span className="text-xs text-wine-900/40 font-medium tracking-wider uppercase">or</span>
+              <div className="flex-1 h-px bg-gold-500/15"></div>
+            </div>
 
             {/* Name */}
             <div className="space-y-2">

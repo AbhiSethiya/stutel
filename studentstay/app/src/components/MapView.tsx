@@ -40,7 +40,10 @@ function MapUpdater({ properties }: { properties: Property[] }) {
   const map = useMap();
   useEffect(() => {
     if (properties.length > 0) {
-      const bounds = L.latLngBounds(properties.map(p => [p.location.coordinates.lat, p.location.coordinates.lng]));
+      const bounds = L.latLngBounds(properties.map(p => [
+        p.location?.coordinates?.lat || defaultCenter[0], 
+        p.location?.coordinates?.lng || defaultCenter[1]
+      ]));
       map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
     }
   }, [properties, map]);
@@ -97,7 +100,7 @@ export function MapView({ properties, onPropertyClick, hoveredPropertyId }: MapV
         }
       `}</style>
       <MapContainer 
-        center={properties.length > 0 ? [properties[0].location.coordinates.lat, properties[0].location.coordinates.lng] : defaultCenter} 
+        center={properties.length > 0 ? [properties[0].location?.coordinates?.lat || defaultCenter[0], properties[0].location?.coordinates?.lng || defaultCenter[1]] : defaultCenter} 
         zoom={properties.length > 0 ? 13 : 11} 
         style={{ height: '100%', width: '100%', minHeight: '400px' }}
       >
@@ -110,7 +113,7 @@ export function MapView({ properties, onPropertyClick, hoveredPropertyId }: MapV
         {properties.map((property) => (
           <Marker 
             key={property.id} 
-            position={[property.location.coordinates.lat, property.location.coordinates.lng]}
+            position={[property.location?.coordinates?.lat || defaultCenter[0], property.location?.coordinates?.lng || defaultCenter[1]]}
             icon={createCustomIcon(property.price.min, hoveredPropertyId === property.id)}
             zIndexOffset={hoveredPropertyId === property.id ? 1000 : 0}
           >

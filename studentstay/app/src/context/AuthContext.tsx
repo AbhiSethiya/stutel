@@ -11,6 +11,13 @@ interface User {
   avatar?: string;
 }
 
+interface GoogleProfile {
+  email: string;
+  name: string;
+  avatar: string;
+  googleId: string;
+}
+
 interface AuthContextType {
   user: User | null;
   token: string | null;
@@ -18,6 +25,9 @@ interface AuthContextType {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   signup: (name: string, email: string, phone: string, password: string, isLandlord?: boolean) => Promise<{ success: boolean; error?: string }>;
+  loginWithGoogle: (credential: string) => Promise<{ success: boolean; isNewUser?: boolean; googleProfile?: GoogleProfile; error?: string }>;
+  completeGoogleSignup: (credential: string, role: string, phone: string) => Promise<{ success: boolean; error?: string }>;
+  updateProfile: (data: { phone?: string; name?: string }) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
 }
 
@@ -149,6 +159,110 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, []);
 
+  const loginWithGoogle = useCallback(async (credential: string) => {
+    try {
+      if (!API_URL && window.location.hostname !== 'localhost') {
+        // Mock Google login for static deployments
+        const mockUser = { id: Date.now(), name: 'Google User', email: 'google@test.com', phone: '', role: 'student' };
+        setUser(mockUser);
+        setToken('mock-token');
+        return { success: true };
+      }
+
+      const res = await fetch(`${API_URL}/api/auth/google`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential }),
+      });
+
+      let data;
+      try {
+        data = await res.json();
+      } catch (e) {
+        return { success: false, error: 'Cannot connect to authentication server.' };
+      }
+
+      if (!res.ok) {
+        return { success: false, error: data.error || 'Google login failed' };
+      }
+
+      if (data.isNewUser) {
+        // New user needs role selection
+        return { success: true, isNewUser: true, googleProfile: data.googleProfile };
+      } else {
+        // Existing user — log them in
+        localStorage.setItem('stutel_token', data.token);
+        setToken(data.token);
+        setUser(data.user);
+        return { success: true, isNewUser: false };
+      }
+    } catch {
+      return { success: false, error: 'Network error. Please try again.' };
+    }
+  }, []);
+
+  const completeGoogleSignup = useCallback(async (credential: string, role: string, phone: string) => {
+    try {
+      const res = await fetch(`${API_URL}/api/auth/google/complete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential, role, phone }),
+      });
+
+      let data;
+      try {
+        data = await res.json();
+      } catch (e) {
+        return { success: false, error: 'Cannot connect to authentication server.' };
+      }
+
+      if (res.ok) {
+        localStorage.setItem('stutel_token', data.token);
+        setToken(data.token);
+        setUser(data.user);
+        return { success: true };
+      } else {
+        return { success: false, error: data.error || 'Signup failed' };
+      }
+    } catch {
+      return { success: false, error: 'Network error. Please try again.' };
+    }
+  }, []);
+
+  const updateProfile = useCallback(async (data: { phone?: string; name?: string }) => {
+    try {
+      const currentToken = localStorage.getItem('stutel_token');
+      if (!currentToken) {
+        return { success: false, error: 'Not authenticated.' };
+      }
+
+      const res = await fetch(`${API_URL}/api/auth/profile`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${currentToken}`,
+        },
+        body: JSON.stringify(data),
+      });
+
+      let result;
+      try {
+        result = await res.json();
+      } catch (e) {
+        return { success: false, error: 'Cannot connect to server.' };
+      }
+
+      if (res.ok) {
+        setUser(result.user);
+        return { success: true };
+      } else {
+        return { success: false, error: result.error || 'Update failed' };
+      }
+    } catch {
+      return { success: false, error: 'Network error. Please try again.' };
+    }
+  }, []);
+
   const logout = useCallback(() => {
     localStorage.removeItem('stutel_token');
     setToken(null);
@@ -164,6 +278,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         isLoading,
         login,
         signup,
+        loginWithGoogle,
+        completeGoogleSignup,
+        updateProfile,
         logout,
       }}
     >

@@ -114,7 +114,7 @@ export const amenitiesList: Amenity[] = [
   { name: 'Hot Water', icon: 'Droplets', category: 'basic' },
   { name: 'Washing Machine', icon: 'WashingMachine', category: 'basic' },
   { name: 'Dryer', icon: 'Shirt', category: 'basic' },
-  
+
   // Kitchen
   { name: 'Kitchen', icon: 'ChefHat', category: 'kitchen' },
   { name: 'Refrigerator', icon: 'Refrigerator', category: 'kitchen' },
@@ -122,20 +122,20 @@ export const amenitiesList: Amenity[] = [
   { name: 'Oven', icon: 'Flame', category: 'kitchen' },
   { name: 'Dishwasher', icon: 'Droplets', category: 'kitchen' },
   { name: 'Coffee Maker', icon: 'Coffee', category: 'kitchen' },
-  
+
   // Bathroom
   { name: 'Private Bathroom', icon: 'Bath', category: 'bathroom' },
   { name: 'Shared Bathroom', icon: 'Bath', category: 'bathroom' },
   { name: 'Hair Dryer', icon: 'Wind', category: 'bathroom' },
   { name: 'Towels', icon: 'Shirt', category: 'bathroom' },
-  
+
   // Safety
   { name: '24/7 Security', icon: 'Shield', category: 'safety' },
   { name: 'CCTV', icon: 'Video', category: 'safety' },
   { name: 'Secure Entry', icon: 'Lock', category: 'safety' },
   { name: 'Fire Extinguisher', icon: 'Flame', category: 'safety' },
   { name: 'First Aid Kit', icon: 'Heart', category: 'safety' },
-  
+
   // Comfort
   { name: 'Study Desk', icon: 'BookOpen', category: 'comfort' },
   { name: 'Wardrobe', icon: 'Shirt', category: 'comfort' },
@@ -912,9 +912,9 @@ export const getPropertiesByPriceRange = (min: number, max: number, propertiesLi
 
 export const searchProperties = (query: string, propertiesList: Property[] = properties): Property[] => {
   if (!query.trim()) return propertiesList;
-  
+
   const tokens = query.toLowerCase().split(/\s+/).filter(t => t.length > 0);
-  
+
   const scoredProperties = propertiesList.map(p => {
     let score = 0;
     const title = p.title.toLowerCase();
