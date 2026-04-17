@@ -49,7 +49,7 @@ import { ReviewCard } from '../components/ReviewCard';
 import { OwnerCard } from '../components/OwnerCard';
 import { BookingModal } from '../components/BookingModal';
 import { NearbyPlaces } from '../components/NearbyPlaces';
-import { GoogleMapSingle } from '../components/GoogleMapSingle';
+import { MapSingle } from '../components/MapSingle';
 import { PropertyEditModal, type EditableProperty } from '../components/PropertyEditModal';
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from '../components/ui/alert-dialog';
 
@@ -667,7 +667,7 @@ export function PropertyDetailPage() {
               {/* Google Map */}
               <div className="bg-white/80 rounded-xl p-4 sm:p-6 border border-gold-500/10">
                 <h2 className="text-xl font-serif text-wine-900 mb-4">Where you'll be</h2>
-                <GoogleMapSingle property={property} />
+                <MapSingle property={property} />
                 <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-wine-900/70">
                   <div className="flex items-center gap-2">
                     <MapPin className="w-4 h-4 text-gold-500" />

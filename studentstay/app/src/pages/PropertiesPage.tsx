@@ -5,7 +5,7 @@ import { filterProperties, searchProperties, getSearchSuggestions, properties as
 import { calculateDistance } from '../lib/utils';
 import { PropertyCard } from '../components/PropertyCard';
 import { SearchFilters } from '../components/SearchFilters';
-import { GoogleMapView } from '../components/GoogleMapView';
+import { MapView } from '../components/MapView';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Search, Grid3X3, Map as MapIcon, SlidersHorizontal, X, Columns, Sparkles, MapPin } from 'lucide-react';
@@ -148,35 +148,6 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
       if (matchedKey) {
         setSearchCenter(univLookup[matchedKey]);
         setSearchCenterName(univLookup[matchedKey].name);
-      } else {
-        // Clear name initially for dynamic geocoding
-        setSearchCenterName(null);
-        // 2. Google Places Fallback
-        try {
-          const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-          if (apiKey) {
-            const res = await fetch(`https://places.googleapis.com/v1/places:searchText`, {
-              method: 'POST',
-              headers: { 
-                'Content-Type': 'application/json',
-                'X-Goog-Api-Key': apiKey,
-                'X-Goog-FieldMask': 'places.location',
-                'Referer': 'http://localhost:5173'
-              },
-              body: JSON.stringify({ textQuery: `${searchQuery} Indore`, maxResultCount: 1 })
-            });
-            const data = await res.json();
-            if (data.places?.[0]?.location) {
-              setSearchCenter({ 
-                lat: data.places[0].location.latitude, 
-                lng: data.places[0].location.longitude 
-              });
-              setSearchCenterName(searchQuery);
-            }
-          }
-        } catch (e) {
-          console.error("Geocoding failed:", e);
-        }
       }
     };
 
@@ -475,11 +446,9 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
             ) : viewMode === 'map' ? (
               /* Full Map View */
               <div className="h-[600px] rounded-xl overflow-hidden">
-                <GoogleMapView 
+                <MapView 
                   properties={filteredProperties}
                   onPropertyClick={(id) => navigate(`/property/${id}`)}
-                  searchCenter={searchCenter}
-                  searchRadius={searchRadius}
                 />
               </div>
             ) : (
@@ -511,12 +480,10 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                 {/* Map — Sticky on desktop */}
                 <div className="flex-1 order-1 lg:order-2 h-[300px] sm:h-[400px] lg:h-auto">
                   <div className="lg:sticky lg:top-24 rounded-xl overflow-hidden h-full lg:h-[calc(100vh-220px)]">
-                    <GoogleMapView 
+                    <MapView 
                       properties={filteredProperties}
                       onPropertyClick={(id) => navigate(`/property/${id}`)}
                       hoveredPropertyId={hoveredPropertyId}
-                      searchCenter={searchCenter}
-                      searchRadius={searchRadius}
                     />
                   </div>
                 </div>

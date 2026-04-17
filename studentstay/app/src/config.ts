@@ -262,7 +262,7 @@ export const locationsCarouselConfig: LocationsCarouselConfig = {
   locationTag: "Prime Indore Locations",
   slides: [
     {
-      image: "", // Fetched dynamically from Places API
+      image: "https://images.unsplash.com/photo-1592280771190-3e2e4d571952?auto=format&fit=crop&q=80&w=1000",
       title: "Medicaps University",
       subtitle: "Rau, Indore",
       area: "300+",
@@ -270,7 +270,7 @@ export const locationsCarouselConfig: LocationsCarouselConfig = {
       description: "Convenient student housing near the Medicaps campus. Find PGs and hostels with easy access to university facilities and local transport.",
     },
     {
-      image: "",
+      image: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=1000",
       title: "SGSITS",
       subtitle: "Yashwant Niwas Road",
       area: "500+",
@@ -278,7 +278,7 @@ export const locationsCarouselConfig: LocationsCarouselConfig = {
       description: "Live in the pulse of Indore center. Accommodations near Shri Govindram Seksaria Institute of Technology and Science, perfectly located for focused studies.",
     },
     {
-      image: "",
+      image: "https://images.unsplash.com/photo-1541339907198-e08756ebafe3?auto=format&fit=crop&q=80&w=1000",
       title: "DAVV Takshashila",
       subtitle: "Bhawarkua Hub",
       area: "600+",
@@ -286,7 +286,7 @@ export const locationsCarouselConfig: LocationsCarouselConfig = {
       description: "The heart of Indore's student culture. Stay near DAVV's main campus and the city's largest coaching ecosystem at Bhawarkua.",
     },
     {
-      image: "",
+      image: "https://images.unsplash.com/photo-1523050853064-dbad3e249931?auto=format&fit=crop&q=80&w=1000",
       title: "NMIMS Indore",
       subtitle: "Super Corridor",
       area: "400+",
@@ -294,7 +294,7 @@ export const locationsCarouselConfig: LocationsCarouselConfig = {
       description: "Modern, secure student apartments and hostels along Indore's developing IT hub and Super Corridor. Ideal for NMIMS students.",
     },
     {
-      image: "",
+      image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&q=80&w=1000",
       title: "IPS Academy",
       subtitle: "Rajendra Nagar",
       area: "450+",
@@ -302,7 +302,7 @@ export const locationsCarouselConfig: LocationsCarouselConfig = {
       description: "Find high-quality student housing near IPS Academy. Close to Rajendra Nagar hub with great connectivity to city centers.",
     },
     {
-      image: "",
+      image: "https://images.unsplash.com/photo-1527891751199-7225231a68dd?auto=format&fit=crop&q=80&w=1000",
       title: "SAGE University",
       subtitle: "Kailod Katju",
       area: "350+",
@@ -310,7 +310,7 @@ export const locationsCarouselConfig: LocationsCarouselConfig = {
       description: "Peaceful and modern accommodations near SAGE University. Discover the best PGs and hostels on the eastern side of Indore.",
     },
     {
-      image: "",
+      image: "https://images.unsplash.com/photo-1498243639351-683cf01fe975?auto=format&fit=crop&q=80&w=1000",
       title: "SYMBIOSIS",
       subtitle: "Airport Road / SUAS",
       area: "300+",
@@ -318,7 +318,7 @@ export const locationsCarouselConfig: LocationsCarouselConfig = {
       description: "Premium student living near Symbiosis University (SUAS). Safe, secure, and modern amenities tailored for SUAS students.",
     },
     {
-      image: "",
+      image: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&q=80&w=1000",
       title: "Oriental University",
       subtitle: "Sanwer Road",
       area: "250+",

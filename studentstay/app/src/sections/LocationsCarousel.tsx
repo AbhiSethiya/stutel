@@ -15,50 +15,8 @@ export function LocationsCarousel() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [direction, setDirection] = useState<'next' | 'prev'>('next');
-  const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
   const sectionRef = useRef<HTMLDivElement>(null);
 
-  // Fetch dynamic photos for universities
-  useEffect(() => {
-    const fetchPhotos = async () => {
-      const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-      if (!apiKey) return;
-
-      const newPhotoUrls: Record<string, string> = {};
-      
-      for (const slide of slides) {
-        try {
-          // Search for the place to get the first photo reference
-          const searchRes = await fetch(`https://places.googleapis.com/v1/places:searchText`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-Goog-Api-Key': apiKey,
-              'X-Goog-FieldMask': 'places.photos',
-              'Referer': 'http://localhost:5173'
-            },
-            body: JSON.stringify({ 
-              textQuery: `${slide.title} Indore`, 
-              maxResultCount: 1 
-            })
-          });
-          const searchData = await searchRes.json();
-          const photoName = searchData.places?.[0]?.photos?.[0]?.name;
-
-          if (photoName) {
-            // Get the actual photo media URL
-            const photoUrl = `https://places.googleapis.com/v1/${photoName}/media?key=${apiKey}&maxWidthPx=1000`;
-            newPhotoUrls[slide.title] = photoUrl;
-          }
-        } catch (error) {
-          console.error(`Failed to fetch photo for ${slide.title}:`, error);
-        }
-      }
-      setPhotoUrls(newPhotoUrls);
-    };
-
-    fetchPhotos();
-  }, [slides]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -146,10 +104,10 @@ export function LocationsCarousel() {
                   }`}
                 >
                   <img
-                    src={photoUrls[slide.title] || slide.image || 'https://images.unsplash.com/photo-1541339907198-e08756ebafe3?auto=format&fit=crop&q=80&w=1200'}
+                    src={slide.image || 'https://images.unsplash.com/photo-1541339907198-e08756ebafe3?auto=format&fit=crop&q=80&w=1200'}
                     alt={`${slide.title} - ${slide.description}`}
                     loading="lazy"
-                    className={`w-full h-full object-cover transition-opacity duration-1000 ${!photoUrls[slide.title] && !slide.image ? 'opacity-50' : 'opacity-100'}`}
+                    className="w-full h-full object-cover transition-opacity duration-1000"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                 </div>
