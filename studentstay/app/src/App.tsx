@@ -73,6 +73,15 @@ function AppContent() {
     setIsLoading(false);
   }, []);
 
+  useEffect(() => {
+    if (window.location.hostname !== 'localhost') {
+      console.log('%cStutel DevTools', 'color: #D4AF37; font-weight: bold; font-size: 1.2rem;');
+      console.log('Environment: Production/Vercel');
+      console.log('API Endpoint:', import.meta.env.VITE_API_URL || 'NOT SET (using mock modes)');
+      console.log('Google Auth ID:', import.meta.env.VITE_GOOGLE_CLIENT_ID ? 'Loaded' : 'MISSING');
+    }
+  }, []);
+
   const handleSearch = useCallback((query: string) => {
     const params = new URLSearchParams();
     if (query.trim()) {

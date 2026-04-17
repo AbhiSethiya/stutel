@@ -21,16 +21,15 @@ import adminRoutes from './routes/admin.js';
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// ─── Security Limits ────────────────────────────────────────────────────────
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
+  max: 10000, // basically unlimited
   message: { error: 'Too many requests from this IP, please try again later.' }
 });
 
 const authLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
-  max: 20, // limit each IP to 20 auth requests
+  max: 10000, // basically unlimited
   message: { error: 'Too many authentication attempts, please try again later.' }
 });
 

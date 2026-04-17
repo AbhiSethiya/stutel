@@ -910,48 +910,112 @@ export const getPropertiesByPriceRange = (min: number, max: number, propertiesLi
   return propertiesList.filter(p => p.price.min >= min && p.price.max <= max);
 };
 
+// Helper for fuzzy matching (char-level similarity)
+const stringSimilarity = (s1: string, s2: string): number => {
+  if (s1 === s2) return 1;
+  if (s1.length < 3 || s2.length < 3) return s1.includes(s2) || s2.includes(s1) ? 0.8 : 0;
+  
+  const longer = s1.length > s2.length ? s1 : s2;
+  const shorter = s1.length > s2.length ? s2 : s1;
+  
+  if (longer.includes(shorter)) return 0.9;
+  
+  // Simple edit distance estimate
+  let matches = 0;
+  for (let i = 0; i < shorter.length; i++) {
+    if (longer.includes(shorter[i])) matches++;
+  }
+  return matches / longer.length;
+};
+
 export const searchProperties = (query: string, propertiesList: Property[] = properties): Property[] => {
   if (!query.trim()) return propertiesList;
 
-  const tokens = query.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+  const rawTokens = query.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+  // Filter out tiny common words if we have other tokens
+  const stopwords = ['in', 'near', 'at', 'for', 'the', 'is', 'and'];
+  const tokens = rawTokens.length > 1 ? rawTokens.filter(t => !stopwords.includes(t)) : rawTokens;
 
   const scoredProperties = propertiesList.map(p => {
     let score = 0;
-    const title = p.title.toLowerCase();
-    const city = p.location.city.toLowerCase();
-    const area = p.location.address.toLowerCase();
-    const univ = p.location.nearUniversity.toLowerCase();
-    const type = p.type.toLowerCase();
-    const desc = p.description.toLowerCase();
-    const shortDesc = p.shortDescription.toLowerCase();
-    const amenities = p.amenities.map(a => a.name.toLowerCase()).join(' ');
+    let matchedTokenCount = 0;
+
+    const data = {
+      title: p.title.toLowerCase(),
+      univ: p.location.nearUniversity.toLowerCase(),
+      area: p.location.address.toLowerCase(),
+      city: p.location.city.toLowerCase(),
+      type: p.type.toLowerCase(),
+      amenities: p.amenities.map(a => a.name.toLowerCase()),
+      desc: p.description.toLowerCase() + ' ' + p.shortDescription.toLowerCase()
+    };
 
     tokens.forEach(token => {
-      // High Weight: Title
-      if (title.includes(token)) score += 100;
-      if (title.startsWith(token)) score += 50;
+      let isTokenMatched = false;
 
-      // Medium Weight: Location & University
-      if (city.includes(token)) score += 40;
-      if (area.includes(token)) score += 40;
-      if (univ.includes(token)) score += 60;
-      if (type.includes(token)) score += 50;
-
-      // Implicit keywords for types
-      if (['single', 'shared', 'hostel'].includes(p.type) && 'room stay student accommodation'.includes(token)) {
-        score += 30;
+      // 1. Primary Matches (High Weight)
+      if (data.title.includes(token)) {
+        score += 150;
+        isTokenMatched = true;
+        if (data.title.startsWith(token)) score += 50;
+      } else if (stringSimilarity(data.title, token) > 0.8) {
+        score += 80;
+        isTokenMatched = true;
       }
 
-      // Lower Weight: Descriptions & Amenities
-      if (desc.includes(token)) score += 10;
-      if (shortDesc.includes(token)) score += 15;
-      if (amenities.includes(token)) score += 20;
+      if (data.univ.includes(token)) {
+        score += 120;
+        isTokenMatched = true;
+      } else if (stringSimilarity(data.univ, token) > 0.8) {
+        score += 70;
+        isTokenMatched = true;
+      }
+
+      // 2. Location matches
+      if (data.area.includes(token) || data.city.includes(token)) {
+        score += 60;
+        isTokenMatched = true;
+      }
+
+      // 3. Category/Type matches
+      if (data.type.includes(token)) {
+        score += 80;
+        isTokenMatched = true;
+      }
+
+      // 4. Feature matches (Amenities)
+      if (data.amenities.some(a => a.includes(token))) {
+        score += 40;
+        isTokenMatched = true;
+      }
+
+      // 5. Context matches (Description)
+      if (data.desc.includes(token)) {
+        score += 10;
+        isTokenMatched = true;
+      }
+
+      if (isTokenMatched) matchedTokenCount++;
     });
+
+    // --- Optimization: COVERAGE BOOST ---
+    // If a property matches ALL search tokens, give it a massive boost
+    if (matchedTokenCount === tokens.length && tokens.length > 1) {
+      score *= 2;
+    } else if (matchedTokenCount === 0) {
+      score = 0;
+    }
+
+    // --- Optimization: QUALITY SIGNALS ---
+    if (score > 0) {
+      if (p.verified) score += 20;
+      score += (p.rating.overall * 5);
+      if (p.featured) score += 50;
+    }
 
     return { property: p, score };
   });
 
-  // Filter out zero scores and sort by relevance
   return scoredProperties
     .filter(item => item.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -961,44 +1025,44 @@ export const searchProperties = (query: string, propertiesList: Property[] = pro
 export const getSearchSuggestions = (query: string, propertiesList: Property[] = properties): string[] => {
   if (!query.trim() || query.length < 2) return [];
   const lowerQuery = query.toLowerCase();
-  const suggestions = new Set<string>();
+  
+  const locSuggestions = new Set<string>();
+  const univSuggestions = new Set<string>();
+  const featureSuggestions = new Set<string>();
 
   propertiesList.forEach(p => {
-    // Priority 1: City & State (e.g. "Indore", "Madhya Pradesh")
-    if (p.location.city.toLowerCase().includes(lowerQuery)) {
-      suggestions.add(p.location.city);
-    }
-    if (p.location.state.toLowerCase().includes(lowerQuery)) {
-      suggestions.add(p.location.state);
-    }
-
-    // Priority 2: Titles
-    if (p.title.toLowerCase().includes(lowerQuery)) {
-      suggestions.add(p.title);
-    }
-
-    // Priority 3: Locality/Area
-    if (p.location.address.toLowerCase().includes(lowerQuery)) {
-      const parts = p.location.address.split(',');
-      // Try to extract area name (e.g. "Vijay Nagar" from "Scheme 54, Vijay Nagar, Indore")
-      const area = parts.find(part => part.toLowerCase().includes(lowerQuery))?.trim() || parts[0].trim();
-      if (area.toLowerCase().includes(lowerQuery)) suggestions.add(area);
-    }
-
-    // Priority 4: University
+    // Universities
     if (p.location.nearUniversity.toLowerCase().includes(lowerQuery)) {
-      suggestions.add(p.location.nearUniversity);
+      univSuggestions.add(p.location.nearUniversity);
     }
 
-    // Priority 5: Nearby Places
-    p.location.nearbyPlaces.forEach(place => {
-      if (place.name.toLowerCase().includes(lowerQuery)) {
-        suggestions.add(place.name);
+    // Locations
+    if (p.location.city.toLowerCase().includes(lowerQuery)) {
+      locSuggestions.add(p.location.city);
+    }
+    
+    const parts = p.location.address.split(',');
+    const area = parts.find(part => part.toLowerCase().includes(lowerQuery))?.trim();
+    if (area) locSuggestions.add(area);
+
+    // Amenities/Features
+    p.amenities.forEach(a => {
+      if (a.name.toLowerCase().includes(lowerQuery)) {
+        featureSuggestions.add(a.name);
       }
     });
+
+    if (p.type.toLowerCase().includes(lowerQuery)) {
+      featureSuggestions.add(p.type.charAt(0).toUpperCase() + p.type.slice(1));
+    }
   });
 
-  return Array.from(suggestions).slice(0, 8);
+  // Combine with ranking
+  return [
+    ...Array.from(univSuggestions).slice(0, 3),
+    ...Array.from(locSuggestions).slice(0, 3),
+    ...Array.from(featureSuggestions).slice(0, 3)
+  ].slice(0, 8);
 };
 
 export const filterProperties = (filters: {

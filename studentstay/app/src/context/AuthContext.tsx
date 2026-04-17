@@ -1,6 +1,9 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
 
-const API_URL = import.meta.env.VITE_API_URL || '';
+const RAW_API_URL = import.meta.env.VITE_API_URL || '';
+// Smart detection: if we're on a production domain but the API is localhost, it's a config error
+const isProduction = window.location.hostname !== 'localhost' && !window.location.hostname.includes('127.0.0.1');
+const API_URL = (isProduction && RAW_API_URL.includes('localhost')) ? '' : RAW_API_URL;
 
 interface User {
   id: number;
@@ -179,7 +182,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
       try {
         data = await res.json();
       } catch (e) {
-        return { success: false, error: 'Cannot connect to authentication server.' };
+        if (isProduction && RAW_API_URL.includes('localhost')) {
+          return { 
+            success: false, 
+            error: `Configuration Error: VITE_API_URL is set to "${RAW_API_URL}" but the app is on Vercel. You must set VITE_API_URL to your Render URL in Vercel settings.` 
+          };
+        }
+        return { 
+          success: false, 
+          error: `Network Error: Cannot reach authentication server at "${API_URL || 'undefined'}". Please check your VITE_API_URL and ensure your backend is running.` 
+        };
       }
 
       if (!res.ok) {

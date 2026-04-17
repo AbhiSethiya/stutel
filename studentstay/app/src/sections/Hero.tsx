@@ -123,8 +123,8 @@ export function Hero({ isReady, onSearch }: HeroProps) {
         </h1>
 
         {/* Search Bar */}
-        <div className={`mt-8 md:mt-10 max-w-2xl mx-auto px-4 transition-all duration-700 ease-out ${phase >= 3 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
-          <div className="bg-white/15 backdrop-blur-xl rounded-2xl sm:rounded-full p-1.5 sm:p-2 border border-white/20 shadow-2xl flex flex-col sm:flex-row items-center gap-2 sm:gap-0">
+        <div className={`mt-10 md:mt-14 max-w-2xl mx-auto px-4 transition-all duration-1000 ease-out relative z-[100] ${phase >= 3 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+          <div className="bg-[#0a0c08]/60 backdrop-blur-2xl rounded-2xl sm:rounded-full p-2 sm:p-2.5 border border-white/30 shadow-2xl flex flex-col sm:flex-row items-center gap-2 sm:gap-0 relative">
             <div className="flex-1 relative flex items-center w-full px-2 sm:px-4">
               <Search className="w-5 h-5 text-white/60 mr-2 sm:mr-3 shrink-0" />
               <Input
@@ -138,19 +138,19 @@ export function Hero({ isReady, onSearch }: HeroProps) {
               
               {/* Autocomplete Dropdown */}
               {showSuggestions && (
-                <div className="absolute top-[calc(100%+12px)] left-0 right-0 bg-[#1c2216]/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-                  <div className="p-2 border-b border-white/5 bg-white/5 flex items-center gap-2">
-                    <Sparkles className="w-3.5 h-3.5 text-gold-400" />
-                    <span className="text-[10px] uppercase tracking-widest text-[#D0D5CE]/50 font-semibold">Suggestions</span>
+                <div className="absolute top-[calc(100%+20px)] left-0 right-0 !bg-[#0a0c08] opacity-100 border border-white/20 rounded-2xl shadow-[0_30px_60px_rgba(0,0,0,0.8)] overflow-hidden z-[999] animate-in fade-in slide-in-from-top-4 duration-300">
+                  <div className="p-4 border-b border-white/10 bg-white/5 flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-gold-400" />
+                    <span className="text-[10px] uppercase tracking-widest text-[#D0D5CE]/60 font-bold">Recommended Locations</span>
                   </div>
                   {suggestions.map((suggestion, idx) => (
                     <button
                       key={idx}
                       onClick={() => handleSuggestionClick(suggestion)}
-                      className="w-full px-5 py-3 text-left text-white/80 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-3 group border-b border-white/5 last:border-none"
+                      className="w-full px-6 py-4 text-left text-white hover:text-white hover:bg-gold-500/20 transition-all flex items-center gap-4 group border-b border-white/10 last:border-none relative z-[1000] cursor-pointer"
                     >
-                      <MapPin className="w-4 h-4 text-gold-500/50 group-hover:text-gold-500 transition-colors" />
-                      <span className="text-sm font-medium">{suggestion}</span>
+                      <MapPin className="w-5 h-5 text-gold-500 group-hover:scale-110 transition-transform" />
+                      <span className="text-base font-medium tracking-wide">{suggestion}</span>
                     </button>
                   ))}
                 </div>
@@ -166,7 +166,7 @@ export function Hero({ isReady, onSearch }: HeroProps) {
         </div>
 
         {/* Quick Filters */}
-        <div className="flex flex-wrap justify-center gap-2 mt-4">
+        <div className="flex flex-wrap justify-center gap-2 mt-4 relative z-[1]">
           {['Near Campus', 'Single Room', 'Shared', 'Instant Book'].map((filter) => (
             <button
               key={filter}
@@ -183,7 +183,7 @@ export function Hero({ isReady, onSearch }: HeroProps) {
 
         {/* CTA */}
         {heroConfig.ctaButtonText && (
-          <div className={`mt-8 transition-all duration-700 ease-out ${phase >= 3 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+          <div className={`mt-8 transition-all duration-700 ease-out relative z-[1] ${phase >= 3 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
             <button
               onClick={() => {
                 if (onSearch) onSearch('');
@@ -200,7 +200,7 @@ export function Hero({ isReady, onSearch }: HeroProps) {
 
       {/* Stats with count-up */}
       {heroConfig.stats.length > 0 && (
-        <div className={`absolute bottom-8 sm:bottom-20 left-0 right-0 z-10 transition-all duration-1000 ease-out ${phase >= 4 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+        <div className={`absolute bottom-8 sm:bottom-20 left-0 right-0 z-[1] transition-all duration-1000 ease-out ${phase >= 4 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
           <div className="container-custom">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 max-w-4xl mx-auto">
               {heroConfig.stats.map((stat, index) => (

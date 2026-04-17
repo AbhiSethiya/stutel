@@ -156,32 +156,32 @@ export function LocationsCarousel() {
               ))}
 
               {/* Navigation Arrows */}
-              <div className="absolute bottom-6 left-6 flex gap-3 z-20">
+              <div className="absolute bottom-6 left-6 flex gap-4 z-30">
                 <button
                   onClick={prevSlide}
-                  className="w-12 h-12 rounded-full bg-gold-500/10 backdrop-blur-sm border border-gold-500/20 flex items-center justify-center text-wine-900 hover:bg-gold-500 hover:border-gold-500 transition-all duration-300"
+                  className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gold-500/20 backdrop-blur-md border border-gold-500/40 flex items-center justify-center text-wine-900 hover:bg-gold-500 hover:border-gold-500 transition-all duration-300 active:scale-90 cursor-pointer pointer-events-auto"
                   aria-label="Previous slide"
                 >
-                  <ChevronLeft className="w-5 h-5" />
+                  <ChevronLeft className="w-6 h-6" />
                 </button>
                 <button
                   onClick={nextSlide}
-                  className="w-12 h-12 rounded-full bg-gold-500/10 backdrop-blur-sm border border-gold-500/20 flex items-center justify-center text-wine-900 hover:bg-gold-500 hover:border-gold-500 transition-all duration-300"
+                  className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gold-500/20 backdrop-blur-md border border-gold-500/40 flex items-center justify-center text-wine-900 hover:bg-gold-500 hover:border-gold-500 transition-all duration-300 active:scale-90 cursor-pointer pointer-events-auto"
                   aria-label="Next slide"
                 >
-                  <ChevronRight className="w-5 h-5" />
+                  <ChevronRight className="w-6 h-6" />
                 </button>
               </div>
 
               {/* Slide Indicators */}
-              <div className="absolute bottom-6 right-6 flex gap-2 z-20">
+              <div className="absolute bottom-6 right-6 flex gap-2.5 z-30">
                 {slides.map((_, index) => (
                   <button
                     key={index}
                     onClick={() => goToSlide(index, index > currentSlide ? 'next' : 'prev')}
-                    className={`h-1 rounded-full transition-all duration-300 ${
+                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer pointer-events-auto ${
                       index === currentSlide
-                        ? 'w-8 bg-gold-500'
+                        ? 'w-10 bg-gold-500'
                         : 'w-4 bg-white/40 hover:bg-white/60'
                     }`}
                     aria-label={`Go to slide ${index + 1}: ${slides[index].title}`}
@@ -232,13 +232,15 @@ export function LocationsCarousel() {
                   </p>
 
                    {/* CTA */}
-                  <button
-                    onClick={() => navigate(`/properties?q=${encodeURIComponent(slide.title)}`)}
-                    className="btn-dark rounded-sm"
-                    aria-label={`View Properties near ${slide.title}`}
-                  >
-                    View Properties
-                  </button>
+                  <div className="mt-8 flex justify-center lg:justify-start relative z-10">
+                    <button
+                      onClick={() => navigate(`/properties?q=${encodeURIComponent(slide.title)}`)}
+                      className="btn-dark rounded-sm w-full sm:w-auto py-4 sm:py-3 active:scale-95 transition-transform"
+                      aria-label={`View Properties near ${slide.title}`}
+                    >
+                      View Properties
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
