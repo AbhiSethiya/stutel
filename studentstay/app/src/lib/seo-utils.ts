@@ -19,6 +19,14 @@ export interface AccommodationSchema {
   };
   priceRange: string;
   telephone?: string;
+  url?: string;
+  ratingValue?: number;
+  reviewCount?: number;
+}
+
+export interface FAQItem {
+  question: string;
+  answer: string;
 }
 
 export interface BlogPostingSchema {
@@ -40,14 +48,39 @@ export const generateOrganizationSchema = (data: OrganizationSchema) => {
 };
 
 export const generateAccommodationSchema = (data: AccommodationSchema) => {
-  return JSON.stringify({
+  const schema: any = {
     "@context": "https://schema.org",
     "@type": "Accommodation",
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": window.location.href
+      "@id": data.url || window.location.href
     },
     ...data
+  };
+
+  if (data.ratingValue && data.reviewCount) {
+    schema.aggregateRating = {
+      "@type": "AggregateRating",
+      "ratingValue": data.ratingValue,
+      "reviewCount": data.reviewCount
+    };
+  }
+
+  return JSON.stringify(schema);
+};
+
+export const generateFAQSchema = (items: FAQItem[]) => {
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": items.map(item => ({
+      "@type": "Question",
+      "name": item.question,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": item.answer
+      }
+    }))
   });
 };
 

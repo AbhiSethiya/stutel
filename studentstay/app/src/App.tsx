@@ -42,9 +42,9 @@ function Home({ handleSearch }: { handleSearch: (q: string) => void }) {
   return (
     <>
       <SEO 
-        title="Premium Student Housing & PGs in Indore"
-        description="Find the best student accommodation, hostels, and PGs in Indore. Verified listings near major universities like IIT Indore, IIM Indore, and DAVV. Book your perfect stay today."
-        keywords="student accommodation Indore, PG in Indore, hostels Indore, student living, Stutel, near IIT Indore, near IIM Indore, Bhanwarkuan, Vijay Nagar"
+        title="Stutel Indore | Premium Student Housing & PGs"
+        description="Find verified student accommodation, hostels, and PGs in Indore. The most trusted platform for students at DAVV, SGSITS, IIT, and IIM Indore. Book your perfect stay today."
+        keywords="student accommodation Indore, PG in Indore, hostels Indore, student living, Stutel Indore, student rooms near DAVV, SGSITS accommodation"
         structuredData={generateOrganizationSchema({
           name: 'Stutel Indore',
           url: 'https://stutel.in',

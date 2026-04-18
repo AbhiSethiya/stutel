@@ -38,6 +38,7 @@ export function SEO({
       <meta name="description" content={metaDescription} />
       <meta name="keywords" content={metaKeywords} />
       <link rel="canonical" href={url} />
+      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
 
       {/* Open Graph / Facebook */}
       <meta property="og:type" content={ogType} />
@@ -45,6 +46,8 @@ export function SEO({
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={metaDescription} />
       <meta property="og:image" content={metaImage} />
+      <meta property="og:site_name" content="Stutel Indore" />
+      <meta property="og:locale" content="en_IN" />
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
@@ -52,6 +55,7 @@ export function SEO({
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={metaDescription} />
       <meta name="twitter:image" content={metaImage} />
+      <meta name="twitter:site" content="@StutelIndore" />
 
       {/* Structured Data */}
       {structuredData && (

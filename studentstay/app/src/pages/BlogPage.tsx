@@ -20,9 +20,9 @@ export function BlogPage() {
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-24 pb-20">
       <SEO 
-        title="Student Life & Accommodation Blog"
-        description="Expert advice, local guides, and essential tips to help you navigate your student life in Indore with ease. Learn about the best places to stay and live."
-        keywords="student blog Indore, Indore student life, student housing tips, Indore city guide for students"
+        title="Student Living Guide & Housing Tips | Stutel Indore"
+        description="Get expert advice on student life in Indore. From budgeting tips to finding the best hostels near DAVV and SGSITS, our guides help you settle in faster."
+        keywords="student blog Indore, Indore student life, student housing tips, Indore city guide for students, Stutel Indore blog"
       />
       <div className="container-custom">
         {/* Header */}

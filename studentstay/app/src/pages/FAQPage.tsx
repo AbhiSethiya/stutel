@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { SEO } from '../components/SEO';
+import { generateFAQSchema } from '../lib/seo-utils';
 import { useState } from 'react';
 import { ArrowLeft, ChevronDown, ChevronUp, MessageCircle } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -113,7 +114,13 @@ export function FAQPage() {
       <SEO 
         title="Frequently Asked Questions | Stutel Help Center"
         description="Find answers to common questions about booking, payments, and living in Stutel student accommodation in Indore."
-        keywords="FAQ student housing, Indore PG help, booking student rooms Indore"
+        keywords="FAQ student housing, Indore PG help, booking student rooms Indore, Stutel Indore help"
+        structuredData={generateFAQSchema(
+          faqs.flatMap(cat => cat.questions.map(q => ({
+            question: q.q,
+            answer: q.a
+          })))
+        )}
       />
       <div className="container-custom max-w-4xl">
         {/* Back Button */}

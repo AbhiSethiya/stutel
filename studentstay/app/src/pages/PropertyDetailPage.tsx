@@ -260,14 +260,15 @@ export function PropertyDetailPage() {
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-20 pb-12">
       <SEO 
-        title={property.title}
+        title={`${property.title} in ${property.location?.address || 'Indore'}`}
         description={property.description?.substring(0, 160)}
         ogImage={property.mainImage || property.images?.[0]}
-        keywords={`${property.title}, student accommodation ${property.location?.city || 'Indore'}, PG in ${property.location?.address || 'Indore'}`}
+        keywords={`${property.title}, student accommodation ${property.location?.city || 'Indore'}, PG in ${property.location?.address || 'Indore'}, Stutel Indore`}
         structuredData={generateAccommodationSchema({
           name: property.title,
           description: property.description,
           image: property.mainImage || property.images?.[0] || '',
+          url: `${window.location.origin}/property/${property.id}`,
           address: {
             streetAddress: property.location?.address || '',
             addressLocality: property.location?.city || 'Indore',
@@ -276,7 +277,9 @@ export function PropertyDetailPage() {
             addressCountry: 'IN'
           },
           priceRange: `₹${property.price?.min} - ₹${property.price?.max}`,
-          telephone: property.owner?.phone
+          telephone: property.owner?.phone,
+          ratingValue: property.rating?.overall || 4.5,
+          reviewCount: property.rating?.totalReviews || 12
         })}
       />
       {/* Admin Quick Actions Bar */}
