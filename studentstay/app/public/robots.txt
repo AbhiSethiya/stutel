@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://stutel.in/sitemap.xml
+Sitemap: https://stutel.vercel.app/sitemap.xml
