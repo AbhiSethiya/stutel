@@ -10,13 +10,18 @@ import {
   Droplets, 
   Wind,
   Heart,
-  Check
+  Check,
+  Navigation
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { calculateDistance } from '../lib/utils';
+import { useSaved } from '../context/SavedContext';
 
 interface PropertyCardProps {
   property: Property;
   onClick: () => void;
+  searchCenter?: { lat: number; lng: number } | null;
+  searchCenterName?: string | null;
 }
 
 const amenityIcons: Record<string, React.ReactNode> = {
@@ -26,13 +31,14 @@ const amenityIcons: Record<string, React.ReactNode> = {
   'Air Conditioning': <Wind className="w-4 h-4" />,
 };
 
-export function PropertyCard({ property, onClick }: PropertyCardProps) {
-  const [isSaved, setIsSaved] = useState(false);
+export function PropertyCard({ property, onClick, searchCenter, searchCenterName }: PropertyCardProps) {
+  const { isSaved: isSavedGlobal, toggleSave } = useSaved();
+  const isSaved = isSavedGlobal(property.id);
   const [imageLoaded, setImageLoaded] = useState(false);
 
   const handleSave = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsSaved(!isSaved);
+    toggleSave(property.id);
     toast.success(isSaved ? 'Removed from saved' : 'Added to saved properties');
   };
 
@@ -41,6 +47,22 @@ export function PropertyCard({ property, onClick }: PropertyCardProps) {
   const formatPrice = (price: number, period: string) => {
     return `₹${(price || 0).toLocaleString('en-IN')}/${period === 'month' ? 'mo' : (period || 'mo')}`;
   };
+
+  // Calculate distance
+  let distanceText: string | null = null;
+  if (searchCenter && property.location?.coordinates) {
+    const dist = calculateDistance(
+      searchCenter.lat,
+      searchCenter.lng,
+      property.location.coordinates.lat,
+      property.location.coordinates.lng
+    );
+    if (dist < 1) {
+      distanceText = `${Math.round(dist * 1000)}m`;
+    } else {
+      distanceText = `${dist.toFixed(1)}km`;
+    }
+  }
 
   return (
     <div 
@@ -91,6 +113,14 @@ export function PropertyCard({ property, onClick }: PropertyCardProps) {
             <span className="text-[10px] text-white font-medium uppercase tracking-wider">Verified</span>
           </div>
         )}
+
+        {/* Distance Badge — shown when a university is selected */}
+        {distanceText && (
+          <div className="absolute bottom-3 right-3 flex items-center gap-1 bg-wine-900/80 backdrop-blur-sm text-gold-400 px-2.5 py-1 rounded-full border border-gold-500/20">
+            <Navigation className="w-3 h-3" />
+            <span className="text-[11px] font-bold">{distanceText}</span>
+          </div>
+        )}
       </div>
 
       {/* Content */}
@@ -110,10 +140,18 @@ export function PropertyCard({ property, onClick }: PropertyCardProps) {
           {property.title}
         </h3>
 
-        {/* Location */}
-        <div className="flex items-center gap-1 text-wine-900/40 text-xs mb-4">
-          <MapPin className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">{property.location?.address || 'Indore'}</span>
+        {/* Location + Distance */}
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-1 text-wine-900/40 text-xs">
+            <MapPin className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{property.location?.address || 'Indore'}</span>
+          </div>
+          {distanceText && searchCenterName && (
+            <span className="text-[10px] text-gold-600 font-semibold flex items-center gap-1 flex-shrink-0 ml-2">
+              <Navigation className="w-3 h-3" />
+              {distanceText} from {searchCenterName.split(' ')[0]}
+            </span>
+          )}
         </div>
 
         {/* Features Preview */}

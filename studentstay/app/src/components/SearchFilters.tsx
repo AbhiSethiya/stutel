@@ -18,8 +18,28 @@ interface SearchFiltersProps {
   searchRadius: number;
   onRadiusChange: (value: number) => void;
   showRadius: boolean;
+  selectedUniversity: string;
+  onUniversityChange: (value: string) => void;
   onClear: () => void;
 }
+
+const universities = [
+  { id: '', name: 'Any Location' },
+  { id: 'davv', name: 'DAVV' },
+  { id: 'sgsits', name: 'SGSITS' },
+  { id: 'medicaps', name: 'Medi-Caps University' },
+  { id: 'renaissance', name: 'Renaissance College' },
+  { id: 'nmims', name: 'NMIMS Indore' },
+  { id: 'holkar', name: 'Holkar Science College' },
+  { id: 'prestige', name: 'Prestige Institute' },
+  { id: 'ips', name: 'IPS Academy' },
+  { id: 'sage', name: 'SAGE University' },
+  { id: 'symbiosis', name: 'Symbiosis University (SUAS)' },
+  { id: 'oriental', name: 'Oriental University' },
+  { id: 'acropolis', name: 'Acropolis Institute' },
+  { id: 'iist', name: 'IIST Indore' }
+];
+
 
 const propertyTypes = [
   { value: 'all', label: 'All Types', icon: Home },
@@ -45,6 +65,8 @@ export function SearchFilters({
   searchRadius,
   onRadiusChange,
   showRadius,
+  selectedUniversity,
+  onUniversityChange,
   onClear,
 }: SearchFiltersProps) {
   const toggleAmenity = (amenityName: string) => {
@@ -63,6 +85,21 @@ export function SearchFilters({
           <X className="w-4 h-4 mr-1" />
           Clear All
         </Button>
+      </div>
+
+      {/* University / Location */}
+      <div className="mb-8">
+        <h4 className="text-wine-900/80 font-medium mb-4">University Proximity</h4>
+        <select
+          value={selectedUniversity}
+          onChange={(e) => onUniversityChange(e.target.value)}
+          className="w-full bg-gold-500/5 border border-gold-500/10 text-wine-900 px-4 py-3 rounded-lg focus:outline-none focus:border-gold-500 transition-colors"
+        >
+          {universities.map(uni => (
+            <option key={uni.id} value={uni.id}>{uni.name}</option>
+          ))}
+        </select>
+        <p className="text-[11px] text-wine-900/50 mt-2 italic">Select a university to calculate distance for all properties.</p>
       </div>
 
       {/* Property Type */}

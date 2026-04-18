@@ -8,8 +8,9 @@ import { SearchFilters } from '../components/SearchFilters';
 import { MapView } from '../components/MapView';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Search, Grid3X3, Map as MapIcon, SlidersHorizontal, X, Columns, Sparkles, MapPin } from 'lucide-react';
+import { Search, Grid3X3, Map as MapIcon, SlidersHorizontal, X, Columns, Sparkles, MapPin, Heart } from 'lucide-react';
 import { toast } from 'sonner';
+import { useSaved } from '../context/SavedContext';
 
 interface PropertiesPageProps {
   onSearch: (query: string) => void;
@@ -57,7 +58,9 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
   // Sync local search query with URL search param
   useEffect(() => {
     setLocalSearchQuery(searchQuery);
-  }, [searchQuery]);  const [properties, setProperties] = useState<Property[]>(staticProperties);
+  }, [searchQuery]);
+
+  const [properties, setProperties] = useState<Property[]>(staticProperties);
   const [isLoading, setIsLoading] = useState(false);
   const [hoveredPropertyId, setHoveredPropertyId] = useState<string | null>(null);
   // Manual debouncing for map hover to prevent stuttering
@@ -111,22 +114,53 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
   const [instantBookOnly, setInstantBookOnly] = useState(false);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<'recommended' | 'price-low' | 'price-high' | 'rating'>('recommended');
+  const [showOnlySaved, setShowOnlySaved] = useState(false);
+  const { savedIds, isSaved } = useSaved();
   
   // New Distance/Radius State
   const [searchCenter, setSearchCenter] = useState<{ lat: number, lng: number } | null>(null);
   const [searchRadius, setSearchRadius] = useState(3000); // 3km default for better coverage
   const [searchCenterName, setSearchCenterName] = useState<string | null>(null);
+  const [selectedUniversity, setSelectedUniversity] = useState<string>('');
 
-  // Geocoding effect: Sync searchCenter with searchQuery
+  // University lookup map (shared with SearchFilters) 
+  const univLookup: Record<string, { lat: number, lng: number, name: string }> = {
+    'medicaps': { lat: 22.6202, lng: 75.8036, name: 'Medi-Caps University' },
+    'sgsits': { lat: 22.7230, lng: 75.8672, name: 'SGSITS' },
+    'davv': { lat: 22.7533, lng: 75.8937, name: 'DAVV' },
+    'renaissance': { lat: 22.6567, lng: 75.8234, name: 'Renaissance College' },
+    'nmims': { lat: 22.6841, lng: 75.8012, name: 'NMIMS Indore' },
+    'holkar': { lat: 22.7011, lng: 75.8710, name: 'Holkar Science College' },
+    'prestige': { lat: 22.7523, lng: 75.8856, name: 'Prestige Institute' },
+    'ips': { lat: 22.6547, lng: 75.8264, name: 'IPS Academy' },
+    'sage': { lat: 22.6368, lng: 75.8519, name: 'SAGE University' },
+    'symbiosis': { lat: 22.7530, lng: 75.7950, name: 'Symbiosis University (SUAS)' },
+    'oriental': { lat: 22.8028, lng: 75.8589, name: 'Oriental University' },
+    'acropolis': { lat: 22.7915, lng: 75.9328, name: 'Acropolis Institute' },
+    'iist': { lat: 22.6303, lng: 75.7800, name: 'IIST Indore' }
+  };
+
+  const handleUniversityChange = (id: string) => {
+    setSelectedUniversity(id);
+    if (id && univLookup[id]) {
+      setSearchCenter(univLookup[id]);
+      setSearchCenterName(univLookup[id].name);
+    } else {
+      setSearchCenter(null);
+      setSearchCenterName(null);
+    }
+  };
+
+  // Geocoding effect: Sync searchCenter with searchQuery (when typing, not via selector)
   useEffect(() => {
+    if (selectedUniversity) return; // University selector already set center
     const updateCenter = async () => {
       if (!searchQuery.trim()) {
         setSearchCenter(null);
         return;
       }
 
-      // 1. Local University Lookup - Precise Verified Coordinates
-      const univLookup: Record<string, { lat: number, lng: number, name: string }> = {
+      const localUnivLookup: Record<string, { lat: number, lng: number, name: string }> = {
         'medicaps': { lat: 22.6202, lng: 75.8036, name: 'Medi-Caps University' },
         'sgsits': { lat: 22.7230, lng: 75.8672, name: 'SGSITS' },
         'davv': { lat: 22.7533, lng: 75.8937, name: 'DAVV' },
@@ -143,21 +177,26 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
       };
 
       const queryLower = searchQuery.toLowerCase();
-      const matchedKey = Object.keys(univLookup).find(k => queryLower.includes(k));
+      const matchedKey = Object.keys(localUnivLookup).find(k => queryLower.includes(k));
 
       if (matchedKey) {
-        setSearchCenter(univLookup[matchedKey]);
-        setSearchCenterName(univLookup[matchedKey].name);
+        setSearchCenter(localUnivLookup[matchedKey]);
+        setSearchCenterName(localUnivLookup[matchedKey].name);
       }
     };
 
     updateCenter();
-  }, [searchQuery]);
+  }, [searchQuery, selectedUniversity]);
 
 
   // Apply filters and search
   const filteredProperties = useMemo(() => {
     let result = properties;
+
+    // Filter by saved if requested
+    if (showOnlySaved) {
+      result = result.filter(p => savedIds.includes(p.id));
+    }
 
     // Apply distance filter if center exists - This is now the PRIMARY search mechanism
     // when a specific location or university is found.
@@ -205,7 +244,7 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
     }
 
     return result;
-  }, [properties, searchQuery, selectedType, priceRange, selectedAmenities, instantBookOnly, verifiedOnly, sortBy, searchCenter, searchRadius]);
+  }, [properties, searchQuery, selectedType, priceRange, selectedAmenities, instantBookOnly, verifiedOnly, sortBy, searchCenter, searchRadius, showOnlySaved, savedIds]);
 
   const handleSearch = () => {
     setWasJustSelected(true);
@@ -248,8 +287,11 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
     setInstantBookOnly(false);
     setVerifiedOnly(false);
     setSearchCenter(null);
-    setSearchRadius(1000);
+    setSearchRadius(3000);
     setLocalSearchQuery('');
+    setSelectedUniversity('');
+    setSearchCenterName(null);
+    setShowOnlySaved(false);
     onSearch('');
     toast.info('Filters cleared');
   };
@@ -364,6 +406,8 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                 searchRadius={searchRadius}
                 onRadiusChange={setSearchRadius}
                 showRadius={!!searchCenter}
+                selectedUniversity={selectedUniversity}
+                onUniversityChange={handleUniversityChange}
                 onClear={clearFilters}
               />
             )}
@@ -383,6 +427,20 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
               </div>
               
               <div className="flex items-center gap-3 sm:gap-4">
+                {savedIds.length > 0 && (
+                  <button
+                    onClick={() => setShowOnlySaved(!showOnlySaved)}
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                      showOnlySaved 
+                        ? 'bg-wine-900 text-white shadow-lg shadow-wine-900/20' 
+                        : 'bg-gold-500/10 text-wine-900 hover:bg-gold-500/20'
+                    }`}
+                    title={showOnlySaved ? "Show all properties" : "Filter to show only your saved properties"}
+                  >
+                    <Heart className={`w-4 h-4 ${showOnlySaved ? 'fill-white' : ''}`} />
+                    <span>{showOnlySaved ? 'Showing Saved' : `Favorites (${savedIds.length})`}</span>
+                  </button>
+                )}
                 {activeFiltersCount > 0 && (
                   <button 
                     onClick={clearFilters}
@@ -432,7 +490,34 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
             </div>
 
             {/* Results */}
-            {viewMode === 'grid' ? (
+            {filteredProperties.length === 0 ? (
+              <div className="bg-white/50 backdrop-blur-md rounded-2xl p-12 text-center border border-gold-500/10 flex flex-col items-center">
+                <div className="w-16 h-16 bg-gold-500/10 rounded-full flex items-center justify-center mb-4">
+                  <Search className="w-8 h-8 text-gold-500" />
+                </div>
+                <h3 className="text-2xl font-serif text-wine-900 mb-2">No results found</h3>
+                <p className="text-wine-900/60 mb-6 max-w-md">
+                  We couldn't find any properties matching your current filters. Try adjusting your search or clearing all filters.
+                </p>
+                <div className="flex gap-4">
+                  <Button 
+                    onClick={clearFilters}
+                    className="bg-gold-500 hover:bg-gold-600 text-wine-100"
+                  >
+                    Clear All Filters
+                  </Button>
+                  {showOnlySaved && (
+                    <Button 
+                      variant="outline"
+                      onClick={() => setShowOnlySaved(false)}
+                      className="border-gold-500/20 text-wine-900"
+                    >
+                      Show All Properties
+                    </Button>
+                  )}
+                </div>
+              </div>
+            ) : viewMode === 'grid' ? (
               /* Grid View */
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredProperties.map((property) => (
@@ -440,6 +525,8 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                     key={property.id}
                     property={property}
                     onClick={() => navigate(`/property/${property.id}`)}
+                    searchCenter={searchCenter}
+                    searchCenterName={searchCenterName}
                   />
                 ))}
               </div>
@@ -465,9 +552,11 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                         onMouseEnter={() => handleHoverChange(property.id)}
                         onMouseLeave={() => handleHoverChange(null)}
                       >
-                        <PropertyCard
+                      <PropertyCard
                           property={property}
                           onClick={() => navigate(`/property/${property.id}`)}
+                          searchCenter={searchCenter}
+                          searchCenterName={searchCenterName}
                         />
                       </div>
                     ))}

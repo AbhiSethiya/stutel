@@ -17,6 +17,8 @@ export function RoomTypes() {
   const navigate = useNavigate();
 
   const [activeRoom, setActiveRoom] = useState(0);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -45,6 +47,25 @@ export function RoomTypes() {
   const nextRoom = () => setActiveRoom((prev) => (prev + 1) % roomTypes.length);
   const prevRoom = () => setActiveRoom((prev) => (prev - 1 + roomTypes.length) % roomTypes.length);
 
+  // Swipe logic
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > 50;
+    const isRightSwipe = distance < -50;
+    if (isLeftSwipe) nextRoom();
+    if (isRightSwipe) prevRoom();
+  };
+
   return (
     <section
       id="room-types"
@@ -70,15 +91,18 @@ export function RoomTypes() {
         </div>
 
         {/* Tabs */}
-        <div className="fade-up flex justify-center gap-2 mb-12 sm:mb-16 flex-wrap" style={{ transitionDelay: '0.1s' }}>
+        <div className="fade-up flex justify-center gap-3 mb-12 sm:mb-16 flex-wrap relative z-40" style={{ transitionDelay: '0.1s' }}>
           {roomTypes.map((r, i) => (
             <button
               key={r.id}
-              onClick={() => setActiveRoom(i)}
-              className={`px-4 sm:px-6 py-2.5 sm:py-3 rounded-sm text-xs sm:text-sm transition-all duration-300 ${
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveRoom(i);
+              }}
+              className={`px-5 sm:px-8 py-3 sm:py-3.5 rounded-full text-xs sm:text-sm font-bold tracking-tight transition-all duration-500 ${
                 i === activeRoom
-                  ? 'bg-gold-500 text-wine-900'
-                  : 'bg-gold-500/5 text-wine-900/70 hover:bg-gold-500/10 border border-gold-500/10'
+                  ? 'bg-gold-500 text-white shadow-xl scale-105'
+                  : 'bg-white/50 text-wine-900/40 hover:bg-white hover:text-wine-900 border border-gold-500/5 hover:border-gold-500/20'
               }`}
             >
               {r.name}
@@ -89,12 +113,12 @@ export function RoomTypes() {
         {/* Main Content */}
         <div className="grid lg:grid-cols-3 gap-8 lg:gap-12 items-center">
           {/* Left: Info */}
-          <div className="slide-in-left lg:col-span-1 order-2 lg:order-1">
+          <div className="slide-in-left lg:col-span-1 order-2 lg:order-1 relative z-30">
             {/* Price + Name */}
-            <div className="mb-8">
+            <div className="mb-8 p-6 lg:p-0 bg-white/30 lg:bg-transparent rounded-2xl backdrop-blur-sm lg:backdrop-blur-none border border-white/50 lg:border-none shadow-sm lg:shadow-none">
               <div className="flex flex-col gap-2 mb-3">
                 <div>
-                  <h2 className="font-serif text-h3 text-wine-900 leading-tight">{room.name}</h2>
+                  <h2 className="font-serif text-h3 text-wine-900 leading-tight transition-all duration-500">{room.name}</h2>
                   <span className="font-script text-xl text-gold-400">{room.subtitle}</span>
                 </div>
                 <div className="font-serif text-2xl text-gold-500/80 leading-none">{room.year}</div>
@@ -103,7 +127,7 @@ export function RoomTypes() {
             </div>
 
             {/* Description */}
-            <p className="text-wine-900/85 leading-relaxed mb-4">{room.description}</p>
+            <p className="text-wine-900/85 leading-relaxed mb-4 min-h-[4.5rem]">{room.description}</p>
             <p className="text-wine-900/65 leading-relaxed text-sm mb-8">{room.suitability}</p>
 
             {/* Room Specs */}
@@ -127,7 +151,7 @@ export function RoomTypes() {
             {/* CTA */}
             <button
               onClick={() => navigate('/properties')}
-              className="btn-primary rounded-sm flex items-center gap-2 group mt-4"
+              className="btn-primary rounded-full flex items-center gap-2 group mt-4 shadow-lg active:scale-95"
               aria-label="Explore Properties"
             >
               Explore Properties
@@ -136,53 +160,59 @@ export function RoomTypes() {
           </div>
 
           {/* Center: Image */}
-          <div className="lg:col-span-1 order-1 lg:order-2 flex justify-center relative z-10 py-8 lg:py-0">
-            <div className="relative mx-auto" style={{ width: 'min(100%, 320px)', height: 'min(450px, 60vh)' }}>
+          <div 
+            className="lg:col-span-1 order-1 lg:order-2 flex justify-center relative z-20 py-8 lg:py-0 cursor-pointer group/image active:scale-[0.98] transition-transform duration-300"
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEnd}
+            onClick={nextRoom}
+          >
+            <div className="relative mx-auto" style={{ width: 'min(100%, 340px)', height: 'min(480px, 60vh)' }}>
               {/* Glow */}
               <div className={`absolute inset-0 flex items-center justify-center pointer-events-none`}>
-                <div className={`w-48 h-48 ${room.glowColor} rounded-full blur-3xl transition-colors duration-700`} />
+                <div className={`w-64 h-64 ${room.glowColor} rounded-full blur-[80px] transition-colors duration-1000 opacity-60`} />
               </div>
 
               {/* Images */}
               {roomTypes.map((r, i) => (
-                <img
+                <div
                   key={r.id}
-                  src={r.image}
-                  alt={`${r.name} - ${r.subtitle} ${r.year}`}
-                  loading={i === 0 ? undefined : 'lazy'}
-                  style={r.filter ? { filter: r.filter } : undefined}
-                  className={`absolute inset-0 w-full h-full object-cover rounded-xl shadow-xl border border-wine-900/5 z-10 transition-all duration-700 ${
+                  className={`absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
                     i === activeRoom
-                      ? 'opacity-100 scale-100 translate-y-0'
+                      ? 'opacity-100 scale-100 translate-y-0 translate-z-0'
                       : i < activeRoom
-                        ? 'opacity-0 scale-90 -translate-y-6 pointer-events-none'
-                        : 'opacity-0 scale-90 translate-y-6 pointer-events-none'
+                        ? 'opacity-0 scale-90 -translate-y-12 pointer-events-none'
+                        : 'opacity-0 scale-90 translate-y-12 pointer-events-none'
                   }`}
-                />
+                  style={{ transformStyle: 'preserve-3d' }}
+                >
+                  <img
+                    src={r.image}
+                    alt={`${r.name} - ${r.subtitle} ${r.year}`}
+                    loading={i === 0 ? undefined : 'lazy'}
+                    style={r.filter ? { filter: r.filter } : undefined}
+                    className="w-full h-full object-cover rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-white/20"
+                  />
+                  {/* Floating badge */}
+                  {i === activeRoom && (
+                    <div className="absolute top-4 right-4 bg-gold-500 text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-lg animate-fade-in">
+                      Top Choice
+                    </div>
+                  )}
+                </div>
               ))}
 
-              {/* Switcher Arrows */}
-              <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4 z-20 bg-white shadow-md px-4 py-2 rounded-full border border-gold-500/10">
-                <button
-                  onClick={prevRoom}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-wine-900 hover:bg-gold-500/10 transition-all duration-300"
-                  aria-label="Previous room"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <span className="text-sm text-wine-900/80 font-serif tabular-nums whitespace-nowrap">
-                  {activeRoom + 1} / {roomTypes.length}
-                </span>
-                <button
-                  onClick={nextRoom}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-wine-900 hover:bg-gold-500/10 transition-all duration-300"
-                  aria-label="Next room"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+              {/* Mobile Swipe Hint */}
+              <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40 lg:hidden font-sans uppercase tracking-[0.3em] text-[8px]">
+                <div className="flex gap-4">
+                  <ChevronLeft className="w-3 h-3 animate-pulse" />
+                  <span>Swipe or Tap</span>
+                  <ChevronRight className="w-3 h-3 animate-pulse" />
+                </div>
               </div>
             </div>
           </div>
+
 
           {/* Right: Features + Quote */}
           <div className="slide-in-right lg:col-span-1 order-3">

@@ -29,6 +29,7 @@ import { AdminDashboard } from './pages/AdminDashboard';
 import { BlogPage } from './pages/BlogPage';
 import { BlogPostPage } from './pages/BlogPostPage';
 import { AuthProvider } from './context/AuthContext';
+import { SavedProvider } from './context/SavedContext';
 import { Toaster } from './components/ui/sonner';
 import { Analytics } from '@vercel/analytics/react';
 
@@ -145,12 +146,14 @@ function App() {
     <ErrorBoundary>
       <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
         <HelmetProvider>
-          <BrowserRouter>
+          <SavedProvider>
+        <BrowserRouter>
             <AuthProvider>
               <AppContent />
               <Analytics />
             </AuthProvider>
           </BrowserRouter>
+      </SavedProvider>
         </HelmetProvider>
       </GoogleOAuthProvider>
     </ErrorBoundary>

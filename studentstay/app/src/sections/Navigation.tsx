@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Menu, X, ChevronDown, Wine, Home as HomeIcon, BookOpen, Newspaper, Users, Mail, Search, Building2, User, LogOut } from 'lucide-react';
+import { Menu, X, ChevronDown, Wine, Home as HomeIcon, BookOpen, Newspaper, Users, Mail, Search, Building2, User, LogOut, Heart } from 'lucide-react';
 import { navigationConfig } from '../config';
 import { Input } from '../components/ui/input';
 import { useAuth } from '../context/AuthContext';
+import { useSaved } from '../context/SavedContext';
 
 // Icon lookup map for dynamic icon resolution from config strings
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -16,6 +17,7 @@ interface NavigationProps {
 
 export function Navigation({ onSearch }: NavigationProps) {
   const { user, isAuthenticated, logout } = useAuth();
+  const { savedCount } = useSaved();
   const navigate = useNavigate();
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -176,6 +178,31 @@ export function Navigation({ onSearch }: NavigationProps) {
 
         {/* Right Side Actions */}
         <div className="hidden lg:flex items-center gap-3">
+          {/* Favorites Button */}
+          <button
+            onClick={() => {
+              if (isAuthenticated) {
+                navigate('/dashboard#saved');
+                // Small hack to ensure we scroll to the section
+                setTimeout(() => {
+                  const el = document.getElementById('saved-properties');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }, 100);
+              } else {
+                navigate('/login');
+              }
+            }}
+            className={`relative p-2 transition-colors ${!isScrolled && isHomePage ? 'text-white hover:text-gold-500' : 'text-wine-900/60 hover:text-gold-500'}`}
+            title="Saved Properties"
+          >
+            <Heart className={`w-5 h-5 ${savedCount > 0 ? 'fill-current text-gold-500' : ''}`} />
+            {savedCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-gold-500 text-wine-100 text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center shadow-sm">
+                {savedCount}
+              </span>
+            )}
+          </button>
+
           {/* Search Button */}
           <div className="relative">
             {showSearch ? (

@@ -5,8 +5,11 @@ import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { MapPin, Search, Pencil, X, Phone, User as UserIcon, Check } from 'lucide-react';
+import { MapPin, Search, Pencil, X, Phone, User as UserIcon, Check, Heart } from 'lucide-react';
 import { toast } from 'sonner';
+import { useSaved } from '../context/SavedContext';
+import { properties as staticProperties, type Property } from '../data/properties';
+import { PropertyCard } from '../components/PropertyCard';
 
 interface Booking {
   id: number;
@@ -29,6 +32,8 @@ export function UserDashboard() {
   const [editName, setEditName] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const { savedIds } = useSaved();
+  const [allProperties, setAllProperties] = useState<Property[]>(staticProperties);
   const API_URL = import.meta.env.VITE_API_URL || '';
 
   useEffect(() => {
@@ -58,10 +63,26 @@ export function UserDashboard() {
       }
     };
 
+    const fetchProperties = async () => {
+      if (!API_URL) return;
+      try {
+        const res = await fetch(`${API_URL}/api/properties`);
+        if (res.ok) {
+          const data = await res.json();
+          setAllProperties(data.properties || staticProperties);
+        }
+      } catch (err) {
+        console.error('Failed to fetch properties', err);
+      }
+    };
+
     if (token) {
       fetchBookings();
+      fetchProperties();
     }
   }, [token]);
+
+  const savedProperties = allProperties.filter(p => savedIds.includes(p.id));
 
   const handleSaveProfile = async () => {
     setIsSaving(true);
@@ -184,6 +205,42 @@ export function UserDashboard() {
                   )}
                 </Button>
               </div>
+            </div>
+          )}
+        </div>
+
+        {/* Saved Properties Section */}
+        <div id="saved-properties" className="mb-12 scroll-mt-28">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-2xl font-serif text-wine-900 flex items-center gap-2">
+              <Heart className="w-6 h-6 text-gold-500 fill-gold-500" />
+              Your Saved Properties
+            </h2>
+            {savedProperties.length > 0 && (
+              <span className="text-wine-900/40 text-sm">{savedProperties.length} properties saved</span>
+            )}
+          </div>
+
+          {savedProperties.length === 0 ? (
+            <div className="bg-white/40 rounded-2xl p-8 border border-gold-500/10 text-center flex flex-col items-center">
+              <p className="text-wine-900/60 mb-4">You haven't saved any properties yet.</p>
+              <Button 
+                variant="outline"
+                onClick={() => navigate('/properties')}
+                className="border-gold-500/20 text-gold-500 hover:bg-gold-500/5"
+              >
+                Browse Properties
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {savedProperties.map(property => (
+                <PropertyCard 
+                  key={property.id} 
+                  property={property} 
+                  onClick={() => navigate(`/property/${property.id}`)}
+                />
+              ))}
             </div>
           )}
         </div>

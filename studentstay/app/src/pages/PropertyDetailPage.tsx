@@ -42,6 +42,8 @@ import {
   Trash2,
   Edit3,
   AlertTriangle,
+  Eye,
+  Sparkles,
   Settings
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -345,110 +347,157 @@ export function PropertyDetailPage() {
       </div>
 
       <div className="container-custom py-8">
-        {/* Image Gallery */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
-          {/* Main Image */}
-          <div className="aspect-[4/3] lg:aspect-auto rounded-xl overflow-hidden bg-gold-500/5">
+        {/* Cinematic Image Gallery */}
+        <div className="grid grid-cols-4 grid-rows-2 gap-2 mb-8 h-[420px] lg:h-[520px] rounded-2xl overflow-hidden">
+          {/* Main large image */}
+          <div
+            className="col-span-4 lg:col-span-2 row-span-2 relative cursor-pointer group"
+            onClick={() => setSelectedImage(0)}
+          >
             <img
-              src={propertyImages[selectedImage] || fallbackImage}
+              src={propertyImages[0] || fallbackImage}
               alt={property.title || 'Property'}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover group-hover:brightness-90 transition-all duration-300"
             />
           </div>
 
-          {/* Thumbnail Grid */}
-          <div className="grid grid-cols-2 gap-2">
-            {propertyImages.slice(0, 4).map((image, idx) => (
-              <button
-                key={idx}
-                onClick={() => setSelectedImage(idx)}
-                className={`aspect-square rounded-lg overflow-hidden border-2 transition-all ${selectedImage === idx ? 'border-gold-500' : 'border-transparent hover:border-white/30'
-                  }`}
-              >
-                <img src={image || fallbackImage} alt={`${property.title || 'Property'} ${idx + 1}`} className="w-full h-full object-cover" />
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Header Info */}
-        <div className="flex flex-col lg:flex-row justify-between items-start gap-6 mb-8">
-          <div className="flex-1">
-            <div className="flex items-center gap-3 mb-3">
-              <Badge className="bg-gold-500 text-wine-100 capitalize">{property.type || 'Stay'}</Badge>
-              {property.verified && (
-                <Badge variant="outline" className="border-blue-500 text-blue-400">
-                  <Check className="w-3 h-3 mr-1" />
-                  Verified
-                </Badge>
+          {/* Thumbnail grid right side */}
+          {propertyImages.slice(1, 5).map((image, idx) => (
+            <div
+              key={idx + 1}
+              className="col-span-2 lg:col-span-1 relative cursor-pointer group"
+              onClick={() => setSelectedImage(idx + 1)}
+            >
+              <img
+                src={image || fallbackImage}
+                alt={`${property.title || 'Property'} view ${idx + 2}`}
+                className="w-full h-full object-cover group-hover:brightness-90 transition-all duration-300"
+              />
+              {selectedImage === idx + 1 && (
+                <div className="absolute inset-0 ring-4 ring-inset ring-gold-500/80 pointer-events-none" />
               )}
-              {property.availability?.instantBook && (
-                <Badge variant="outline" className="border-green-500 text-green-400">
-                  <Check className="w-3 h-3 mr-1" />
-                  Instant Book
-                </Badge>
-              )}
-            </div>
-
-            <h1 className="text-3xl lg:text-4xl font-serif text-wine-900 mb-3">{property.title || 'Student Stay'}</h1>
-
-            <div className="flex items-center gap-2 text-wine-900/60 mb-4">
-              <MapPin className="w-5 h-5" />
-              <span>{property.location?.address || 'Indore Region'}, {property.location?.city || 'Indore'}</span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-              <div className="flex items-center gap-2">
-                <Star className="w-5 h-5 fill-gold-500 text-gold-500" />
-                <span className="text-wine-900 font-medium">{property.rating?.overall || 0}</span>
-                <span className="text-wine-900/60">({property.rating?.totalReviews || 0} reviews)</span>
-              </div>
-              {property.location?.distanceToUniversity && (
-                <div className="flex items-center gap-2 text-wine-900/60 text-sm">
-                  <MapPin className="w-4 h-4 flex-shrink-0" />
-                  <span className="line-clamp-1">{property.location.distanceToUniversity} from {property.location.nearUniversity}</span>
+              {idx === 3 && propertyImages.length > 5 && (
+                <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                  <span className="text-white font-semibold text-sm">+{propertyImages.length - 5} more</span>
                 </div>
               )}
             </div>
-          </div>
+          ))}
 
-          {/* Price Card */}
-          <div className="bg-white/80 rounded-xl p-6 border border-gold-500/10 w-full lg:w-80">
-            <div className="mb-4">
-              <span className="text-3xl font-serif text-wine-900">
-                ₹{(property.price?.min || 0).toLocaleString('en-IN')}/{property.price?.period === 'month' ? 'mo' : (property.price?.period || 'mo')}
-              </span>
-              {property.price?.min !== property.price?.max && (
-                <span className="text-wine-900/60"> - {formatPrice(property.price?.max || 0, property.price?.period || 'mo')}</span>
+          {/* Fill missing spots if fewer than 5 images */}
+          {Array.from({ length: Math.max(0, 4 - (propertyImages.length - 1)) }).map((_, i) => (
+            <div key={`empty-${i}`} className="col-span-2 lg:col-span-1 bg-gold-500/5 flex items-center justify-center">
+              <MapPin className="w-8 h-8 text-gold-500/20" />
+            </div>
+          ))}
+        </div>
+
+        {/* Fullscreen image lightbox */}
+        {selectedImage > 0 && (
+          <div
+            className="fixed inset-0 z-[200] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setSelectedImage(0)}
+          >
+            <img
+              src={propertyImages[selectedImage] || fallbackImage}
+              alt="Full view"
+              className="max-w-full max-h-full rounded-xl object-contain shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>
+        )}
+
+        {/* Header Info */}
+        <div className="flex flex-col lg:flex-row justify-between items-start gap-6 mb-8">
+          <div className="flex-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-4">
+              <Badge className="bg-gold-500 text-wine-100 capitalize px-3">{property.type || 'Stay'}</Badge>
+              {property.verified && (
+                <Badge variant="outline" className="border-blue-500 text-blue-500">
+                  <Check className="w-3 h-3 mr-1" />Verified
+                </Badge>
+              )}
+              {property.availability?.instantBook && (
+                <Badge variant="outline" className="border-green-500 text-green-500">
+                  <Check className="w-3 h-3 mr-1" />Instant Book
+                </Badge>
               )}
             </div>
 
-            <div className="space-y-2 mb-6 text-sm">
-              <div className="flex justify-between text-wine-900/60">
-                <span>Deposit</span>
-                <span className="text-wine-900">₹{(property.price?.deposit || 0).toLocaleString('en-IN')}</span>
-              </div>
-              <div className="flex justify-between text-wine-900/60">
-                <span>Utilities</span>
-                <span className="text-wine-900 capitalize">{property.price?.utilities || 'Included'}</span>
-              </div>
-              <div className="flex justify-between text-wine-900/60">
-                <span>Min Stay</span>
-                <span className="text-wine-900">{property.availability?.minimumStay || '1 month'}</span>
-              </div>
+            <h1 className="text-3xl lg:text-4xl xl:text-5xl font-serif text-wine-900 mb-4 leading-tight">{property.title || 'Student Stay'}</h1>
+
+            <div className="flex items-center gap-2 text-wine-900/60 mb-5">
+              <MapPin className="w-5 h-5 text-gold-500 shrink-0" />
+              <span>{property.location?.address || 'Indore Region'}, {property.location?.city || 'Indore'}</span>
             </div>
 
-            <Button
-              onClick={handleBook}
-              className="w-full bg-gold-500 hover:bg-gold-600 text-wine-100 font-medium h-12"
-            >
-              <Calendar className="w-5 h-5 mr-2" />
-              Book Now
-            </Button>
+            <div className="flex flex-wrap items-center gap-5 pb-5 border-b border-gold-500/10 mb-6">
+              <div className="flex items-center gap-1.5">
+                <Star className="w-5 h-5 fill-gold-500 text-gold-500" />
+                <span className="text-wine-900 font-bold">{property.rating?.overall || 0}</span>
+                <span className="text-wine-900/50 text-sm">({property.rating?.totalReviews || 0} reviews)</span>
+              </div>
+              {property.location?.distanceToUniversity && (
+                <div className="flex items-center gap-1.5 text-wine-900/60 text-sm">
+                  <MapPin className="w-4 h-4 text-gold-400 shrink-0" />
+                  <span>{property.location.distanceToUniversity} from {property.location.nearUniversity}</span>
+                </div>
+              )}
+            </div>
 
-            <p className="text-center text-wine-900/40 text-xs mt-3">
-              You won't be charged yet
-            </p>
+            {/* Quick Highlights */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[
+                { icon: Bed, label: 'Room Types', value: (property.rooms?.length || 0).toString() },
+                { icon: Users, label: 'Max Guests', value: (property.rooms && property.rooms.length > 0 ? Math.max(...property.rooms.map((r: any) => r.maxOccupancy || 1)) : 1).toString() },
+                { icon: Calendar, label: 'Min Stay', value: property.availability?.minimumStay || '1 month' },
+                { icon: Clock, label: 'Response', value: property.owner?.responseTime || 'N/A' },
+              ].map(({ icon: Icon, label, value }) => (
+                <div key={label} className="flex flex-col items-center bg-gold-500/5 rounded-xl p-4 border border-gold-500/10 text-center">
+                  <Icon className="w-5 h-5 text-gold-400 mb-2" />
+                  <p className="text-wine-900 font-semibold text-sm">{value}</p>
+                  <p className="text-wine-900/50 text-xs">{label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Premium Sticky Price Card */}
+          <div className="w-full lg:w-[340px] xl:w-[380px] flex-shrink-0 lg:sticky lg:top-28">
+            <div className="bg-white rounded-2xl shadow-xl shadow-gold-500/10 border border-gold-500/15 overflow-hidden">
+              <div className="bg-gradient-to-br from-wine-900 to-wine-800 p-6 text-white">
+                <p className="text-gold-400/70 text-xs uppercase tracking-widest mb-1">Starting from</p>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-4xl font-serif text-white">₹{(property.price?.min || 0).toLocaleString('en-IN')}</span>
+                  <span className="text-gold-400/70 text-sm">/{property.price?.period === 'month' ? 'mo' : (property.price?.period || 'mo')}</span>
+                </div>
+                {property.price?.min !== property.price?.max && (
+                  <p className="text-gold-400/60 text-sm mt-1">Up to ₹{(property.price?.max || 0).toLocaleString('en-IN')}/mo</p>
+                )}
+              </div>
+              <div className="p-6 space-y-4">
+                <div className="space-y-0 divide-y divide-gold-500/8">
+                  {[
+                    { label: 'Deposit', value: `₹${(property.price?.deposit || 0).toLocaleString('en-IN')}` },
+                    { label: 'Utilities', value: property.price?.utilities || 'Included' },
+                    { label: 'Min. Stay', value: property.availability?.minimumStay || '1 month' },
+                  ].map(item => (
+                    <div key={item.label} className="flex justify-between text-sm py-3">
+                      <span className="text-wine-900/60">{item.label}</span>
+                      <span className="text-wine-900 font-semibold capitalize">{item.value}</span>
+                    </div>
+                  ))}
+                </div>
+                <Button
+                  onClick={handleBook}
+                  className="w-full bg-gold-500 hover:bg-gold-600 text-wine-100 font-semibold h-12 text-base shadow-lg shadow-gold-500/20"
+                >
+                  <Calendar className="w-5 h-5 mr-2" />
+                  Book Now
+                </Button>
+                <p className="text-center text-wine-900/30 text-xs">You won't be charged yet</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -469,31 +518,7 @@ export function PropertyDetailPage() {
             {/* Description */}
             <div className="bg-white/80 rounded-xl p-6 border border-gold-500/10">
               <h2 className="text-xl font-serif text-wine-900 mb-4">About this property</h2>
-              <p className="text-wine-900/70 leading-relaxed">{property.description}</p>
-            </div>
-
-            {/* Quick Info */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-white/80 rounded-xl p-4 border border-gold-500/10 text-center">
-                <Bed className="w-6 h-6 text-gold-400 mx-auto mb-2" />
-                <p className="text-wine-900 font-medium">{property.rooms?.length || 0}</p>
-                <p className="text-wine-900/60 text-sm">Room Types</p>
-              </div>
-              <div className="bg-white/80 rounded-xl p-4 border border-gold-500/10 text-center">
-                <Users className="w-6 h-6 text-gold-400 mx-auto mb-2" />
-                <p className="text-wine-900 font-medium">{property.rooms && property.rooms.length > 0 ? Math.max(...property.rooms.map(r => r.maxOccupancy || 1)) : 1}</p>
-                <p className="text-wine-900/60 text-sm">Max Guests</p>
-              </div>
-              <div className="bg-white/80 rounded-xl p-4 border border-gold-500/10 text-center">
-                <Calendar className="w-6 h-6 text-gold-400 mx-auto mb-2" />
-                <p className="text-wine-900 font-medium">{property.availability?.minimumStay || '1 month'}</p>
-                <p className="text-wine-900/60 text-sm">Min Stay</p>
-              </div>
-              <div className="bg-white/80 rounded-xl p-4 border border-gold-500/10 text-center">
-                <Clock className="w-6 h-6 text-gold-400 mx-auto mb-2" />
-                <p className="text-wine-900 font-medium">{property.owner?.responseTime || 'N/A'}</p>
-                <p className="text-wine-900/60 text-sm">Response</p>
-              </div>
+              <p className="text-wine-900/70 leading-relaxed whitespace-pre-line">{property.description}</p>
             </div>
 
             {/* Features */}
@@ -528,21 +553,34 @@ export function PropertyDetailPage() {
             <OwnerCard owner={property.owner} />
           </TabsContent>
 
-          {/* Amenities Tab */}
-          <TabsContent value="amenities">
-            <div className="bg-white/80 rounded-xl p-6 border border-gold-500/10">
-              <h2 className="text-xl font-serif text-wine-900 mb-6">What this place offers</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <TabsContent value="amenities" className="mt-6">
+            <div className="bg-white/80 rounded-2xl p-8 border border-gold-500/10 shadow-sm">
+              <div className="flex items-center gap-3 mb-8 pb-4 border-b border-gold-500/5">
+                <div className="w-10 h-10 bg-gold-500/10 rounded-xl flex items-center justify-center">
+                  <Sparkles className="w-5 h-5 text-gold-500" />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-serif text-wine-900">What this place offers</h2>
+                  <p className="text-wine-900/40 text-sm">Everything you need for a comfortable stay</p>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-10">
                 {Object.entries(amenitiesByCategory).map(([category, amenities]) => (
-                  <div key={category}>
-                    <h3 className="text-wine-900 font-medium mb-4 capitalize">{category}</h3>
-                    <div className="space-y-3">
+                  <div key={category} className="space-y-5">
+                    <div className="flex items-center gap-2">
+                      <div className="w-1 h-4 bg-gold-500 rounded-full" />
+                      <h3 className="text-xs font-bold uppercase tracking-widest text-wine-900/40">{category}</h3>
+                    </div>
+                    <div className="space-y-4">
                       {amenities.map((amenity, idx) => {
                         const Icon = iconMap[amenity.name] || Check;
                         return (
-                          <div key={idx} className="flex items-center gap-3">
-                            <Icon className="w-5 h-5 text-wine-900/60" />
-                            <span className="text-wine-900/80">{amenity.name}</span>
+                          <div key={idx} className="flex items-center gap-4 group">
+                            <div className="w-10 h-10 bg-gold-500/5 rounded-lg flex items-center justify-center text-wine-900/40 group-hover:text-gold-500 group-hover:bg-gold-500/10 transition-all">
+                              <Icon className="w-5 h-5" />
+                            </div>
+                            <span className="text-wine-900/70 group-hover:text-wine-900 transition-colors">{amenity.name}</span>
                           </div>
                         );
                       })}
