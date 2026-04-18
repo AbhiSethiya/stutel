@@ -39,6 +39,7 @@ export function SEO({
       <meta name="keywords" content={metaKeywords} />
       <link rel="canonical" href={url} />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+      <meta name="google-site-verification" content="Vx2xA153TJu-zPj9Lrh9QdszuTQbyhI01pC4BMsOA2I" />
 
       {/* Open Graph / Facebook */}
       <meta property="og:type" content={ogType} />
