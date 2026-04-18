@@ -13,8 +13,8 @@ interface SEOProps {
 const DEFAULT_TITLE = 'Stutel Indore | Premium Student Housing & PGs in Indore';
 const DEFAULT_DESCRIPTION = 'Find the best student accommodation, hostels, and PGs in Indore. Verified listings near major universities like IIT Indore, IIM Indore, and DAVV. Book your perfect stay today.';
 const DEFAULT_KEYWORDS = 'student accommodation Indore, PG in Indore, hostels Indore, student living, Stutel, near IIT Indore, near IIM Indore, Bhanwarkuan, Vijay Nagar';
-const DEFAULT_OG_IMAGE = 'https://stutel.in/images/og-image.jpg'; // Placeholder for site-wide OG image
-const SITE_URL = 'https://stutel.in';
+const DEFAULT_OG_IMAGE = 'https://stutel.vercel.app/images/og-image.jpg'; // Placeholder for site-wide OG image
+const SITE_URL = 'https://stutel.vercel.app';
 
 export function SEO({
   title,
