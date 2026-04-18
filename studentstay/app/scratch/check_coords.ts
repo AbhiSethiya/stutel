@@ -15,7 +15,7 @@ async function checkCoordinates() {
         console.log(`Property: ${p.title}`);
         console.log(`Location JSON: ${JSON.stringify(p.location_json)}`);
     });
-  } catch (err) {
+  } catch (err: any) {
     console.error('Error checking coords:', err.message);
   } finally {
     await pool.end();

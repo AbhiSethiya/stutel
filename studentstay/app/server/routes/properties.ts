@@ -49,6 +49,7 @@ router.get('/', async (req: Request, res: Response): Promise<void> => {
     const properties = rows.map((row) => ({
       ...row,
       shortDescription: row.short_description,
+      mainImage: row.main_image,
       location: row.location_json,
       images: row.images_json,
       price: row.price_json,
@@ -85,6 +86,7 @@ router.get('/me', authMiddleware, async (req: AuthRequest, res: Response): Promi
     
     const properties = result.rows.map((row) => ({
       ...row,
+      mainImage: row.main_image,
       location: row.location_json,
       images: row.images_json,
       price: row.price_json,
@@ -174,6 +176,7 @@ router.get('/:id', async (req: Request, res: Response): Promise<void> => {
     const property = {
       ...row,
       shortDescription: row.short_description,
+      mainImage: row.main_image,
       location: row.location_json,
       images: row.images_json,
       price: row.price_json,

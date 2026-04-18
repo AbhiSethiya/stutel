@@ -30,6 +30,7 @@ import { BlogPage } from './pages/BlogPage';
 import { BlogPostPage } from './pages/BlogPostPage';
 import { AuthProvider } from './context/AuthContext';
 import { Toaster } from './components/ui/sonner';
+import { Analytics } from '@vercel/analytics/react';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
@@ -147,6 +148,7 @@ function App() {
           <BrowserRouter>
             <AuthProvider>
               <AppContent />
+              <Analytics />
             </AuthProvider>
           </BrowserRouter>
         </HelmetProvider>

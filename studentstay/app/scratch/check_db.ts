@@ -16,7 +16,7 @@ async function checkDatabase() {
     
     const users = await pool.query("SELECT email, role FROM users LIMIT 10");
     console.log('Sample Users:', users.rows);
-  } catch (err) {
+  } catch (err: any) {
     console.error('Error checking DB:', err.message);
   } finally {
     await pool.end();

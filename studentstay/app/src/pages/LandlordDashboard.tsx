@@ -246,15 +246,38 @@ export function LandlordDashboard() {
                       <option value="apartment">Apartment</option>
                     </select>
                   </div>
-                  <div className="space-y-2">
-                    <Label className="text-wine-900/80 text-sm">Main Image URL</Label>
-                    <Input
-                      value={editingProperty.mainImage || ''}
-                      onChange={(e) => updateEditField('mainImage', e.target.value)}
-                      className="bg-gold-500/5 border-gold-500/15 text-wine-900 rounded-xl"
-                      placeholder="https://..."
-                    />
-                  </div>
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label className="text-wine-900/80 text-sm">Main Image URL</Label>
+                        <Input
+                          value={editingProperty.mainImage || ''}
+                          onChange={(e) => updateEditField('mainImage', e.target.value)}
+                          className="bg-gold-500/5 border-gold-500/15 text-wine-900 rounded-xl"
+                          placeholder="https://..."
+                        />
+                      </div>
+
+                      {/* Image Preview */}
+                      <div className="relative aspect-video rounded-xl overflow-hidden bg-gold-500/5 border border-gold-500/10">
+                        {editingProperty.mainImage ? (
+                          <img 
+                            src={editingProperty.mainImage} 
+                            alt="Property preview" 
+                            className="w-full h-full object-cover transition-opacity duration-300"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?q=80&w=1000&auto=format&fit=crop';
+                            }}
+                          />
+                        ) : (
+                          <div className="absolute inset-0 flex flex-col items-center justify-center text-wine-900/20 gap-2">
+                            <div className="w-12 h-12 rounded-full bg-gold-500/5 flex items-center justify-center">
+                              <Save className="w-6 h-6" />
+                            </div>
+                            <p className="text-xs font-medium">Add an image URL to see preview</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                 </div>
               </div>
 

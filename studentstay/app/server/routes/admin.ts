@@ -128,7 +128,7 @@ router.post('/users/bulk-delete', async (req: AuthRequest, res: Response) => {
 // ─── GET /api/admin/properties ──────────────────────────────────────────────
 router.get('/properties', async (req: AuthRequest, res: Response) => {
   try {
-    const result = await db.query('SELECT id, title, type, price_json, owner_json, created_at, views FROM properties ORDER BY created_at DESC');
+    const result = await db.query('SELECT id, title, type, price_json, owner_json, created_at, views, main_image, images_json FROM properties ORDER BY created_at DESC');
     
     const properties = result.rows.map(r => ({
       id: r.id,
@@ -137,7 +137,9 @@ router.get('/properties', async (req: AuthRequest, res: Response) => {
       price: r.price_json,
       owner: r.owner_json.name,
       createdAt: r.created_at,
-      views: r.views
+      views: r.views,
+      mainImage: r.main_image,
+      images: r.images_json
     }));
     
     res.json({ properties });
