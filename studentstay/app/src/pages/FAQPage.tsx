@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
+import { SEO } from '../components/SEO';
 import { useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, ChevronDown, ChevronUp, MessageCircle } from 'lucide-react';
 import { Button } from '../components/ui/button';
 
@@ -110,12 +110,11 @@ export function FAQPage() {
 
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-24 pb-12">
-      <Helmet>
-        <title>FAQs | Student Housing Indore | Stutel Support</title>
-        <meta name="description" content="Frequently asked questions about student accommodation in Indore. Learn about booking, deposits, amenities, and safe living with Stutel." />
-        <meta property="og:title" content="FAQs | Stutel Support" />
-        <meta property="og:description" content="Find answers to common questions about finding and booking student stays in Indore." />
-      </Helmet>
+      <SEO 
+        title="Frequently Asked Questions | Stutel Help Center"
+        description="Find answers to common questions about booking, payments, and living in Stutel student accommodation in Indore."
+        keywords="FAQ student housing, Indore PG help, booking student rooms Indore"
+      />
       <div className="container-custom max-w-4xl">
         {/* Back Button */}
         <Button 

@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { properties as staticProperties, type Property } from '../data/properties';
+import { SEO } from '../components/SEO';
+import { generateAccommodationSchema } from '../lib/seo-utils';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -257,6 +259,26 @@ export function PropertyDetailPage() {
 
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-20 pb-12">
+      <SEO 
+        title={property.title}
+        description={property.description?.substring(0, 160)}
+        ogImage={property.mainImage || property.images?.[0]}
+        keywords={`${property.title}, student accommodation ${property.location?.city || 'Indore'}, PG in ${property.location?.address || 'Indore'}`}
+        structuredData={generateAccommodationSchema({
+          name: property.title,
+          description: property.description,
+          image: property.mainImage || property.images?.[0] || '',
+          address: {
+            streetAddress: property.location?.address || '',
+            addressLocality: property.location?.city || 'Indore',
+            addressRegion: property.location?.state || 'MP',
+            postalCode: property.location?.zipCode || '',
+            addressCountry: 'IN'
+          },
+          priceRange: `₹${property.price?.min} - ₹${property.price?.max}`,
+          telephone: property.owner?.phone
+        })}
+      />
       {/* Admin Quick Actions Bar */}
       {isAdmin && (
         <div className="bg-wine-900 text-gold-400 border-b border-gold-500/20 px-4 py-3 sticky top-[72px] z-50 shadow-lg">

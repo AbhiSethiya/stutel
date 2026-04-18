@@ -500,16 +500,16 @@ export const newsConfig: NewsConfig = {
       category: "Finance",
       content: `Managing finances as a student in Indore can be challenging, but with a bit of planning, you can live comfortably without breaking the bank. Here are our top 10 tips:
 
-1. **Understand Your Expenses**: Track every rupee for a month to see where your money goes.
-2. **Choose Affordable Areas**: Places like Bhawarkua and Rau offer great student-friendly prices.
-3. **Use Public Transport**: Indore's iBus and city buses are cost-effective and reliable.
-4. **Eat Local**: Mess food and local street food are not only delicious but also easy on the wallet.
-5. **Student Discounts**: Always carry your ID card. Many cafes and bookshops in Indore offer student rates.
-6. **Buy Second-Hand Books**: Visit Khajuri Bazaar for used textbooks at a fraction of the cost.
-7. **Set a Weekly Limit**: Decide on a spending limit for non-essentials and stick to it.
-8. **Shared Accommodation**: Sharing a room or apartment significantly reduces your biggest expense.
-9. **Cook Occasionally**: Even simple meals like Maggi or poha made at home save money over time.
-10. **Plan Your Travel**: Book train or bus tickets well in advance for holidays.`
+1.  Understand Your Expenses : Track every rupee for a month to see where your money goes.
+2.  Choose Affordable Areas : Places like Bhawarkua and Rau offer great student-friendly prices.
+3.  Use Public Transport : Indore's iBus and city buses are cost-effective and reliable.
+4.  Eat Local : Mess food and local street food are not only delicious but also easy on the wallet.
+5.  Student Discounts : Always carry your ID card. Many cafes and bookshops in Indore offer student rates.
+6.  Buy Second-Hand Books : Visit Khajuri Bazaar for used textbooks at a fraction of the cost.
+7.  Set a Weekly Limit : Decide on a spending limit for non-essentials and stick to it.
+8.  Shared Accommodation : Sharing a room or apartment significantly reduces your biggest expense.
+9.  Cook Occasionally : Even simple meals like Maggi or poha made at home save money over time.
+10.  Plan Your Travel : Book train or bus tickets well in advance for holidays.`
     },
     {
       id: 2,
@@ -520,12 +520,12 @@ export const newsConfig: NewsConfig = {
       category: "Lifestyle",
       content: `Living with roommates is a core part of the student experience in Indore. Whether you're in a PG in Vijay Nagar or a hostel near DAVV, these tips will help you stay on good terms:
 
-- **Communication is Key**: If something bothers you, speak up politely before it becomes a major issue.
-- **Set Ground Rules early**: Discuss cleaning schedules, guest policies, and noise levels within the first week.
-- **Respect Personal Space**: Even in a shared room, everyone needs a moment of privacy.
-- **Share the Load**: If you use shared dishes or spaces, clean up immediately.
-- **Be Mindful of Noise**: Late-night study sessions or calls should be handled with headphones.
-- **Financial Transparency**: Be clear and prompt about splitting bills or common expenses.`
+-  Communication is Key : If something bothers you, speak up politely before it becomes a major issue.
+-  Set Ground Rules early : Discuss cleaning schedules, guest policies, and noise levels within the first week.
+-  Respect Personal Space : Even in a shared room, everyone needs a moment of privacy.
+-  Share the Load : If you use shared dishes or spaces, clean up immediately.
+-  Be Mindful of Noise : Late-night study sessions or calls should be handled with headphones.
+-  Financial Transparency : Be clear and prompt about splitting bills or common expenses.`
     },
     {
       id: 3,
@@ -536,11 +536,11 @@ export const newsConfig: NewsConfig = {
       category: "Study Tips",
       content: `Your room in Indore is more than just a place to sleep—it's your base of operations. Here's how to optimize it for study:
 
-1. **Lighting Matters**: Position your desk near a window for natural light, and get a good desk lamp for night sessions.
-2. **Ergonomic Setup**: A comfortable chair and the right desk height prevent fatigue.
-3. **Minimize Distractions**: Use noise-canceling headphones if your hostel is loud.
-4. **Organize Your Materials**: Keep your notes, books, and stationery within reach but tidy.
-5. **Personalize Gently**: A few plants or photos can make the space more inviting without being cluttered.`
+1.  Lighting Matters : Position your desk near a window for natural light, and get a good desk lamp for night sessions.
+2.  Ergonomic Setup : A comfortable chair and the right desk height prevent fatigue.
+3.  Minimize Distractions : Use noise-canceling headphones if your hostel is loud.
+4.  Organize Your Materials : Keep your notes, books, and stationery within reach but tidy.
+5.  Personalize Gently : A few plants or photos can make the space more inviting without being cluttered.`
     },
     {
       id: 4,
@@ -551,11 +551,11 @@ export const newsConfig: NewsConfig = {
       category: "Guide",
       content: `Renting for the first time in Indore can be daunting. Here's your essential checklist:
 
-- **Verification**: Always verify the landlord's identity and the property's status.
-- **The Agreement**: Read every word. Ensure it mentions the deposit amount, notice period, and utility responsibilities.
-- **Inspection**: Check for plumbing issues, electrical faults, and dampness before moving in. Take photos!
-- **Location Check**: Visit the area at different times of the day to check for safety and noise.
-- **Proximity**: Ensure it's close to public transport or your college to save commute time.`
+-  Verification : Always verify the landlord's identity and the property's status.
+-  The Agreement : Read every word. Ensure it mentions the deposit amount, notice period, and utility responsibilities.
+-  Inspection : Check for plumbing issues, electrical faults, and dampness before moving in. Take photos!
+-  Location Check : Visit the area at different times of the day to check for safety and noise.
+-  Proximity : Ensure it's close to public transport or your college to save commute time.`
     },
   ],
   testimonialsScriptText: "Student Voices",

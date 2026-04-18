@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { newsConfig, type NewsArticle } from '../config';
+import { SEO } from '../components/SEO';
+import { generateBlogPostingSchema } from '../lib/seo-utils';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { ArrowLeft, Calendar, Clock, Share2, Facebook, Twitter, Mail, Bookmark, ChevronRight } from 'lucide-react';
@@ -48,6 +50,22 @@ export function BlogPostPage() {
 
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-24 pb-20">
+      <SEO 
+        title={article.title}
+        description={article.excerpt}
+        ogImage={article.image}
+        ogType="article"
+        keywords={`${article.title}, ${article.category}, student life Indore, Stutel blog`}
+        structuredData={generateBlogPostingSchema({
+          headline: article.title,
+          description: article.excerpt,
+          image: article.image,
+          datePublished: article.date,
+          authorName: 'Stutel Team',
+          publisherName: 'Stutel Indore',
+          publisherLogo: 'https://stutel.in/logo.png'
+        })}
+      />
       <div className="container-custom">
         {/* Navigation & Breadcrumb */}
         <div className="flex items-center gap-4 mb-8 text-sm">

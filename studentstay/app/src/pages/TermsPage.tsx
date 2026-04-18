@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { SEO } from '../components/SEO';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '../components/ui/button';
 
@@ -7,10 +7,11 @@ export function TermsPage() {
   const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-24 pb-12">
-      <Helmet>
-        <title>Terms of Service | Stutel Indore Student Housing</title>
-        <meta name="description" content="Read our terms of service. Understand the rules and regulations for using Stutel's student accommodation platform in Indore." />
-      </Helmet>
+      <SEO 
+        title="Terms of Service | Stutel Indore Student Housing"
+        description="Read our terms of service. Understand the rules and regulations for using Stutel's student accommodation platform in Indore."
+        keywords="terms of service, legal, student housing rules"
+      />
       <div className="container-custom max-w-4xl">
         {/* Back Button */}
         <Button 

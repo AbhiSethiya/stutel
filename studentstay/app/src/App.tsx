@@ -35,19 +35,27 @@ import { Analytics } from '@vercel/analytics/react';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
-import { Helmet } from 'react-helmet-async';
+import { SEO } from './components/SEO';
+import { generateOrganizationSchema } from './lib/seo-utils';
 
 function Home({ handleSearch }: { handleSearch: (q: string) => void }) {
   return (
     <>
-      <Helmet>
-        <title>Stutel Indore | Premium Student Housing & PGs in Indore</title>
-        <meta name="description" content="Find the best student accommodation, hostels, and PGs in Indore. Verified listings near major universities like IIT Indore, IIM Indore, and DAVV. Book your perfect stay today." />
-        <meta name="keywords" content="student accommodation Indore, PG in Indore, hostels Indore, student living, Stutel, near IIT Indore, near IIM Indore" />
-        <meta property="og:title" content="Stutel Indore | Premium Student Housing" />
-        <meta property="og:description" content="Verified, safe, and premium student accommodation in the heart of Indore." />
-        <meta property="og:type" content="website" />
-      </Helmet>
+      <SEO 
+        title="Premium Student Housing & PGs in Indore"
+        description="Find the best student accommodation, hostels, and PGs in Indore. Verified listings near major universities like IIT Indore, IIM Indore, and DAVV. Book your perfect stay today."
+        keywords="student accommodation Indore, PG in Indore, hostels Indore, student living, Stutel, near IIT Indore, near IIM Indore, Bhanwarkuan, Vijay Nagar"
+        structuredData={generateOrganizationSchema({
+          name: 'Stutel Indore',
+          url: 'https://stutel.in',
+          logo: 'https://stutel.in/logo.png',
+          sameAs: [
+            'https://facebook.com/stutelindore',
+            'https://instagram.com/stutelindore',
+            'https://twitter.com/stutelindore'
+          ]
+        })}
+      />
       <Hero isReady={true} onSearch={handleSearch} />
       <RoomTypes />
       <LocationsCarousel />

@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { SEO } from '../components/SEO';
 import { filterProperties, searchProperties, getSearchSuggestions, properties as staticProperties, type Property } from '../data/properties';
 import { calculateDistance } from '../lib/utils';
 import { PropertyCard } from '../components/PropertyCard';
@@ -305,12 +305,11 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
 
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-24 pb-12">
-      <Helmet>
-        <title>{pageTitle}</title>
-        <meta name="description" content={pageDescription} />
-        <meta property="og:title" content={pageTitle} />
-        <meta property="og:description" content={pageDescription} />
-      </Helmet>
+      <SEO 
+        title={pageTitle.replace(' | Stutel Indore', '')}
+        description={pageDescription}
+        keywords={`student rooms Indore, ${searchQuery || 'hostels Indore'}, budget PGs Indore, student accommodation near ${searchQuery || 'IIT Indore'}`}
+      />
       <div className="container-custom">
         {/* Header */}
         <div className="mb-8">

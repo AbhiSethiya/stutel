@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { SEO } from '../components/SEO';
 import { ArrowLeft, Users, TrendingUp, Shield, Check, Phone, Mail, Star } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -14,12 +14,11 @@ export function LandlordsPage() {
 
   return (
     <div className="min-h-screen bg-[#EFE9E1] pt-24 pb-12">
-      <Helmet>
-        <title>List Your Property | Stutel Indore for Landlords</title>
-        <meta name="description" content="Join Indore's largest student accommodation network. List your property, find verified student tenants, and enjoy secure, hassle-free rentals." />
-        <meta property="og:title" content="List Your Property on Stutel Indore" />
-        <meta property="og:description" content="Reach thousands of student tenants looking for safe and premium stays." />
-      </Helmet>
+      <SEO 
+        title="List Your Property | Stutel Indore for Landlords"
+        description="Join Indore's largest student accommodation network. List your property, find verified student tenants, and enjoy secure, hassle-free rentals."
+        keywords="list property Indore, student accommodation landlord, rent to students Indore, host students Indore"
+      />
       <div className="container-custom">
         {/* Back Button */}
         <Button 
