@@ -229,7 +229,7 @@ export function LandlordsPage() {
               Call Us
             </a>
             <a 
-              href="mailto:landlords@Stutel.in" 
+              href="mailto:landlords@stutel.vercel.app" 
               className="inline-flex items-center gap-2 px-6 py-3 border border-gold-500/20 text-wine-900 hover:bg-gold-500/10 rounded-lg"
             >
               <Mail className="w-5 h-5" />

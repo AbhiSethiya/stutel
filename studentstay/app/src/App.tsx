@@ -47,8 +47,8 @@ function Home({ handleSearch }: { handleSearch: (q: string) => void }) {
         keywords="student accommodation Indore, PG in Indore, hostels Indore, student living, Stutel Indore, student rooms near DAVV, SGSITS accommodation"
         structuredData={generateOrganizationSchema({
           name: 'Stutel Indore',
-          url: 'https://stutel.in',
-          logo: 'https://stutel.in/logo.png',
+          url: 'https://stutel.vercel.app',
+          logo: 'https://stutel.vercel.app/logo.png',
           sameAs: [
             'https://facebook.com/stutelindore',
             'https://instagram.com/stutelindore',

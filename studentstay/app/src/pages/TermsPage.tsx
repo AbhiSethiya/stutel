@@ -168,8 +168,8 @@ export function TermsPage() {
                 For questions about these Terms of Service, please contact us:
               </p>
               <div className="mt-4 text-wine-900/70">
-                <p>Email: legal@Stutel.in</p>
-                <p>Address: Sector 62, Noida, Uttar Pradesh 201309, Indore</p>
+                <p>Email: legal@stutel.vercel.app</p>
+                <p>Address: Bhawarkua Square, Indore, MP 452001</p>
                 <p>Phone: +91 1800-123-4567</p>
               </div>
             </section>

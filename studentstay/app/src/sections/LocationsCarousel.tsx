@@ -107,6 +107,8 @@ export function LocationsCarousel() {
                     src={slide.image || 'https://images.unsplash.com/photo-1541339907198-e08756ebafe3?auto=format&fit=crop&q=80&w=1200'}
                     alt={`${slide.title} - ${slide.description}`}
                     loading="lazy"
+                    width="1200"
+                    height="900"
                     className="w-full h-full object-cover transition-opacity duration-1000"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />

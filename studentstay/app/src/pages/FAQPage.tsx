@@ -84,7 +84,7 @@ const faqs = [
     questions: [
       {
         q: 'How can I contact support?',
-        a: 'You can reach our support team through the Contact page, email us at hello@Stutel.in, or call our toll-free number 1800-123-4567. We\'re available 7 days a week from 8 AM to 10 PM.'
+        a: 'You can reach our support team through the Contact page, email us at hello@stutel.vercel.app, or call our toll-free number 1800-123-4567. We\'re available 7 days a week from 8 AM to 10 PM.'
       },
       {
         q: 'What if I face issues after moving in?',

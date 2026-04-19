@@ -63,7 +63,7 @@ export function BlogPostPage() {
           datePublished: article.date,
           authorName: 'Stutel Team',
           publisherName: 'Stutel Indore',
-          publisherLogo: 'https://stutel.in/logo.png'
+          publisherLogo: 'https://stutel.vercel.app/logo.png'
         })}
       />
       <div className="container-custom">

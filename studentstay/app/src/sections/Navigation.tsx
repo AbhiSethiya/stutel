@@ -194,6 +194,7 @@ export function Navigation({ onSearch }: NavigationProps) {
             }}
             className={`relative p-2 transition-colors ${!isScrolled && isHomePage ? 'text-white hover:text-gold-500' : 'text-wine-900/60 hover:text-gold-500'}`}
             title="Saved Properties"
+            aria-label="Saved Properties"
           >
             <Heart className={`w-5 h-5 ${savedCount > 0 ? 'fill-current text-gold-500' : ''}`} />
             {savedCount > 0 && (
@@ -233,6 +234,7 @@ export function Navigation({ onSearch }: NavigationProps) {
               <button
                 onClick={() => setShowSearch(true)}
                 className={`p-2 transition-colors ${!isScrolled && isHomePage ? 'text-white hover:text-gold-500' : 'text-wine-900/60 hover:text-gold-500'}`}
+                aria-label="Open search"
               >
                 <Search className="w-5 h-5" />
               </button>
@@ -261,7 +263,10 @@ export function Navigation({ onSearch }: NavigationProps) {
           {/* User Auth Info or Login/Signup */}
           {isAuthenticated ? (
             <div className="relative ml-2" onMouseEnter={() => setShowUserDropdown(true)} onMouseLeave={() => setShowUserDropdown(false)}>
-              <button className="flex items-center justify-center w-10 h-10 rounded-full bg-gold-500/10 border border-gold-500/20 text-gold-500 hover:bg-gold-500/20 transition-colors">
+              <button 
+                className="flex items-center justify-center w-10 h-10 rounded-full bg-gold-500/10 border border-gold-500/20 text-gold-500 hover:bg-gold-500/20 transition-colors"
+                aria-label="User menu"
+              >
                 {user?.name ? user.name.charAt(0).toUpperCase() : <User className="w-5 h-5" />}
               </button>
               

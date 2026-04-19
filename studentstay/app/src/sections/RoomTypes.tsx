@@ -177,7 +177,7 @@ export function RoomTypes() {
               {roomTypes.map((r, i) => (
                 <div
                   key={r.id}
-                  className={`absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                  className={`absolute inset-0 transition-all duration-700 ease-in-out ${
                     i === activeRoom
                       ? 'opacity-100 scale-100 translate-y-0 translate-z-0'
                       : i < activeRoom
@@ -190,6 +190,8 @@ export function RoomTypes() {
                     src={r.image}
                     alt={`${r.name} - ${r.subtitle} ${r.year}`}
                     loading={i === 0 ? undefined : 'lazy'}
+                    width="340"
+                    height="480"
                     style={r.filter ? { filter: r.filter } : undefined}
                     className="w-full h-full object-cover rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-white/20"
                   />

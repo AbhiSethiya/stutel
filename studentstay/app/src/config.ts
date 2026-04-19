@@ -20,7 +20,7 @@ export const siteConfig: SiteConfig = {
   language: "en",
   keywords: "Student Accommodation Indore, student rooms Indore, hostel booking Indore, university housing Indore, student flats Indore, DAVV hostel, SGSITS accommodation",
   ogImage: "/images/og-image.jpg",
-  canonical: "https://stutel.in",
+  canonical: "https://stutel.vercel.app",
 };
 
 // -----------------------------------------------------------------------------
@@ -725,10 +725,10 @@ export const footerConfig: FooterConfig = {
   tagline: "Indore",
   description: "Helping Indore students find their perfect home away from home. Verified listings, easy booking, and 24/7 support across major university cities.",
   socialLinks: [
-    { icon: "Instagram", label: "Instagram", href: "https://instagram.com/Stutel.in" },
-    { icon: "Facebook", label: "Facebook", href: "https://facebook.com/Stutel.in" },
-    { icon: "Twitter", label: "Twitter", href: "https://twitter.com/Stutel_in" },
-    { icon: "Youtube", label: "YouTube", href: "https://youtube.com/Stutelindia" },
+    { icon: "Instagram", label: "Instagram", href: "https://instagram.com/stutelindore" },
+    { icon: "Facebook", label: "Facebook", href: "https://facebook.com/stutelindore" },
+    { icon: "Twitter", label: "Twitter", href: "https://twitter.com/stutelindore" },
+    { icon: "Youtube", label: "YouTube", href: "https://youtube.com/stutelindore" },
   ],
   linkGroups: [
     {
@@ -753,7 +753,7 @@ export const footerConfig: FooterConfig = {
   contactItems: [
     { icon: "MapPin", text: "Bhawarkua Square, Indore, MP 452001" },
     { icon: "Phone", text: "+91 1800-123-4567" },
-    { icon: "Mail", text: "hello@Stutel.in" },
+    { icon: "Mail", text: "hello@stutel.vercel.app" },
   ],
   newsletterLabel: "Subscribe to our newsletter for student tips and exclusive deals",
   newsletterPlaceholder: "Enter your email",

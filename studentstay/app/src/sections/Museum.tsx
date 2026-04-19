@@ -143,6 +143,8 @@ export function Museum() {
                       src={museumConfig.founderPhoto}
                       alt={museumConfig.founderPhotoAlt}
                       loading="lazy"
+                      width="96"
+                      height="96"
                       className="w-full h-full object-cover sepia"
                     />
                   </div>
@@ -182,6 +184,8 @@ export function Museum() {
                     src={tab.image}
                     alt={`${tab.name} - ${museumConfig.mainTitle}`}
                     loading="lazy"
+                    width="800"
+                    height="1000"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
