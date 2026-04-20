@@ -1,0 +1,25 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!assets/|images/|api/|sitemap\\.xml|robots\\.txt|favicon\\.ico|google.*\\.html).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml" },
+        { "key": "X-Robots-Tag", "value": "all" },
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/robots.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain" },
+        { "key": "X-Robots-Tag", "value": "all" }
+      ]
+    }
+  ]
+}
