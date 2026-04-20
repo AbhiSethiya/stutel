@@ -213,5 +213,4 @@ export const PropertyCard = memo(function PropertyCard({ property, onClick, sear
       </div>
     </div>
   );
-}
 });
