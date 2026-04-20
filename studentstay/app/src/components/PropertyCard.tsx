@@ -45,7 +45,7 @@ export const PropertyCard = memo(function PropertyCard({ property, onClick, sear
   const fallbackImage = 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=2000';
 
   const formatPrice = (price: number, period: string) => {
-    return `₹${(price || 0).toLocaleString('en-IN')}/${period === 'month' ? 'mo' : (period || 'mo')}`;
+    return `Ask Owner`;
   };
 
   // Calculate distance

@@ -243,7 +243,7 @@ export function PropertyDetailPage() {
   };
 
   const formatPrice = (price: number, period: string) => {
-    return `₹${price.toLocaleString('en-IN')}/${period === 'month' ? 'mo' : period}`;
+    return `Ask Owner`;
   };
 
   const propertyImages = property.images && property.images.length > 0 ? property.images : [property.mainImage || fallbackImage];
@@ -491,20 +491,16 @@ export function PropertyDetailPage() {
           <div className="w-full lg:w-[340px] xl:w-[380px] flex-shrink-0 lg:sticky lg:top-28">
             <div className="bg-white rounded-2xl shadow-xl shadow-gold-500/10 border border-gold-500/15 overflow-hidden">
               <div className="bg-gradient-to-br from-wine-900 to-wine-800 p-6 text-white">
-                <p className="text-gold-400/70 text-xs uppercase tracking-widest mb-1">Starting from</p>
+                <p className="text-gold-400/70 text-xs uppercase tracking-widest mb-1">Pricing</p>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-serif text-white">₹{(property.price?.min || 0).toLocaleString('en-IN')}</span>
-                  <span className="text-gold-400/70 text-sm">/{property.price?.period === 'month' ? 'mo' : (property.price?.period || 'mo')}</span>
+                  <span className="text-4xl font-serif text-white">Ask Owner</span>
                 </div>
-                {property.price?.min !== property.price?.max && (
-                  <p className="text-gold-400/60 text-sm mt-1">Up to ₹{(property.price?.max || 0).toLocaleString('en-IN')}/mo</p>
-                )}
               </div>
               <div className="p-6 space-y-4">
                 <div className="space-y-0 divide-y divide-gold-500/8">
                   {[
-                    { label: 'Deposit', value: `₹${(property.price?.deposit || 0).toLocaleString('en-IN')}` },
-                    { label: 'Utilities', value: property.price?.utilities || 'Included' },
+                    { label: 'Deposit', value: `Ask Owner` },
+                    { label: 'Utilities', value: `Ask Owner` },
                     { label: 'Min. Stay', value: property.availability?.minimumStay || '1 month' },
                   ].map(item => (
                     <div key={item.label} className="flex justify-between text-sm py-3">
@@ -518,7 +514,7 @@ export function PropertyDetailPage() {
                   className="w-full bg-gold-500 hover:bg-gold-600 text-wine-100 font-semibold h-12 text-base shadow-lg shadow-gold-500/20"
                 >
                   <Calendar className="w-5 h-5 mr-2" />
-                  Book Now
+                  Enquire Now
                 </Button>
                 <p className="text-center text-wine-900/30 text-xs">You won't be charged yet</p>
               </div>
@@ -655,15 +651,14 @@ export function PropertyDetailPage() {
                   </div>
                   <div className="flex flex-row md:flex-col justify-between items-center md:items-end gap-3">
                     <div className="text-left md:text-right">
-                      <p className="text-xl sm:text-2xl font-serif text-wine-900">₹{(room.price || 0).toLocaleString('en-IN')}</p>
-                      <p className="text-wine-900/60 text-sm">/{room.pricePeriod || 'mo'}</p>
+                      <p className="text-xl sm:text-2xl font-serif text-wine-900">Ask Owner</p>
                     </div>
                     <Button
                       disabled={!room.available}
                       onClick={handleBook}
                       className="bg-gold-500 hover:bg-gold-600 text-wine-100"
                     >
-                      {room.available ? 'Book Room' : 'Unavailable'}
+                      {room.available ? 'Enquire Room' : 'Unavailable'}
                     </Button>
                   </div>
                 </div>

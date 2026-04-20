@@ -9,18 +9,11 @@ interface OwnerCardProps {
 
 export function OwnerCard({ owner }: OwnerCardProps) {
   const handleContact = (type: 'message' | 'phone' | 'email') => {
-    switch (type) {
-      case 'message':
-        toast.info('Messaging feature coming soon!');
-        break;
-      case 'phone':
-        window.location.href = `tel:${owner.phone}`;
-        break;
-      case 'email':
-        window.location.href = `mailto:${owner.email}`;
-        break;
-    }
+    toast.info('Coming soon! We are currently verifying owner details.');
   };
+
+  // Vector avatar for that "doll" look the user requested
+  const vectorAvatar = `https://api.dicebear.com/7.x/avataaars/svg?seed=${owner.name || 'Stutel'}`;
 
   return (
     <div className="bg-white/80 rounded-xl p-6 border border-gold-500/10">
@@ -31,9 +24,9 @@ export function OwnerCard({ owner }: OwnerCardProps) {
         <div className="flex items-center gap-4">
           <div className="relative">
             <img
-              src={owner.avatar}
+              src={vectorAvatar}
               alt={owner.name}
-              className="w-20 h-20 rounded-full object-cover"
+              className="w-20 h-20 rounded-full object-cover bg-gold-500/10"
             />
             {owner.verified && (
               <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
@@ -92,7 +85,7 @@ export function OwnerCard({ owner }: OwnerCardProps) {
           className="border-gold-500/20 text-wine-900 hover:bg-gold-500/10"
         >
           <MessageCircle className="w-4 h-4 mr-2" />
-          Message
+          Coming Soon
         </Button>
         <Button
           variant="outline"
@@ -100,7 +93,7 @@ export function OwnerCard({ owner }: OwnerCardProps) {
           className="border-gold-500/20 text-wine-900 hover:bg-gold-500/10"
         >
           <Phone className="w-4 h-4 mr-2" />
-          Call
+          Coming Soon
         </Button>
         <Button
           variant="outline"
@@ -108,7 +101,7 @@ export function OwnerCard({ owner }: OwnerCardProps) {
           className="border-gold-500/20 text-wine-900 hover:bg-gold-500/10"
         >
           <Mail className="w-4 h-4 mr-2" />
-          Email
+          Coming Soon
         </Button>
       </div>
     </div>

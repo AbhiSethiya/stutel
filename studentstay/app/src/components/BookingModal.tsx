@@ -144,7 +144,7 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
                   <h3 className="text-wine-900 font-medium">{property.title}</h3>
                   <p className="text-wine-900/60 text-sm">{property.location.address}</p>
                   <p className="text-gold-400 font-medium mt-2">
-                    ₹{monthlyRent.toLocaleString('en-IN')}/month
+                    Ask Owner
                   </p>
                 </div>
               </div>
@@ -218,7 +218,7 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
                     >
                       {property.rooms.map((room) => (
                         <option key={room.id} value={room.id} className="bg-white/80">
-                          {room.name} - ₹{room.price.toLocaleString('en-IN')}/mo
+                          {room.name} - Ask Owner
                         </option>
                       ))}
                     </select>
@@ -244,17 +244,10 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
               {/* Price Breakdown */}
               <div className="bg-gold-500/5 rounded-xl p-4 space-y-3">
                 <h3 className="text-wine-900 font-medium mb-4">Price Details</h3>
-                <div className="flex justify-between text-wine-900/60">
-                  <span>Monthly Rent</span>
-                  <span>₹{monthlyRent.toLocaleString('en-IN')}</span>
-                </div>
-                <div className="flex justify-between text-wine-900/60">
-                  <span>Security Deposit</span>
-                  <span>₹{deposit.toLocaleString('en-IN')}</span>
-                </div>
+                <p className="text-wine-900/60 text-sm">Please enquire with the owner for finalized pricing and deposit details.</p>
                 <div className="border-t border-gold-500/10 pt-3 flex justify-between text-wine-900 font-medium">
-                  <span>Total First Month</span>
-                  <span>₹{totalFirstMonth.toLocaleString('en-IN')}</span>
+                  <span>Total</span>
+                  <span>Ask Owner</span>
                 </div>
               </div>
 
@@ -331,7 +324,7 @@ export function BookingModal({ property, onClose, onBook }: BookingModalProps) {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-wine-900/60">Monthly Rent</span>
-                    <span className="text-wine-900">₹{monthlyRent.toLocaleString('en-IN')}</span>
+                    <span className="text-wine-900">Ask Owner</span>
                   </div>
                 </div>
               </div>
