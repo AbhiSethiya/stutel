@@ -34,10 +34,6 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
   const [wasJustSelected, setWasJustSelected] = useState(false);
   const [visibleItems, setVisibleItems] = useState(20);
 
-  // Reset pagination when filter changes
-  useEffect(() => {
-    setVisibleItems(20);
-  }, [searchQuery, selectedType, priceRange, selectedAmenities, instantBookOnly, verifiedOnly, sortBy, searchCenter, searchRadius, showOnlySaved]);
 
 
   useEffect(() => {
@@ -129,6 +125,12 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
   const [searchRadius, setSearchRadius] = useState(3000); // 3km default for better coverage
   const [searchCenterName, setSearchCenterName] = useState<string | null>(null);
   const [selectedUniversity, setSelectedUniversity] = useState<string>('');
+
+  // Reset pagination when filter changes
+  useEffect(() => {
+    setVisibleItems(20);
+  }, [searchQuery, selectedType, priceRange, selectedAmenities, instantBookOnly, verifiedOnly, sortBy, searchCenter, searchRadius, showOnlySaved]);
+
 
   // University lookup map (shared with SearchFilters) 
   const univLookup: Record<string, { lat: number, lng: number, name: string }> = {
