@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { type Property } from '../data/properties';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -31,7 +31,7 @@ const amenityIcons: Record<string, React.ReactNode> = {
   'Air Conditioning': <Wind className="w-4 h-4" />,
 };
 
-export function PropertyCard({ property, onClick, searchCenter, searchCenterName }: PropertyCardProps) {
+export const PropertyCard = memo(function PropertyCard({ property, onClick, searchCenter, searchCenterName }: PropertyCardProps) {
   const { isSaved: isSavedGlobal, toggleSave } = useSaved();
   const isSaved = isSavedGlobal(property.id);
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -75,6 +75,7 @@ export function PropertyCard({ property, onClick, searchCenter, searchCenterName
           src={property.mainImage || (property.images && property.images[0]) || fallbackImage}
           alt={property.title}
           onLoad={() => setImageLoaded(true)}
+          loading="lazy"
           className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
         />
         {!imageLoaded && (
@@ -213,3 +214,4 @@ export function PropertyCard({ property, onClick, searchCenter, searchCenterName
     </div>
   );
 }
+});

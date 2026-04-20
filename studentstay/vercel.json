@@ -1,7 +1,19 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/sitemap.xml",
+      "destination": "/app/public/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/app/public/robots.txt"
+    },
+    {
+      "source": "/(google.*\\.html)",
+      "destination": "/app/public/$1"
+    },
+    {
+      "source": "/((?!assets/|images/|api/|sitemap\\.xml|robots\\.txt|google.*\\.html).*)",
       "destination": "/app/index.html"
     }
   ]

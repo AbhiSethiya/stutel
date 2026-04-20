@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SEO } from '../components/SEO';
 import { filterProperties, searchProperties, getSearchSuggestions, properties as staticProperties, type Property } from '../data/properties';
@@ -32,6 +32,13 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
   const [wasJustSelected, setWasJustSelected] = useState(false);
+  const [visibleItems, setVisibleItems] = useState(20);
+
+  // Reset pagination when filter changes
+  useEffect(() => {
+    setVisibleItems(20);
+  }, [searchQuery, selectedType, priceRange, selectedAmenities, instantBookOnly, verifiedOnly, sortBy, searchCenter, searchRadius, showOnlySaved]);
+
 
   useEffect(() => {
     if (wasJustSelected) {
@@ -66,14 +73,14 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
   // Manual debouncing for map hover to prevent stuttering
   const hoverTimeoutRef = useRef<any>(null);
 
-  const handleHoverChange = (id: string | null) => {
+  const handleHoverChange = useCallback((id: string | null) => {
     if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
     
     // Tiny delay (20ms) is invisible but prevents "state-update storms"
     hoverTimeoutRef.current = setTimeout(() => {
       setHoveredPropertyId(id);
     }, 20);
-  };
+  }, []);
 
   const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -245,6 +252,14 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
 
     return result;
   }, [properties, searchQuery, selectedType, priceRange, selectedAmenities, instantBookOnly, verifiedOnly, sortBy, searchCenter, searchRadius, showOnlySaved, savedIds]);
+
+  const displayedProperties = useMemo(() => {
+    return filteredProperties.slice(0, visibleItems);
+  }, [filteredProperties, visibleItems]);
+
+  const handleLoadMore = () => {
+    setVisibleItems(prev => prev + 20);
+  };
 
   const handleSearch = () => {
     setWasJustSelected(true);
@@ -518,16 +533,31 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
               </div>
             ) : viewMode === 'grid' ? (
               /* Grid View */
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredProperties.map((property) => (
-                  <PropertyCard
-                    key={property.id}
-                    property={property}
-                    onClick={() => navigate(`/property/${property.id}`)}
-                    searchCenter={searchCenter}
-                    searchCenterName={searchCenterName}
-                  />
-                ))}
+              <div className="space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {displayedProperties.map((property) => (
+                    <PropertyCard
+                      key={property.id}
+                      property={property}
+                      onClick={() => navigate(`/property/${property.id}`)}
+                      searchCenter={searchCenter}
+                      searchCenterName={searchCenterName}
+                    />
+                  ))}
+                </div>
+                
+                {visibleItems < filteredProperties.length && (
+                  <div className="flex justify-center pt-4">
+                    <Button 
+                      onClick={handleLoadMore}
+                      variant="outline"
+                      className="px-8 border-gold-500 text-wine-900 hover:bg-gold-500/10"
+                    >
+                      <Sparkles className="w-4 h-4 mr-2 text-gold-500" />
+                      Load More Results
+                    </Button>
+                  </div>
+                )}
               </div>
             ) : viewMode === 'map' ? (
               /* Full Map View */
@@ -545,7 +575,7 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                 {/* Property Cards — Scrollable */}
                 <div className="w-full lg:w-[420px] xl:w-[460px] flex-shrink-0 order-2 lg:order-1">
                   <div className="lg:h-[calc(100vh-220px)] lg:overflow-y-auto lg:pr-2 space-y-4 scrollable-x" style={{ scrollbarWidth: 'thin' }}>
-                    {filteredProperties.map((property) => (
+                    {displayedProperties.map((property) => (
                       <div
                         key={property.id}
                         onMouseEnter={() => handleHoverChange(property.id)}
@@ -559,6 +589,18 @@ export function PropertiesPage({ onSearch }: PropertiesPageProps) {
                         />
                       </div>
                     ))}
+                    
+                    {visibleItems < filteredProperties.length && (
+                      <div className="py-6 flex justify-center">
+                        <Button 
+                          onClick={handleLoadMore}
+                          variant="ghost"
+                          className="w-full text-gold-600 hover:bg-gold-500/10 font-bold"
+                        >
+                          Show More Listings...
+                        </Button>
+                      </div>
+                    )}
                     {filteredProperties.length === 0 && (
                       <div className="text-center py-12">
                         <p className="text-wine-900/60">No properties match your filters</p>

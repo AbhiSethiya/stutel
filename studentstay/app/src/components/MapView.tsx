@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, memo } from 'react';
 import { type Property } from '../data/properties';
 import { MapContainer, TileLayer, Marker, Popup, useMap, Circle } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
@@ -81,7 +81,7 @@ function MapUpdater({ properties, searchCenter }: { properties: Property[], sear
   return null;
 }
 
-export function MapView({ 
+export const MapView = memo(function MapView({ 
   properties, 
   onPropertyClick, 
   hoveredPropertyId,
@@ -257,4 +257,4 @@ export function MapView({
       </MapContainer>
     </div>
   );
-}
+});
