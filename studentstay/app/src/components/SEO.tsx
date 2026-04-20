@@ -10,9 +10,9 @@ interface SEOProps {
   structuredData?: string;
 }
 
-const DEFAULT_TITLE = 'Stutel Indore | Premium Student Housing & PGs in Indore';
-const DEFAULT_DESCRIPTION = 'Find the best student accommodation, hostels, and PGs in Indore. Verified listings near major universities like IIT Indore, IIM Indore, and DAVV. Book your perfect stay today.';
-const DEFAULT_KEYWORDS = 'student accommodation Indore, PG in Indore, hostels Indore, student living, Stutel, near IIT Indore, near IIM Indore, Bhanwarkuan, Vijay Nagar';
+const DEFAULT_TITLE = 'Stutel | Premium Student Housing & PGs in Indore';
+const DEFAULT_DESCRIPTION = 'Find the best student accommodation, hostels, and PGs in Indore with Stutel. Verified listings near major universities like IIT Indore, IIM Indore, and DAVV.';
+const DEFAULT_KEYWORDS = 'Stutel, Stutel Indore, student accommodation Indore, PG in Indore, hostels Indore, student living, near IIT Indore, near IIM Indore, Bhanwarkuan, Vijay Nagar';
 const DEFAULT_OG_IMAGE = 'https://stutel.vercel.app/images/og-image.jpg'; // Placeholder for site-wide OG image
 const SITE_URL = 'https://stutel.vercel.app';
 
@@ -25,7 +25,7 @@ export function SEO({
   keywords,
   structuredData
 }: SEOProps) {
-  const fullTitle = title ? `${title} | Stutel Indore` : DEFAULT_TITLE;
+  const fullTitle = title ? `${title} | Stutel` : DEFAULT_TITLE;
   const metaDescription = description || DEFAULT_DESCRIPTION;
   const metaKeywords = keywords || DEFAULT_KEYWORDS;
   const metaImage = ogImage || DEFAULT_OG_IMAGE;
@@ -47,7 +47,7 @@ export function SEO({
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={metaDescription} />
       <meta property="og:image" content={metaImage} />
-      <meta property="og:site_name" content="Stutel Indore" />
+      <meta property="og:site_name" content="Stutel" />
       <meta property="og:locale" content="en_IN" />
 
       {/* Twitter */}

@@ -42,19 +42,9 @@ function Home({ handleSearch }: { handleSearch: (q: string) => void }) {
   return (
     <>
       <SEO 
-        title="Stutel Indore | Premium Student Housing & PGs"
+        title="Stutel | Premium Student Housing & PGs"
         description="Find verified student accommodation, hostels, and PGs in Indore. The most trusted platform for students at DAVV, SGSITS, IIT, and IIM Indore. Book your perfect stay today."
-        keywords="student accommodation Indore, PG in Indore, hostels Indore, student living, Stutel Indore, student rooms near DAVV, SGSITS accommodation"
-        structuredData={generateOrganizationSchema({
-          name: 'Stutel Indore',
-          url: 'https://stutel.vercel.app',
-          logo: 'https://stutel.vercel.app/logo.png',
-          sameAs: [
-            'https://facebook.com/stutelindore',
-            'https://instagram.com/stutelindore',
-            'https://twitter.com/stutelindore'
-          ]
-        })}
+        keywords="Stutel, Stutel Indore, student accommodation Indore, PG in Indore, hostels Indore, student living, student rooms near DAVV, SGSITS accommodation"
       />
       <Hero isReady={true} onSearch={handleSearch} />
       <RoomTypes />

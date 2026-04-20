@@ -1,0 +1,16 @@
+{
+  "name": "Stutel | Student Housing Indore",
+  "short_name": "Stutel",
+  "description": "Find premium student housing, hostels, and PGs in Indore.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EFE9E1",
+  "theme_color": "#6E8658",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

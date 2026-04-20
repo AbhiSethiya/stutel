@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /landlord-dashboard
+Disallow: /dashboard
 
 Sitemap: https://stutel.vercel.app/sitemap.xml
