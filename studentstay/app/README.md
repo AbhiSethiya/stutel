@@ -1,238 +1,403 @@
-# Villa Template
+<p align="center">
+  <img src="public/images/og-image.jpg" alt="Stutel Banner" width="600" />
+</p>
 
-A luxury wine estate / winery website template featuring elegant animations, a dark theme with gold accents, and a comprehensive section-based layout.
+<h1 align="center">🏠 Stutel — Student Accommodation Platform</h1>
 
-## Features
+<p align="center">
+  <strong>Find your perfect student home in Indore.</strong><br/>
+  Verified listings · Secure booking · 24/7 support
+</p>
 
-- **Preloader** with animated brand reveal
-- **Navigation** with desktop dropdowns and mobile menu with smooth transitions
-- **Hero Section** with Ken Burns background, staggered reveal animations, and count-up statistics
-- **Wine Showcase** with tab-based wine selector, animated bottle display with glow effects, feature cards, and quote block
-- **Winery Carousel** with auto-advancing slides, Ken Burns effect, and slide indicators
-- **Museum Section** with tabbed content, horizontal timeline, founder photo, and year badge
-- **News Section** with article grid, testimonials with star ratings, and story section with quote overlay
-- **Contact Form** with Formspree integration, contact info cards, and success/error states
-- **Footer** with newsletter subscription, social links, link groups, and age verification notice
-- **Scroll To Top** floating button
-- All sections have scroll-triggered entrance animations (fade-up, slide-in-left, slide-in-right, scale-in)
-- Fully responsive design
-- All content driven by a single `config.ts` file
+<p align="center">
+  <a href="https://stutel.vercel.app">Live Site</a> ·
+  <a href="#getting-started">Getting Started</a> ·
+  <a href="#tech-stack">Tech Stack</a> ·
+  <a href="#api-reference">API Reference</a>
+</p>
 
-## Tech Stack
+---
 
-- React 18 + TypeScript
-- Vite
-- Tailwind CSS
-- Lucide React (icons)
-- shadcn/ui components
-- Formspree (contact form / newsletter)
+## 📌 Overview
 
-## Quick Start
+**Stutel** is a full-stack student accommodation platform built to help students in **Indore, India** discover, compare, and book verified rooms, hostels, PGs, and apartments near major universities like **DAVV, SGSITS, Medicaps, IPS Academy, NMIMS, SAGE, Symbiosis,** and more.
 
-```bash
-cd villa
-npm install
-npm run dev
+### Key Highlights
+
+- 🔍 **Smart Search & Filters** — Search by locality, university, room type, price range, and amenities
+- 🗺️ **Interactive Maps** — Leaflet-powered map view with marker clustering for property discovery
+- 🔐 **Auth System** — Email/password + Google OAuth with JWT-based session management
+- 👤 **Role-Based Dashboards** — Separate interfaces for Students, Landlords, and Admins
+- 📱 **Fully Responsive** — Mobile-first design with elegant scroll animations
+- 📝 **Blog & Resources** — Student tips, budgeting guides, and renter's guides
+- 📊 **Admin Panel** — User management, property verification, booking oversight, and contact submissions
+
+---
+
+## 🛠️ Tech Stack
+
+### Frontend
+
+| Technology | Purpose |
+|---|---|
+| **React 19** + TypeScript | UI framework |
+| **Vite 7** | Build tool & dev server |
+| **Tailwind CSS 3** | Utility-first styling |
+| **shadcn/ui** + Radix UI | Accessible component library |
+| **React Router v7** | Client-side routing |
+| **Lucide React** | Icon system |
+| **React Leaflet** | Interactive map views |
+| **React Hook Form** + Zod | Form validation |
+| **Recharts** | Admin analytics charts |
+| **Vercel Analytics** | Production analytics |
+
+### Backend
+
+| Technology | Purpose |
+|---|---|
+| **Express 5** | REST API server |
+| **PostgreSQL** (Supabase) | Primary database |
+| **JSON Web Tokens** | Authentication |
+| **bcryptjs** | Password hashing |
+| **Google Auth Library** | OAuth 2.0 integration |
+| **Helmet** | Security headers |
+| **express-rate-limit** | Rate limiting |
+
+### Infrastructure
+
+| Service | Role |
+|---|---|
+| **Vercel** | Frontend hosting + SPA routing |
+| **Render** | Backend API hosting |
+| **Supabase** | Managed PostgreSQL with RLS |
+
+---
+
+## 📁 Project Structure
+
+```
+studentstay/
+├── app/                          # Main application root
+│   ├── src/
+│   │   ├── components/           # Reusable UI components
+│   │   │   ├── ui/               # shadcn/ui primitives
+│   │   │   ├── BookingModal.tsx   # Room booking dialog
+│   │   │   ├── GoogleMapView.tsx  # Google Maps integration
+│   │   │   ├── MapView.tsx       # Leaflet map with clustering
+│   │   │   ├── PropertyCard.tsx  # Property listing card
+│   │   │   ├── SearchFilters.tsx # Advanced search filters
+│   │   │   ├── SEO.tsx           # Dynamic meta tag manager
+│   │   │   └── ...
+│   │   ├── sections/             # Landing page sections
+│   │   │   ├── Hero.tsx          # Hero banner with search
+│   │   │   ├── RoomTypes.tsx     # Room type showcase
+│   │   │   ├── LocationsCarousel.tsx  # University areas carousel
+│   │   │   ├── Museum.tsx        # How It Works (3-step guide)
+│   │   │   ├── News.tsx          # Blog, testimonials, about
+│   │   │   ├── ContactForm.tsx   # Contact form with validation
+│   │   │   ├── Navigation.tsx    # Navbar with mobile drawer
+│   │   │   └── Footer.tsx        # Site footer with newsletter
+│   │   ├── pages/                # Route-level page components
+│   │   │   ├── PropertiesPage.tsx      # Property listings + map
+│   │   │   ├── PropertyDetailPage.tsx  # Single property view
+│   │   │   ├── UserDashboard.tsx       # Student dashboard
+│   │   │   ├── LandlordDashboard.tsx   # Landlord management
+│   │   │   ├── AdminDashboard.tsx      # Admin control panel
+│   │   │   ├── BlogPage.tsx / BlogPostPage.tsx
+│   │   │   ├── LoginPage.tsx / SignupPage.tsx
+│   │   │   └── ...
+│   │   ├── context/              # React context providers
+│   │   │   ├── AuthContext.tsx   # Authentication state
+│   │   │   └── SavedContext.tsx  # Saved/favorited properties
+│   │   ├── data/
+│   │   │   └── properties.ts    # Seed property data
+│   │   ├── config.ts            # All landing page content
+│   │   ├── App.tsx              # Root component + routing
+│   │   └── main.tsx             # Entry point
+│   ├── server/                   # Express backend
+│   │   ├── routes/
+│   │   │   ├── auth.ts          # Login, signup, Google OAuth
+│   │   │   ├── properties.ts   # CRUD for properties
+│   │   │   ├── bookings.ts     # Booking management
+│   │   │   ├── admin.ts        # Admin endpoints
+│   │   │   ├── contact.ts      # Contact form submissions
+│   │   │   └── messages.ts     # User messaging
+│   │   ├── middleware/
+│   │   │   ├── auth.ts         # JWT verification middleware
+│   │   │   └── sanitize.ts     # Input sanitization
+│   │   ├── db.ts               # PostgreSQL connection pool
+│   │   ├── server.ts           # Express app entry point
+│   │   ├── seed.ts             # Database seeding script
+│   │   └── supabase_schema.sql # Database schema
+│   ├── index.html               # HTML entry with SEO meta
+│   ├── package.json
+│   ├── tailwind.config.js
+│   ├── vite.config.ts
+│   └── vercel.json              # Vercel SPA rewrites
+├── render.yaml                   # Render deployment config
+├── robots.txt
+├── sitemap.xml
+└── vercel.json                   # Root-level Vercel config
 ```
 
-Open `src/config.ts` and fill in all configuration objects with your content. All components render nothing when their primary config fields are empty.
+---
 
-## Configuration
+## 🚀 Getting Started
 
-All content is managed in `src/config.ts`. Below is a description of each config object.
+### Prerequisites
 
-### siteConfig
+- **Node.js** ≥ 18
+- **npm** ≥ 9
+- A **Supabase** project (for the database)
+- A **Google Cloud** project (for OAuth — optional)
 
-| Field | Type | Description |
-|-------|------|-------------|
-| title | string | Page title for the browser tab |
-| description | string | Meta description for SEO |
-| language | string | HTML lang attribute (e.g. `""`) |
-| keywords | string | Meta keywords |
-| ogImage | string | Open Graph image URL |
-| canonical | string | Canonical URL |
+### 1. Clone & Install
 
-### navigationConfig
+```bash
+git clone https://github.com/AbhiSethiya/stutel.git
+cd stutel/app
+npm install
+```
 
-| Field | Type | Description |
-|-------|------|-------------|
-| brandName | string | Brand name displayed in the navbar |
-| brandSubname | string | Secondary brand name (script font) |
-| tagline | string | Small tagline below brand name |
-| navLinks | NavLink[] | Navigation links with name, href, icon (string), optional dropdown |
-| ctaButtonText | string | CTA button text in the navbar |
+### 2. Configure Environment
 
-### preloaderConfig
+Create `app/.env` with the following variables:
 
-| Field | Type | Description |
-|-------|------|-------------|
-| brandName | string | Main brand name shown during loading |
-| brandSubname | string | Script-font subname shown during loading |
-| yearText | string | Establishment year text (e.g. "Est. 1887") |
+```env
+# ── Database ──────────────────────────────────────
+DATABASE_URL=postgresql://postgres:<password>@<host>:5432/postgres
 
-### heroConfig
+# ── Authentication ────────────────────────────────
+JWT_SECRET=your-secret-key
 
-| Field | Type | Description |
-|-------|------|-------------|
-| scriptText | string | Decorative script text above title |
-| mainTitle | string | Main hero heading |
-| ctaButtonText | string | CTA button text |
-| ctaTarget | string | CTA scroll target (e.g. "#wines") |
-| stats | HeroStat[] | Array of { value: number, suffix: string, label: string } |
-| decorativeText | string | Vertical decorative text on the left side |
-| backgroundImage | string | Hero background image path |
+# ── Google OAuth (optional) ───────────────────────
+GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
+VITE_GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
 
-### wineShowcaseConfig
+# ── API URL (frontend → backend) ─────────────────
+VITE_API_URL=http://localhost:3001
 
-| Field | Type | Description |
-|-------|------|-------------|
-| scriptText | string | Script-font section label |
-| subtitle | string | Uppercase subtitle |
-| mainTitle | string | Section heading |
-| wines | Wine[] | Array of wine objects (id, name, subtitle, year, image, filter, glowColor, description, tastingNotes, alcohol, temperature, aging) |
-| features | WineFeature[] | Array of { icon: string, title: string, description: string } |
-| quote | WineQuote | { text: string, attribution: string, prefix: string } |
+# ── Google Maps (optional) ────────────────────────
+VITE_GOOGLE_MAPS_API_KEY=your-google-maps-key
+```
 
-### wineryCarouselConfig
+### 3. Set Up the Database
 
-| Field | Type | Description |
-|-------|------|-------------|
-| scriptText | string | Script-font section label |
-| subtitle | string | Uppercase subtitle |
-| mainTitle | string | Section heading |
-| locationTag | string | Location tag text with map pin |
-| slides | CarouselSlide[] | Array of { image, title, subtitle, area, unit, description } |
+Run the schema in your Supabase SQL Editor:
 
-### museumConfig
+```bash
+# The schema file is at:
+app/server/supabase_schema.sql
+```
 
-| Field | Type | Description |
-|-------|------|-------------|
-| scriptText | string | Script-font section label |
-| subtitle | string | Uppercase subtitle |
-| mainTitle | string | Section heading |
-| introText | string | Introduction paragraph |
-| timeline | TimelineEvent[] | Array of { year: string, event: string } |
-| tabs | MuseumTab[] | Array of { id, name, icon (string), image, content: { title, description, highlight } } |
-| openingHours | string | Opening hours text |
-| openingHoursLabel | string | Label for opening hours |
-| ctaButtonText | string | CTA button text |
-| yearBadge | string | Year displayed in the badge |
-| yearBadgeLabel | string | Label below the year badge |
-| quote | MuseumQuote | { prefix, text, attribution } |
-| founderPhotoAlt | string | Alt text for founder photo |
-| founderPhoto | string | Founder photo image path |
+Then seed sample data:
 
-### newsConfig
+```bash
+npm run seed
+```
 
-| Field | Type | Description |
-|-------|------|-------------|
-| scriptText | string | Script-font section label |
-| subtitle | string | Uppercase subtitle |
-| mainTitle | string | Section heading |
-| viewAllText | string | "View all" button text |
-| readMoreText | string | "Read more" link text |
-| articles | NewsArticle[] | Array of { id, image, title, excerpt, date, category } |
-| testimonialsScriptText | string | Testimonials script label |
-| testimonialsSubtitle | string | Testimonials subtitle |
-| testimonialsMainTitle | string | Testimonials heading |
-| testimonials | Testimonial[] | Array of { name, role, text, rating } |
-| storyScriptText | string | Story script label |
-| storySubtitle | string | Story subtitle |
-| storyTitle | string | Story heading |
-| storyParagraphs | string[] | Story body paragraphs |
-| storyTimeline | StoryTimelineItem[] | Array of { value, label } |
-| storyQuote | StoryQuote | { prefix, text, attribution } |
-| storyImage | string | Story section image path |
-| storyImageCaption | string | Story image alt text |
+### 4. Run the App
 
-### contactFormConfig
+```bash
+# Frontend only (port 5173)
+npm run dev
 
-| Field | Type | Description |
-|-------|------|-------------|
-| scriptText | string | Script-font section label |
-| subtitle | string | Uppercase subtitle |
-| mainTitle | string | Section heading |
-| introText | string | Intro text below heading |
-| contactInfoTitle | string | Contact info sidebar heading |
-| contactInfo | ContactInfoItem[] | Array of { icon (string), label, value, subtext } |
-| form | ContactFormFields | Object with nameLabel, namePlaceholder, emailLabel, emailPlaceholder, phoneLabel, phonePlaceholder, visitDateLabel, visitorsLabel, visitorsOptions[], messageLabel, messagePlaceholder, submitText, submittingText, successMessage, errorMessage |
-| privacyNotice | string | Privacy notice text below form |
-| formEndpoint | string | Formspree endpoint URL |
+# Backend only (port 3001)
+npm run dev:server
 
-### footerConfig
+# Both simultaneously
+npm run dev:full
+```
 
-| Field | Type | Description |
-|-------|------|-------------|
-| brandName | string | Footer brand name |
-| tagline | string | Brand tagline |
-| description | string | Brand description paragraph |
-| socialLinks | SocialLink[] | Array of { icon (string), label, href } |
-| linkGroups | FooterLinkGroup[] | Array of { title, links: [{ name, href }] } |
-| contactItems | FooterContactItem[] | Array of { icon (string), text } |
-| newsletterLabel | string | Newsletter label text |
-| newsletterPlaceholder | string | Newsletter input placeholder |
-| newsletterButtonText | string | Newsletter submit button text |
-| newsletterSuccessText | string | Success message after subscribing |
-| newsletterErrorText | string | Error message if subscription fails |
-| newsletterEndpoint | string | Formspree endpoint for newsletter |
-| copyrightText | string | Copyright notice text |
-| legalLinks | string[] | Array of legal link labels |
-| icpText | string | ICP/regulatory text |
-| backToTopText | string | Back to top button text |
-| ageVerificationText | string | Age verification disclaimer |
+Open **http://localhost:5173** in your browser.
 
-### scrollToTopConfig
+---
 
-| Field | Type | Description |
-|-------|------|-------------|
-| ariaLabel | string | Accessibility label for the scroll-to-top button |
+## 🗄️ Database Schema
 
-## Required Images
+The app uses **5 PostgreSQL tables** hosted on Supabase:
 
-Place the following images in `public/images/`:
+| Table | Description |
+|---|---|
+| `users` | Student, landlord, and admin accounts (with role-based access) |
+| `properties` | Accommodation listings with JSONB fields for location, amenities, pricing, reviews |
+| `bookings` | Room booking records with status tracking (pending → confirmed → completed) |
+| `contacts` | Contact form submissions with read/reply status |
+| `property_claims` | Landlord claims on existing property listings |
 
-| Image | Usage |
-|-------|-------|
-| hero-banner.jpg | Hero section background |
-| wine-bottle.png | Wine showcase bottle image (transparent PNG) |
-| slider01.jpg | Winery carousel slide 1 |
-| slider02.jpg | Winery carousel slide 2 |
-| slider03.jpg | Winery carousel slide 3 |
-| museum-tab1.jpg | Museum tab 1 image |
-| museum-tab2.jpg | Museum tab 2 image |
-| museum-tab3.jpg | Museum tab 3 image |
-| museum.jpg | Story section image |
-| news01.jpg | News article 1 image |
-| news02.jpg | News article 2 image |
-| news03.jpg | News article 3 image |
-| photo-retro.png | Museum founder photo |
+Row-Level Security (RLS) is enforced on all tables. See [`server/fix_rls_security.sql`](server/fix_rls_security.sql) for the policy definitions.
 
-## Design
+---
 
-### Colors
+## 📡 API Reference
 
-- **Gold palette**: #d2a855 (primary), #dbb977, #e4cb99, #a88644, #7e6533
-- **Wine/dark palette**: #141414 (page bg), #0e0e0e, #070707, #1d1d1d
-- **Accent**: #c71717 (red)
+All endpoints are prefixed with `/api`. The backend runs on **Express 5** with Helmet security headers and rate limiting.
 
-### Fonts
+### Authentication (`/api/auth`)
 
-- **Cormorant Garamond** (serif) - headings and display text
-- **Poppins** (sans-serif) - body text
-- **Qwitcher Grypen** (script/cursive) - decorative accents
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/signup` | Register with email/password |
+| `POST` | `/login` | Login with credentials |
+| `POST` | `/google` | Google OAuth login |
+| `POST` | `/google/complete` | Complete Google signup with role selection |
+| `GET` | `/me` | Get current user (requires JWT) |
+| `PUT` | `/profile` | Update user profile |
+
+### Properties (`/api/properties`)
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/` | List all properties (with search & filters) |
+| `GET` | `/:id` | Get property details |
+| `POST` | `/` | Create a new property (landlord/admin) |
+| `PUT` | `/:id` | Update property |
+| `DELETE` | `/:id` | Delete property |
+
+### Bookings (`/api/bookings`)
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/` | List user's bookings |
+| `POST` | `/` | Create a booking |
+| `PUT` | `/:id/status` | Update booking status |
+
+### Admin (`/api/admin`)
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/stats` | Dashboard statistics |
+| `GET` | `/users` | List all users |
+| `PUT` | `/users/:id/role` | Change user role |
+| `GET` | `/properties` | List all properties (admin view) |
+| `PUT` | `/properties/:id/verify` | Verify/unverify a property |
+| `GET` | `/contacts` | List contact submissions |
+| `GET` | `/bookings` | List all bookings |
+
+### Other
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/contact` | Submit a contact form |
+| `GET` | `/api/health` | Health check |
+
+---
+
+## 🎨 Design System
+
+### Color Palette
+
+| Token | Hex | Usage |
+|---|---|---|
+| **Fresh Cream** | `#EFE9E1` | Page background |
+| **Sage Green** | `#6E8658` | Primary accent / CTA |
+| **Dark Taupe** | `#57473A` | Headings, dark text |
+| **Steel Blue** | `#73A1B2` | Secondary accent |
+| **Champagne** | `#e6c8b7` | Warm highlights |
+| **Deep Burgundy** | `#290907` | Footer / dark sections |
+
+### Typography
+
+| Font | Usage |
+|---|---|
+| **Playfair Display** | Headings, display text, decorative accents |
+| **Inter** | Body text, UI labels, form fields |
 
 ### Animations
 
-- Scroll-triggered entrance animations (fade-up, slide-in-left, slide-in-right, scale-in)
-- Ken Burns effect on hero and carousel images
-- Count-up statistics in hero
-- Staggered reveal sequence in hero (bg -> title -> CTA -> stats)
-- Preloader with fade-in/fade-out sequence
+- Scroll-triggered entrance animations via `IntersectionObserver` (fade-up, slide-in-left, slide-in-right, scale-in)
+- Ken Burns zoom effect on hero and carousel images
+- Count-up animated statistics in the hero section
+- Staggered reveal sequence (background → title → CTA → stats)
+- Preloader with brand reveal and loading line
 
-## Notes
+---
 
-- All components check for empty config and render nothing if unconfigured
-- The `language` field in siteConfig should be set to `""` in the template and populated when deploying
-- Icon fields in config use string names (e.g. "Wine", "MapPin") that are resolved via icon lookup maps in each component
-- The contact form and newsletter use Formspree endpoints - replace with your own form IDs
-- Images should be optimized for web (JPG for photos, PNG for transparent images)
+## 🔐 Authentication Flow
+
+```
+┌─────────────┐    ┌──────────────┐    ┌─────────────┐
+│  Login Page  │───▶│ Express API  │───▶│  Supabase   │
+│  (React)     │    │ /api/auth/*  │    │  PostgreSQL │
+└─────────────┘    └──────────────┘    └─────────────┘
+       │                  │
+       │ Google OAuth     │ JWT Token
+       ▼                  ▼
+┌─────────────┐    ┌──────────────┐
+│ Google Sign  │    │ AuthContext  │
+│ In Button    │    │ (React)     │
+└─────────────┘    └──────────────┘
+```
+
+- **Email/Password** — bcrypt-hashed passwords stored in Supabase
+- **Google OAuth** — Credential verified server-side via `google-auth-library`
+- **JWT Sessions** — Tokens stored in `localStorage`, validated on every protected request
+- **Role-Based Access** — `student`, `landlord`, `admin` roles determine dashboard access and API permissions
+- **Mock Mode** — When `VITE_API_URL` is unset on production, the app falls back to mock authentication for demo purposes
+
+---
+
+## 🚢 Deployment
+
+### Frontend (Vercel)
+
+The frontend is deployed as a static SPA on Vercel with client-side routing rewrites configured in `vercel.json`.
+
+**Required environment variables on Vercel:**
+- `VITE_API_URL` — Your Render backend URL (e.g. `https://stutel-api.onrender.com`)
+- `VITE_GOOGLE_CLIENT_ID` — Google OAuth client ID
+- `VITE_GOOGLE_MAPS_API_KEY` — Google Maps API key (optional)
+
+### Backend (Render)
+
+The Express API server is deployed on Render as a Node.js web service.
+
+**Configuration is defined in `render.yaml`:**
+- Build: `npm install && tsc -p tsconfig.server.json`
+- Start: `node dist-server/server.js`
+- Required env vars: `DATABASE_URL`, `JWT_SECRET`, `GOOGLE_CLIENT_ID`
+
+---
+
+## 🧪 Scripts Reference
+
+| Script | Command | Description |
+|---|---|---|
+| `npm run dev` | `vite` | Start Vite dev server (frontend) |
+| `npm run dev:server` | `tsx watch server/server.ts` | Start Express with hot reload |
+| `npm run dev:full` | `concurrently` | Run both frontend + backend |
+| `npm run build` | `vite build` | Production build |
+| `npm run preview` | `vite preview` | Preview production build |
+| `npm run seed` | `tsx server/seed.ts` | Seed the database |
+| `npm run ingest` | `tsx server/scripts/ingest-places.ts` | Ingest place data |
+| `npm run deploy` | `gh-pages -d dist` | Deploy to GitHub Pages |
+
+---
+
+## 🗺️ Covered University Areas
+
+Stutel currently covers student housing near these Indore institutions:
+
+| University | Locality |
+|---|---|
+| DAVV Takshashila | Bhawarkua Hub |
+| SGSITS | Yashwant Niwas Road |
+| Medicaps University | Rau |
+| NMIMS Indore | Super Corridor |
+| IPS Academy | Rajendra Nagar |
+| SAGE University | Kailod Katju |
+| Symbiosis (SUAS) | Airport Road |
+| Oriental University | Sanwer Road |
+
+---
+
+## 📄 License
+
+This project is proprietary. All rights reserved.
+
+---
+
+<p align="center">
+  Made with ❤️ for students in Indore<br/>
+  <strong>Stutel</strong> — <em>Your Home Away From Home</em>
+</p>
